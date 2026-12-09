@@ -1,0 +1,57 @@
+name: Compila APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['tools/assets.env', 'README.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Three.js dentro l'app (gioco offline)
+        run: |
+          npm pack three@0.170.0 --silent
+          tar xzf three-0.170.0.tgz
+          mkdir -p www/lib/three/build www/lib/three/examples/jsm
+          cp package/build/three.module.js www/lib/three/build/
+          cp -r package/examples/jsm/postprocessing package/examples/jsm/shaders package/examples/jsm/utils package/examples/jsm/loaders package/examples/jsm/libs package/examples/jsm/math www/lib/three/examples/jsm/
+          rm -f www/test_sig.html
+          du -sh www
+      - name: Compila APK
+        working-directory: android
+        run: gradle assembleRelease -PversionCode=${{ github.run_number }} --no-daemon --stacktrace
+      - name: Prepara file
+        run: cp android/app/build/outputs/apk/release/app-release.apk CheckOut.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CheckOut-apk
+          path: CheckOut.apk
+      - name: Pubblica release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: CHECK-OUT v1.0.${{ github.run_number }}
+          make_latest: true
+          files: CheckOut.apk
+          body: |
+            Scarica **CheckOut.apk** qui sotto e aprilo sul telefono per installarlo.
+            Se Android lo chiede, consenti l'installazione da questa fonte.
+            Le versioni nuove si installano sopra la vecchia senza perdere i progressi.
+
+            Creato da AgonyApp

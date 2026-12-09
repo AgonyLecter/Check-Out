@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<title>CHECK-OUT</title>
+<style>
+/* VOICE: casa vacanze elegante che nasconde un orrore domestico. IDEA: la villa è un annuncio a 5 stelle scritto sopra un mattatoio.
+   COLOUR: nero carbone, avorio della carta, rosso sangue rappreso, giallo dei guanti di gomma, verde fosforo del monitor.
+   TYPE: IM Fell English (eleganza d'epoca), Special Elite (macchina da scrivere: biglietti, regole), VT323 (terminale e telecamere). */
+@font-face{font-family:'Fell';src:url(fonts/IMFeENrm28P.ttf) format('truetype');font-display:block}
+@font-face{font-family:'FellI';src:url(fonts/IMFeENit28P.ttf) format('truetype');font-display:block}
+@font-face{font-family:'Elite';src:url(fonts/SpecialElite-Regular.ttf) format('truetype');font-display:block}
+@font-face{font-family:'VT';src:url(fonts/VT323-Regular.ttf) format('truetype');font-display:block}
+:root{--ivory:#e6dcc6;--blood:#8e1210;--blood2:#c4231c;--glove:#e0b42a;--ph:#7dff9a;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--ivory);font-family:'Elite',monospace;touch-action:none;overscroll-behavior:none}
+.hide{display:none!important}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;background:#000}
+#touch{position:fixed;inset:0;z-index:2}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;z-index:3;pointer-events:none}
+#clock{position:absolute;left:50%;top:calc(8px + var(--st));transform:translateX(-50%);font:28px 'Elite';letter-spacing:3px;color:rgba(230,220,198,.78);text-shadow:0 0 10px #000,0 0 3px #000}
+#nightL{position:absolute;left:calc(16px + var(--sl));top:calc(10px + var(--st));font:15px 'FellI';color:rgba(230,220,198,.6);text-shadow:0 0 6px #000}
+#strikes{position:absolute;left:calc(16px + var(--sl));top:calc(32px + var(--st));display:flex;gap:6px}
+#strikes i{display:block;width:3px;height:18px;background:rgba(230,220,198,.25);transform:rotate(8deg)}
+#strikes i.on{background:var(--blood2);box-shadow:0 0 6px var(--blood2)}
+#prompt{position:absolute;left:50%;bottom:calc(92px + var(--sb));transform:translateX(-50%);font:17px 'Elite';color:#f0e6d0;text-shadow:0 0 8px #000,0 0 3px #000;white-space:nowrap;opacity:0;transition:opacity .2s}
+#prompt.on{opacity:1}
+#prompt small{display:block;text-align:center;font-size:12px;color:rgba(230,220,198,.55)}
+#noise{position:absolute;left:50%;bottom:calc(14px + var(--sb));transform:translateX(-50%);display:flex;align-items:flex-end;gap:3px;height:22px;opacity:.85}
+#noise i{display:block;width:5px;background:rgba(230,220,198,.18);border-radius:1px}
+#noise i.on{background:#e6dcc6}#noise i.hi{background:var(--blood2)}
+#reticle{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(240,230,210,.5)}
+#reticle.on{width:10px;height:10px;margin:-5px;background:none;border:1.5px solid rgba(240,230,210,.8)}
+#carry{position:absolute;left:calc(16px + var(--sl));bottom:calc(150px + var(--sb));font:13px 'Elite';color:var(--ivory);opacity:0;transition:opacity .3s;text-shadow:0 0 6px #000}
+#carry.on{opacity:.9}
+#shoe{position:absolute;left:calc(16px + var(--sl));bottom:calc(172px + var(--sb));font:13px 'Elite';color:#ff6a5a;opacity:0;transition:opacity .3s;text-shadow:0 0 6px #000}
+#shoe.on{opacity:.95}
+#sub{position:absolute;left:50%;bottom:calc(120px + var(--sb));transform:translateX(-50%);max-width:78vw;text-align:center;font:17px 'FellI';color:#f2ead6;text-shadow:0 0 8px #000,0 0 3px #000;opacity:0;transition:opacity .3s}
+#sub.on{opacity:1}
+#toasts{position:absolute;right:calc(16px + var(--sr));top:calc(12px + var(--st));display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.toast{font:14px 'Elite';background:rgba(10,6,6,.72);border-left:3px solid var(--blood2);padding:6px 10px;max-width:46vw;animation:tin .3s ease-out}
+.toast.g{border-color:var(--glove)}
+@keyframes tin{from{transform:translateX(30px);opacity:0}}
+
+/* ---------- controlli touch ---------- */
+.ctl{position:absolute;pointer-events:auto;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font:11px 'Elite';letter-spacing:1px;color:rgba(240,230,210,.85);background:rgba(8,6,6,.42);border:1.5px solid rgba(230,220,198,.28);backdrop-filter:blur(2px)}
+.ctl:active,.ctl.down{background:rgba(142,18,16,.45);border-color:rgba(230,220,198,.6)}
+#bAct{right:calc(22px + var(--sr));bottom:calc(26px + var(--sb));width:86px;height:86px;font-size:12px}
+#bAct svg{position:absolute;inset:-6px;width:98px;height:98px;transform:rotate(-90deg)}
+#bAct svg circle{fill:none;stroke:var(--glove);stroke-width:4;stroke-dasharray:289;stroke-dashoffset:289}
+#bRun{right:calc(124px + var(--sr));bottom:calc(20px + var(--sb));width:58px;height:58px}
+#bCrouch{right:calc(118px + var(--sr));bottom:calc(92px + var(--sb));width:52px;height:52px}
+#bCrouch.on{border-color:var(--glove);color:var(--glove)}
+#bTorch{right:calc(38px + var(--sr));bottom:calc(128px + var(--sb));width:50px;height:50px}
+#bTorch.off{opacity:.45}
+#bTool{right:calc(184px + var(--sr));bottom:calc(84px + var(--sb));width:54px;height:54px;font-size:10px;line-height:1.1}
+#bList{left:calc(16px + var(--sl));top:calc(64px + var(--st));width:44px;height:44px;border-radius:8px;font-size:18px}
+#bPause{right:calc(14px + var(--sr));top:calc(10px + var(--st));width:38px;height:38px;border-radius:8px;font-size:15px}
+#bBreath{left:50%;bottom:calc(40px + var(--sb));transform:translateX(-50%);width:auto;height:auto;padding:14px 22px;border-radius:30px;font-size:13px}
+#bExit{right:calc(22px + var(--sr));bottom:calc(26px + var(--sb));width:78px;height:78px}
+#breathBar{position:absolute;left:50%;bottom:calc(100px + var(--sb));transform:translateX(-50%);width:180px;height:4px;background:rgba(230,220,198,.15)}
+#breathBar i{display:block;height:100%;background:var(--ivory)}
+#joy{position:absolute;width:120px;height:120px;margin:-60px;border-radius:50%;border:1.5px solid rgba(230,220,198,.2);pointer-events:none;opacity:0}
+#joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(230,220,198,.22)}
+.desk .ctl,.desk #joy{display:none}
+
+/* ---------- sovrapposizioni ---------- */
+.ov{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center}
+#vig{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.65) 100%)}
+#hideMask{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .4s}
+#hideMask.on{opacity:1}
+#hideMask.wardrobe{background:repeating-linear-gradient(0deg,#000 0 26px,transparent 26px 34px),radial-gradient(ellipse at center,transparent 25%,#000 70%)}
+#hideMask.bed{background:linear-gradient(#000 0 38%,transparent 52%),radial-gradient(ellipse at center 70%,transparent 30%,#000 80%)}
+#hideMask.tub{background:radial-gradient(ellipse at center,rgba(200,190,170,.12) 20%,rgba(0,0,0,.8) 75%)}
+#hideMask.table,#hideMask.dryer,#hideMask.shelf{background:radial-gradient(ellipse at center,transparent 25%,#000 72%)}
+#flash{position:fixed;inset:0;z-index:30;pointer-events:none;background:#000;opacity:0}
+#card{position:fixed;left:0;right:0;top:40%;z-index:31;text-align:center;pointer-events:none;font:44px 'Fell';letter-spacing:6px;color:var(--ivory);text-shadow:0 0 20px #000;opacity:0;transition:opacity 1.2s}
+#card.on{opacity:1}
+#card small{display:block;font:16px 'FellI';letter-spacing:2px;margin-top:10px;opacity:.75}
+
+/* titolo */
+#title{z-index:40;flex-direction:column;background:radial-gradient(ellipse at center,rgba(0,0,0,.1),rgba(0,0,0,.75))}
+#title h1{font:clamp(54px,13vh,110px) 'Fell';letter-spacing:.18em;color:#efe5cf;text-shadow:0 0 30px rgba(0,0,0,.9),0 0 2px #000;margin-left:.18em}
+#title h1 b{color:var(--blood2);font-weight:normal}
+#title .tag{font:clamp(14px,2.6vh,19px) 'FellI';color:rgba(230,220,198,.7);margin:.4em 0 2.4em}
+#title .menu{display:flex;flex-direction:column;gap:10px;align-items:center}
+.btn{font:17px 'Elite';letter-spacing:3px;padding:10px 26px;border:1px solid rgba(230,220,198,.35);background:rgba(10,6,6,.55);color:var(--ivory);min-width:240px}
+.btn:hover,.btn:active{border-color:var(--glove);color:var(--glove)}
+.btn.red{border-color:rgba(196,35,28,.7);color:#ff8d84}
+#title .stars{position:absolute;bottom:calc(16px + var(--sb));font:13px 'Elite';color:rgba(230,220,198,.4)}
+
+/* carta: regole, biglietti, oggetti */
+.paper{background:#e9e0c9;color:#231a14;font:16px 'Elite';padding:30px 34px;max-width:min(560px,88vw);max-height:86vh;overflow:auto;box-shadow:0 10px 60px #000;position:relative;transform:rotate(-.6deg);background-image:radial-gradient(ellipse at 20% 10%,rgba(120,90,40,.15),transparent 60%),radial-gradient(ellipse at 90% 90%,rgba(120,40,30,.18),transparent 50%)}
+.paper h2{font:26px 'Fell';margin-bottom:12px;letter-spacing:1px}
+.paper li{margin:0 0 10px 18px;line-height:1.35}
+.paper li.nero{color:#1a1410}.paper li.blu{color:#1c3a8a;font-family:'FellI';font-size:18px}.paper li.rosso{color:#8e1210;font-family:'FellI';font-size:19px;transform:rotate(-1.5deg);letter-spacing:1px}
+.paper .x{position:absolute;right:10px;top:6px;font-size:22px;color:#5a3a2a;padding:6px}
+.paper p{line-height:1.45;white-space:pre-wrap}
+
+/* PC */
+#pc{z-index:25;background:#000}
+.crt{width:min(94vw,980px);height:min(88vh,600px);background:#0b0d0b;border:12px solid #1d1d19;border-radius:18px;box-shadow:inset 0 0 80px rgba(0,0,0,.9),0 0 50px #000;display:flex;flex-direction:column;font:20px 'VT';color:#cfe8d0;position:relative;overflow:hidden}
+.crt:after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 2px,transparent 2px 4px);mix-blend-mode:multiply}
+.crt .tabs{display:flex;gap:2px;background:#151a15;padding:6px 8px 0}
+.crt .tabs button{font:20px 'VT';padding:4px 12px;color:#9fb8a0;background:#0f130f;border:1px solid #2a352a;border-bottom:0}
+.crt .tabs button.on{color:#e8ffe9;background:#1d261d}
+.crt .tabs .x{margin-left:auto;color:#ff8d84}
+.crt .body{flex:1;overflow:auto;padding:14px 18px;user-select:text}
+.crt h3{font:26px 'VT';color:#e8ffe9;margin:4px 0 8px}
+.crt .listing{background:#f4efe6;color:#2a2420;font:15px Georgia,serif;padding:14px;border-radius:4px}
+.crt .listing h4{font:22px 'Fell';margin-bottom:4px}
+.crt .listing .st{color:#d79a1a;letter-spacing:2px}
+.crt .rev{border-top:1px solid #ddd2c2;padding:8px 0}
+.crt .rev b{font-family:Georgia,serif}
+.crt .mail{border:1px solid #2a352a;padding:6px 10px;margin-bottom:6px;cursor:pointer}
+.crt .mail.new{border-color:#7dff9a}
+.crt .mail pre{white-space:pre-wrap;font:19px 'VT';color:#cfe8d0;margin-top:6px}
+.crt .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.crt .item{border:1px solid #2a352a;padding:8px}
+.crt .item.own{border-color:#7dff9a;color:#7dff9a}
+.crt .item button{margin-top:6px;border:1px solid #7dff9a;color:#7dff9a;padding:2px 10px;font:18px 'VT'}
+.crt .money{position:absolute;right:20px;bottom:10px;color:#e0b42a}
+
+/* telecamere */
+#cams{z-index:24;pointer-events:none;align-items:stretch;justify-content:stretch}
+#cams .lbl{position:absolute;left:calc(24px + var(--sl));top:calc(16px + var(--st));font:28px 'VT';color:#e8ffe9;text-shadow:0 0 6px #000}
+#cams .rec{position:absolute;right:calc(24px + var(--sr));top:calc(16px + var(--st));font:28px 'VT';color:#ff4a3a}
+#cams .ts{position:absolute;left:calc(24px + var(--sl));bottom:calc(16px + var(--sb));font:24px 'VT';color:#e8ffe9}
+#cams .nav{position:absolute;right:calc(20px + var(--sr));bottom:calc(16px + var(--sb));display:flex;gap:8px;pointer-events:auto}
+#cams .nav button{font:22px 'VT';color:#e8ffe9;border:1px solid #e8ffe9;padding:6px 14px;background:rgba(0,0,0,.4)}
+
+/* rapporto di fine notte */
+#report{z-index:35;background:rgba(0,0,0,.88)}
+#report .paper{min-width:min(520px,88vw);font-size:14px;padding:20px 28px}#report .paper h2{font-size:22px}
+#report table{width:100%;border-collapse:collapse;margin:8px 0 14px}
+#report td{padding:3px 0;border-bottom:1px dashed rgba(60,40,30,.25)}
+#report td:last-child{text-align:right}
+#report .tot{font-size:20px}
+#report .guest{background:rgba(0,0,0,.05);padding:10px;margin:10px 0;border-left:3px solid #8e1210}
+
+/* morte */
+#death{z-index:38;background:#000;flex-direction:column}
+#death canvas{max-width:70vw;max-height:52vh;filter:sepia(.6) hue-rotate(-30deg) saturate(2.4) contrast(1.3);border:1px solid #300}
+#death h2{font:48px 'Fell';color:var(--blood2);letter-spacing:6px;margin:18px 0 6px}
+#death p{font:16px 'FellI';color:rgba(230,220,198,.7);margin-bottom:18px;text-align:center;max-width:70vw}
+
+/* storia (filmati di testo) */
+#story{z-index:36;background:#000;flex-direction:column;cursor:pointer}
+#story .phone{width:min(320px,70vw);background:#111;border-radius:26px;padding:16px;border:2px solid #2a2a2a;box-shadow:0 0 40px rgba(255,255,255,.04)}
+#story .ad{background:#f6f2ea;color:#222;border-radius:10px;padding:14px;font:14px Georgia,serif}
+#story .ad h4{font:18px 'Fell';margin-bottom:6px}
+#story .txt{max-width:min(680px,84vw);font:clamp(15px,2.6vh,20px) 'FellI';line-height:1.55;text-align:center;color:#e6dcc6;min-height:4em}
+#story .skip{position:absolute;right:calc(18px + var(--sr));bottom:calc(14px + var(--sb));font:13px 'Elite';color:rgba(230,220,198,.45)}
+
+/* pausa */
+#pause{z-index:45;background:rgba(0,0,0,.85);flex-direction:column;gap:12px}
+#pause h2{font:40px 'Fell';letter-spacing:6px;margin-bottom:8px}
+#pause label{font:15px 'Elite';display:flex;gap:12px;align-items:center;justify-content:space-between;width:min(380px,80vw)}
+#pause input[type=range]{width:180px;accent-color:#e0b42a}
+#pause select{font:15px 'Elite';background:#111;color:var(--ivory);border:1px solid #444;padding:4px}
+
+#clip{position:fixed;left:calc(16px + var(--sl));top:calc(112px + var(--st));z-index:6;pointer-events:none}
+#clip .paper{font-size:13px;padding:14px 18px;max-width:280px;transform:rotate(-1deg)}
+#clip .paper h2{font-size:18px;margin-bottom:6px}
+#clip li{margin:0 0 4px 14px}
+#clip li.done{text-decoration:line-through;opacity:.45}
+
+#rotate{z-index:99;background:#000;flex-direction:column;font:18px 'FellI';text-align:center;padding:20px}
+@media (orientation:landscape){#rotate{display:none!important}}
+#loading{z-index:98;background:#000;flex-direction:column}
+#loading .bar{width:min(320px,60vw);height:2px;background:#222;margin-top:16px}
+#loading .bar i{display:block;height:100%;width:0;background:var(--ivory);transition:width .2s}
+#loading h1{font:42px 'Fell';letter-spacing:.2em}
+#credits{z-index:50;background:#000;overflow:hidden}
+#credits .roll{position:absolute;left:0;right:0;top:100%;text-align:center;font:18px 'FellI';line-height:1.9;color:#e6dcc6}
+#credits .roll h1{font:64px 'Fell';letter-spacing:.2em;margin:0 0 30px}
+#credits .roll h3{font:16px 'Elite';letter-spacing:3px;color:rgba(230,220,198,.55);margin-top:30px}
+</style>
+<script type="importmap">{ "imports": { "three": "./lib/three/build/three.module.js", "three/addons/": "./lib/three/examples/jsm/" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="touch"></div>
+<div id="vig"></div>
+<div id="hideMask"></div>
+
+<div id="hud" class="hide">
+  <div id="clock">00:00</div>
+  <div id="nightL"></div>
+  <div id="strikes"><i></i><i></i><i></i></div>
+  <div id="reticle"></div>
+  <div id="prompt"></div>
+  <div id="sub"></div>
+  <div id="carry">◼ sacco pieno — portalo all'inceneritore</div>
+  <div id="shoe">● scarpe sporche di sangue</div>
+  <div id="noise"><i style="height:6px"></i><i style="height:9px"></i><i style="height:12px"></i><i style="height:15px"></i><i style="height:18px"></i><i style="height:22px"></i></div>
+  <div id="toasts"></div>
+  <div id="joy"><i></i></div>
+  <button class="ctl" id="bAct"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg><span>AZIONE</span></button>
+  <button class="ctl" id="bRun">CORRI</button>
+  <button class="ctl" id="bCrouch">GIÙ</button>
+  <button class="ctl" id="bTorch">LUCE</button>
+  <button class="ctl" id="bTool">—</button>
+  <button class="ctl" id="bList">☰</button>
+  <button class="ctl" id="bPause">II</button>
+  <button class="ctl hide" id="bBreath">TIENI IL FIATO</button>
+  <button class="ctl hide" id="bExit">ESCI</button>
+  <div id="breathBar" class="hide"><i></i></div>
+</div>
+<div id="clip" class="hide"><div class="paper"><h2>Da pulire</h2><ul id="clipL"></ul></div></div>
+
+<div id="flash"></div>
+<div id="card"></div>
+
+<div id="title" class="ov hide">
+  <h1>CHECK<b>-</b>OUT</h1>
+  <div class="tag">Villa Serena · pulizie notturne · 400 € a notte</div>
+  <div class="menu">
+    <button class="btn" id="tContinue">CONTINUA</button>
+    <button class="btn" id="tNew">NUOVO CONTRATTO</button>
+    <button class="btn" id="tSet">IMPOSTAZIONI</button>
+  </div>
+  <div class="stars">★★★★★ 5,0 · 312 recensioni</div>
+</div>
+
+<div id="story" class="ov hide"><div id="storyIn"></div><div class="skip">tocca per continuare · tieni premuto per saltare</div></div>
+<div id="paperOv" class="ov hide"><div class="paper" id="paperIn"></div></div>
+<div id="pc" class="ov hide"><div class="crt"><div class="tabs" id="pcTabs"></div><div class="body" id="pcBody"></div><div class="money" id="pcMoney"></div></div></div>
+<div id="cams" class="ov hide"><div class="lbl" id="camName"></div><div class="rec">● REC</div><div class="ts" id="camTs"></div><div class="nav"><button id="camPrev">◀</button><button id="camNext">▶</button><button id="camExit">ESCI</button></div></div>
+<div id="report" class="ov hide"><div class="paper" id="reportIn"></div></div>
+<div id="death" class="ov hide"><canvas id="snap"></canvas><h2 id="deathT">TI HA PRESO</h2><p id="deathP"></p><div class="menu" id="deathB"></div></div>
+<div id="pause" class="ov hide">
+  <h2>PAUSA</h2>
+  <label>Sensibilità <input type="range" id="sSens" min="0.4" max="2.2" step="0.05"></label>
+  <label>Volume <input type="range" id="sVol" min="0" max="1" step="0.05"></label>
+  <label>Grafica <select id="sQ"><option value="0">Leggera</option><option value="1">Media</option><option value="2">Alta</option></select></label>
+  <button class="btn" id="pResume">RIPRENDI</button>
+  <button class="btn red" id="pQuit">TORNA AL TITOLO</button>
+</div>
+<div id="credits" class="ov hide"><div class="roll" id="roll"></div></div>
+<div id="rotate" class="ov">Gira il telefono in orizzontale.<br><br>Lei aspetta.</div>
+<div id="loading" class="ov"><h1>CHECK-OUT</h1><div class="bar"><i id="loadBar"></i></div></div>
+
+<script type="module" src="./game.js"></script>
+</body>
+</html>
