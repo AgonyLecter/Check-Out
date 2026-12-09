@@ -436,7 +436,7 @@ export function buildVilla(scene, MODELS, quality=1){
 
   // ---- telecamere di sicurezza (punto, direzione) ----
   V.cams=[ { name:'ATRIO', lv:1, x:11.6, y:2.7, z:15.5, tx:10.5, tz:4 }, { name:'SALOTTO', lv:1, x:8.6, y:2.7, z:8.4, tx:2, tz:15 }, { name:'CUCINA', lv:1, x:15.9, y:2.7, z:8.4, tx:20, tz:15 },
-    { name:'CORRIDOIO 1P', lv:2, x:11.6, y:2.7, z:.4, tx:10.5, tz:16 }, { name:'CAMERA 1', lv:2, x:8.6, y:2.7, z:9.4, tx:2.5, tz:15.5 }, { name:'CAMERA 2', lv:2, x:8.6, y:2.7, z:.4, tx:2, tz:4.5 }, { name:'CANTINA', lv:0, x:12.4, y:2.6, z:.4, tx:14, tz:12 } ];
+    { name:'CORRIDOIO 1P', lv:2, x:11.6, y:2.7, z:.4, tx:10.5, tz:16 }, { name:'CAMERA 1', lv:2, x:8.5, y:2.7, z:15.6, tx:4, tz:13.6 }, { name:'CAMERA 2', lv:2, x:8.6, y:2.7, z:.4, tx:2, tz:4.5 }, { name:'CANTINA', lv:0, x:12.4, y:2.6, z:.4, tx:14, tz:12 } ];
   for (const c of V.cams){ const m=new THREE.Mesh(new THREE.BoxGeometry(.12,.08,.2), new THREE.MeshStandardMaterial({ color:0x202020, roughness:.5 })); m.position.set(c.x,LV_Y[c.lv]+c.y,c.z); m.lookAt(c.tx,LV_Y[c.lv]+1,c.tz); V.lv[c.lv].add(m);
     const l=new THREE.Mesh(new THREE.SphereGeometry(.012,6,4), new THREE.MeshBasicMaterial({ color:new THREE.Color(3,.05,.05) })); l.position.copy(m.position); l.position.y-=.05; V.lv[c.lv].add(l); c.led=l; }
 

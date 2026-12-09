@@ -196,7 +196,7 @@ function buildViewModel(){
 function updViewModel(dt){
   if (!HR) return; const t=G.t, mv=Math.hypot(P.vx,P.vz), bob=Math.sin(P.bob)*.012*Math.min(1,mv), sw=Math.cos(P.bob*.5)*.008*Math.min(1,mv);
   const cleaning=G.hold&&G.holdP>0; const scrub=cleaning?Math.sin(t*16)*.05:0;
-  VM.visible=!P.hidden && G.state!=='cams';
+  VM.visible=!P.hidden && ['prep','shift','caught'].includes(G.state);
   // sinistra: torcia
   const LPp=new THREE.Vector3(-.17+sw,-.19+bob,-.32), LF=new THREE.Vector3(.12,.06,-1).normalize(), LD=new THREE.Vector3(-.5,1,0);
   TOOLS.torch.position.set(-.14+sw,-.165+bob,-.42); TOOLS.torch.rotation.set(.05,-.08,0);
@@ -364,7 +364,7 @@ function enterHide(h){ P.hidden=h; h.uses++; if (h.uses>=2 && S.night>=1) h.know
   A.doorAt(h.ex,LV_Y[h.lv],h.ez,h.type==='bed'||h.type==='table'?'none':'close'); noise(h.ex,h.ez,h.lv,2.2);
   P.hx=P.x; P.hz=P.z; P.x=h.type==='bed'||h.type==='table'?h.x:lerp(h.ex,h.x,.75); P.z=h.type==='bed'||h.type==='table'?h.z:lerp(h.ez,h.z,.75); P.yaw=h.face+PI*0;
   P.yaw = Math.atan2(-(h.ex-h.x),-(h.ez-h.z)); P.pitch=h.type==='bed'?-.05:0;
-  const hm=$('#hideMask'); hm.className='on '+h.type; show($('#bExit')); show($('#bAct'),false); show($('#bRun'),false); show($('#bCrouch'),false); show($('#bTool'),false);
+  const hm=$('#hideMask'); hm.className='on '+h.type; sub('<i>Sei nascosto. Se si avvicina, trattieni il fiato.</i>',3); show($('#bExit')); show($('#bAct'),false); show($('#bRun'),false); show($('#bCrouch'),false); show($('#bTool'),false);
 }
 function exitHide(){ const h=P.hidden; if (!h) return; P.hidden=null; P.x=h.ex; P.z=h.ez; $('#hideMask').className=''; show($('#bExit'),false); show($('#bBreath'),false); show($('#breathBar'),false);
   for (const b of ['#bAct','#bRun','#bCrouch','#bTool']) show($(b)); noise(h.ex,h.ez,h.lv,2.5); A.doorAt(h.ex,LV_Y[h.lv],h.ez,'open'); }
@@ -580,7 +580,7 @@ function renderClip(){ const L=$('#clipL'); if (!L) return; const by={}; for (co
 function setHUD(on){ show($('#hud'),on); if (!on) show($('#clip'),false); }
 function fadeTo(d,cb){ const f=$('#flash'); f.style.transition=`opacity ${d}s`; f.style.opacity=1; setTimeout(()=>{ cb&&cb(); f.style.opacity=0; },d*1000+60); }
 // ---- titolo: la camera vaga per l'atrio mentre fuori piove ----
-function toTitle(){ G.state='title'; setHUD(false); show($('#title')); show($('#tContinue'),S.started); P.lv=1; AI.state='off'; SIG.setVisible(false); clearTasks();
+function toTitle(){ G.state='title'; setHUD(false); show($('#title')); show($('#tContinue'),S.started && S.night<NIGHTS.length); P.lv=1; AI.state='off'; SIG.setVisible(false); clearTasks();
   P.x=10.5; P.z=15.2; P.y=0; P.yaw=0; P.pitch=.02; P.torchOn=true;
   // la sagoma attraversa in fondo all'atrio, di tanto in tanto
   G.titleT=0; }
@@ -631,7 +631,7 @@ function beginPasto(){
   const N=NIGHTS[S.night], guest=GUESTS.find(g=>g.id===N.guests[0]), room=V.rooms[guest.stanza];
   // il corpo dell'ospite (solo durante il pasto) e la Signora china su di lui
   G.corpse=null; if (G.eaten){ const bed=room.furn.find(f=>f.id==='GothicBed_01'); const c=corpse(mulberry32(5+S.night),ASSETS.head?headGeoGuest():null,headMatGuest(),pick([0x2b3a55,0x5b1d1d,0x3d2b20])); c.position.set(bed.x+(guest.stanza==='camera1'?0:0),LV_Y[2]+.62,bed.z); c.rotation.y=rnd()*6; scene.add(c); G.corpse=c; }
-  SIG.setVisible(G.eaten>0); const bx=room.cx, bz=guest.stanza==='camera1'?13.2:2.8; aiPlace(bx+.4,bz,2); AI.yaw=guest.stanza==='camera1'?PI:0; AI.state='eat';
+  SIG.setVisible(G.eaten>0); const bx=room.cx, bz=guest.stanza==='camera1'?13.2:2.8; aiPlace(bx+.4,bz,2); AI.yaw=guest.stanza==='camera1'?0:PI; AI.state='eat';
   G.camI=V.cams.findIndex(c=>c.name===(guest.stanza==='camera1'?'CAMERA 1':'CAMERA 2')); openCams(true);
   card('00:00','',2.5); A.setAmb({ rain:.6, drone:.6 }); A.stinger(false);
   if (G.eaten){ setTimeout(()=>A.screamAt(bx,LV_Y[2],bz,true,1),900); setTimeout(()=>A.screamAt(bx,LV_Y[2],bz,false,.9),1700); setTimeout(()=>A.thump(bx,LV_Y[2],bz,.9),2400); }
@@ -738,7 +738,7 @@ function renderCamLabel(){ const c=V.cams[G.camI]; $('#camName').textContent='CA
 $('#camPrev').onclick=()=>{ if (G.state==='pasto') return; G.camI=(G.camI+V.cams.length-1)%V.cams.length; renderCamLabel(); A.ui('click'); A.staticNoise?.(); };
 $('#camNext').onclick=()=>{ if (G.state==='pasto') return; G.camI=(G.camI+1)%V.cams.length; renderCamLabel(); A.ui('click'); };
 $('#camExit').onclick=()=>{ if (G.state==='pasto'){ G.skipPasto=true; return; } closeCams(); };
-const camObj=new THREE.PerspectiveCamera(80,1,.05,40); const irLight=new THREE.PointLight(0xffffff,0,16,1.1); scene.add(irLight);
+const camObj=new THREE.PerspectiveCamera(80,1,.05,40); const irLight=new THREE.PointLight(0xffffff,0,20,.8); scene.add(irLight);
 
 // ================= PAUSA =================
 function setPause(on, fromTitle){ G.paused=on; show($('#pause'),on); if (on){ try { document.exitPointerLock(); } catch(e){} $('#sSens').value=S.set.sens; $('#sVol').value=S.set.vol; $('#sQ').value=S.set.q; show($('#pQuit'),!fromTitle); A.auSuspend(false); } }
@@ -781,7 +781,7 @@ function frame(now){
   // render (telecamera di sicurezza o prima persona)
   if (G.camMode){ const c=V.cams[G.camI]; camObj.aspect=innerWidth/innerHeight; camObj.updateProjectionMatrix(); camObj.position.set(c.x,LV_Y[c.lv]+c.y,c.z); camObj.lookAt(c.tx,LV_Y[c.lv]+.6,c.tz);
     for (let i=0;i<3;i++) V.lv[i].visible=i===c.lv; SIG.g.visible=SIG.vis&&AI.lv===c.lv; for (const a of SIG.arms) if (a.hand) a.hand.root.visible=SIG.g.visible;
-    const ti=torch.intensity; torch.intensity=0; hemi.intensity=.6; irLight.position.copy(camObj.position); irLight.intensity=9; const fd=scene.fog.density; scene.fog.density=.02; VM.visible=false; composer.passes[0].camera=camObj; composer.render(); composer.passes[0].camera=camera; torch.intensity=ti; irLight.intensity=0; scene.fog.density=fd;
+    const ti=torch.intensity; torch.intensity=0; hemi.intensity=.6; irLight.position.copy(camObj.position); irLight.intensity=14; const fd=scene.fog.density; scene.fog.density=.02; VM.visible=false; composer.passes[0].camera=camObj; composer.render(); composer.passes[0].camera=camera; torch.intensity=ti; irLight.intensity=0; scene.fog.density=fd;
     $('#camTs').textContent=`NOTTE ${NIGHTS[Math.min(S.night,2)].n} · ${fmtClock(G.clock)}:${String(Math.floor(G.t*10)%60).padStart(2,'0')}`; }
   else composer.render();
   if (G.wantSnap){ G.wantSnap=false; doSnap(); }
