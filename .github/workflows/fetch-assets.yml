@@ -1,0 +1,27 @@
+name: Scarica asset CC0
+on:
+  push:
+    branches: [main]
+    paths: ['tools/assets.env']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow
+      - name: Scarica da Poly Haven
+        run: |
+          set -a; . tools/assets.env; set +a
+          MODE=get python3 tools/fetch_assets.py
+          du -sh www/models www/tex || true
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A www
+          git commit -m "Asset CC0 da Poly Haven" || echo niente
+          git pull --rebase || true
+          git push
