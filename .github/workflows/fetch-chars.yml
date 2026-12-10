@@ -17,14 +17,8 @@ jobs:
         run: |
           cd raw_chars && for z in *.zip; do unzip -qq -o "$z" -d "x_${z%.zip}" || true; done; cd ..
           F=$(find raw_chars -iname 'AL_Standard.fbx' | head -1); echo "FBX: $F"
-          cat > /tmp/conv.py <<'PY'
-import bpy, sys
-src, dst = sys.argv[-2], sys.argv[-1]
-bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.fbx(filepath=src, automatic_bone_orientation=False)
-bpy.ops.export_scene.gltf(filepath=dst, export_format='GLB', export_animations=True, export_nla_strips=True, export_force_sampling=True)
-PY
-          mkdir -p chars/ual1 && [ -n "$F" ] && blender -b --python /tmp/conv.py -- "$F" chars/ual1/UAL1_UE.glb 2>&1 | tail -5 || echo "conversione fallita"
+          mkdir -p chars/ual1 && cp "$F" chars/ual1/AL_Standard.fbx || true
+          [ -n "$F" ] && blender -b --python tools/conv_fbx.py -- "$F" chars/ual1/UAL1_UE.glb 2>&1 | tail -5 || echo "conversione fallita"
           ls -la chars/ual1 || true
       - name: Estrai solo i glTF utili
         run: |
