@@ -204,6 +204,7 @@ const _b = new THREE.Box3();
 export function place(id, x, z, lv, rot = 0, o = {}) {
   const src = H.props[id]; if (!src) return null;
   const m = src.clone(); m.rotation.y = rot; if (o.s) m.scale.setScalar(o.s);
+  if (o.fit) { _b.setFromObject(src); m.scale.setScalar(o.fit / Math.max(_b.max.x - _b.min.x, _b.max.z - _b.min.z, .001)); } // dimensione voluta in metri
   m.updateMatrixWorld(true); _b.setFromObject(m);
   m.position.set(x - (_b.min.x + _b.max.x) / 2, LV_Y[lv] + (o.y || 0) - _b.min.y, z - (_b.min.z + _b.max.z) / 2);
   H.group.add(m); m.updateMatrixWorld(true);

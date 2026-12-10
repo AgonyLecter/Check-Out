@@ -614,6 +614,13 @@ function director(dt) {
   // suoni lontani della casa
   if (G.phase === 'play') { G.distT -= dt; if (G.distT <= 0) { G.distT = 20 + Math.random() * 35; const r = HS.ROOMS[Math.floor(Math.random() * HS.ROOMS.length)]; if (roomAt(P.x, P.z, P.lv) !== r) { const pt = HS.randomPointIn(r.id); SND.distant(pt.x, LV_Y[pt.lv] + 1, pt.z); } } }
   GORE.updGore(dt, vx, vz, vlv, (x, y, z) => SND.drip(x, y, z));
+  // topi
+  if (G.phase === 'play' && OBJ.rats) for (const r of OBJ.rats) {
+    if (r.lv !== P.lv) continue;
+    const d = Math.hypot(r.x - P.x, r.z - P.z);
+    if (r.run <= 0 && d < 2.3) { const a = Math.atan2(r.x - P.x, r.z - P.z) + (Math.random() - .5) * 1.2; r.vx = Math.sin(a) * 3.2; r.vz = Math.cos(a) * 3.2; r.run = .5 + Math.random() * .5; SND.sfxAt('scr_m1', r.x, P.y + .1, r.z, { vol: .25, rate: 3.2 + Math.random() }); }
+    if (r.run > 0) { r.run -= dt; const nx = r.x + r.vx * dt, nz = r.z + r.vz * dt; if (HS.freeAt(r.lv, nx, nz, .12)) { r.m.position.x += nx - r.x; r.m.position.z += nz - r.z; r.x = nx; r.z = nz; } else { const t = r.vx; r.vx = -r.vz; r.vz = t; } r.m.rotation.y = Math.atan2(r.vx, r.vz); r.m.position.y = r.y0 + Math.abs(Math.sin(G.flash + performance.now() * .03)) * .015; }
+  }
   updExterior(dt, cam);
   if (EXT.visible) { outFill.position.set(cam.position.x, cam.position.y + 3, cam.position.z); outFill.intensity = 5; if (EXT.porch) porchL.position.set(EXT.porch.x, EXT.porch.y, EXT.porch.z + .4); porchL.intensity = 9 * (.9 + Math.random() * .1); } else outFill.intensity = porchL.intensity = 0;
   if (G.hintT > 0) { G.hintT -= dt; if (G.hintT <= 0) hint(''); }

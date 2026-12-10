@@ -136,6 +136,14 @@ export function buildExterior(scene, WINDOWS_LIST) {
     else for (let k = 0; k < 4; k++) { const b = new THREE.CylinderGeometry(.03, .08, h * .35, 4); b.translate(0, h * .17, 0); b.rotateZ((Math.random() - .5) * 1.8); b.rotateY(Math.random() * 6); b.translate(x, h * (.45 + Math.random() * .4), z); dead.push(b); }
   }
   pineM.count = pi; trunkM.count = ti; G.add(pineM, trunkM);
+  // modelli veri vicino alla radura: alberi morti, ceppi, rocce col muschio
+  const _bb = new THREE.Box3();
+  const real = (id, x, z, fit, ry = Math.random() * PI * 2) => { const src = H.props[id]; if (!src) return; const m = src.clone(); _bb.setFromObject(src); const k = fit / Math.max(_bb.max.x - _bb.min.x, _bb.max.y - _bb.min.y, _bb.max.z - _bb.min.z, .01); m.scale.setScalar(k); m.rotation.y = ry; m.position.set(x, -_bb.min.y * k - .05, z); G.add(m); };
+  const ring = (n, r0, r1, f) => { for (let i = 0, t = 0; i < n && t < n * 20; t++) { const a = Math.random() * PI * 2, r = r0 + Math.random() * (r1 - r0), x = 12 + Math.cos(a) * r * 1.15, z = 8 + Math.sin(a) * r; if (Math.abs(x - 11.5) < 2.6 && z > 15) continue; if (x > -2 && x < 26 && z > -3 && z < 19) continue; f(x, z); i++; } };
+  ring(8, 15, 28, (x, z) => real(Math.random() < .5 ? 'dead_tree_trunk' : 'dead_tree_trunk_02', x, z, 3 + Math.random() * 2)); // tronchi caduti
+  ring(10, 13, 26, (x, z) => real('tree_stump_01', x, z, .7 + Math.random() * .4));
+  ring(14, 12, 28, (x, z) => real(Math.random() < .5 ? 'rock_moss_set_01' : 'rock_moss_set_02', x, z, 1 + Math.random() * 1.2));
+  for (const [x, z, f] of [[6.2, 26, 3.5], [17.5, 31, 4]]) real('dead_tree_trunk', x, z, f, Math.random() * PI);
   if (dead.length) G.add(new THREE.Mesh(mergeGeometries(dead), lam(0x1a120c)));
   // --- cielo: cupola sfumata (blu notte all'orizzonte, nero in alto) così la sagoma della casa si legge ---
   { const g = new THREE.SphereGeometry(220, 24, 12), p = g.attributes.position, col = new Float32Array(p.count * 3);
@@ -148,7 +156,8 @@ export function buildExterior(scene, WINDOWS_LIST) {
     for (const w of EXT.winGlow) { if (w.position.y > 3) continue; const m = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), lm); m.rotation.x = -PI / 2; const nx = Math.round(Math.sin(w.rotation.y)), nz = Math.round(Math.cos(w.rotation.y)); m.position.set(w.position.x + nx * 1.4, .03, w.position.z + nz * 1.4); G.add(m); }
     const pd = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), lm); pd.rotation.x = -PI / 2; pd.position.set(dp, .03, Z1 + 2); G.add(pd);
     // lanterna sopra la porta
-    const lan = new THREE.Mesh(new THREE.SphereGeometry(.16, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffc070 })); lan.position.set(dp, 2.65, Z1 + .4); G.add(lan);
+    const lan = new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffd090 })); lan.position.set(dp, 2.6, Z1 + .4); G.add(lan);
+    if (H.props.wooden_lantern_01) { const L = H.props.wooden_lantern_01.clone(); const bb = new THREE.Box3().setFromObject(H.props.wooden_lantern_01); const k = .45 / Math.max(bb.max.y - bb.min.y, .01); L.scale.setScalar(k); L.position.set(dp, 2.6 - (bb.min.y + bb.max.y) / 2 * k, Z1 + .4); G.add(L); }
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: lt, color: 0xffd090, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); halo.scale.setScalar(2.4); halo.position.copy(lan.position); G.add(halo); EXT.porch = lan.position.clone(); }
   // --- cielo: luna con alone, stelle ---
   const moonT = canvasTex(256, 256, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(255,250,235,1)'); g.addColorStop(.18, 'rgba(240,235,220,1)'); g.addColorStop(.22, 'rgba(160,170,200,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(150,140,130,.35)'; for (let i = 0; i < 9; i++) { x.beginPath(); x.arc(w / 2 + (Math.random() - .5) * 36, h / 2 + (Math.random() - .5) * 36, 3 + Math.random() * 8, 0, 7); x.fill(); } });

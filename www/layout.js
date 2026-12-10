@@ -8,7 +8,10 @@ const top = o => o ? o.userData.box.max.y - LV_Y[o.userData.lv] : .78;
 const PI = Math.PI;
 export const PROP_IDS = ['ArmChair_01', 'Chandelier_02', 'ClassicConsole_01', 'ClassicNightstand_01', 'GothicBed_01', 'GothicCabinet_01', 'GothicCommode_01', 'Rockingchair_01', 'Sofa_01',
   'WoodenTable_01', 'dining_chair_02', 'dining_table', 'painted_wooden_cabinet', 'vintage_day_bed', 'vintage_grandfather_clock_01', 'vintage_oil_lamp', 'vintage_wooden_drawer_01', 'wooden_bookshelf_worn',
-  'wooden_bucket_01', 'steel_frame_shelves_01', 'wall_clock', 'vintage_suitcase'];
+  'wooden_bucket_01', 'steel_frame_shelves_01', 'wall_clock', 'vintage_suitcase',
+  // modelli veri alleggeriti (tools/fetch_ph_lite.py)
+  'treasure_chest', 'wicker_basket_01', 'wooden_crate_01', 'wine_barrel_01', 'barrel_03', 'street_rat', 'wooden_lantern_01', 'lantern_chandelier_01',
+  'brass_candleholders', 'fish_knife', 'dead_tree_trunk', 'dead_tree_trunk_02', 'tree_stump_01', 'rock_moss_set_01', 'rock_moss_set_02'];
 
 export const OBJ = { spots: [], items: [], boxes: [], safe: null, code: '0000', oven: null, cage: null, tub: null, win: null, locks: [], crunch: [], clock: null, drip: null, corpses: [], ceilDrips: [] };
 const lam = (c, e = 0) => new THREE.MeshLambertMaterial({ color: c, emissive: e });
@@ -93,6 +96,12 @@ export function addBox(obj, name, lv, o = {}) {
   OBJ.boxes.push(c); return c;
 }
 const ginger = () => texMat('candy_ginger', 1, 0xc89068), wafer = () => texMat('candy_wafer', 1, 0xffffff);
+// mobile vero da frugare (modello Poly Haven); se il modello manca, baule fatto a mano
+function propBox(id, x, z, lv, ry, name, fit, o = {}) {
+  const m = place(id, x, z, lv, ry, { fit, coll: 3, ...o });
+  return m ? addBox(m, name, lv, o) : chest(x, z, lv, ry, name, fit / .9);
+}
+function deco(id, x, z, lv, ry, fit, y = 0) { return place(id, x, z, lv, ry, { fit, y, coll: 0 }); }
 function chest(x, z, lv, ry, name, s = 1) {
   const g = new THREE.Group(); g.position.set(x, LV_Y[lv], z); g.rotation.y = ry; g.scale.setScalar(s);
   // baule vecchio: legno scuro consumato, fasce di ferro arrugginito, borchie, lucchetto d'ottone, coperchio bombato
@@ -138,7 +147,8 @@ export function furnish() {
   for (let i = 0; i < 2; i++) jar(0, 4.3 + i * .3, top(kt), 2.95);
   cookieJar(5.3, top(kt), 3.5, 0);
   const kc = P('painted_wooden_cabinet', 6.4, .4, 0, 0, { coll: 2 }); kc && addHide('armadio', kc, 0, 6.4, .4, PI, 'credenza');
-  chest(6.9, 5.9, 0, -PI / 2, 'cassapanca della cucina');
+  propBox('treasure_chest', 6.9, 5.9, 0, -PI / 2, 'cassapanca della cucina', .9);
+  deco('fish_knife', 4.5, 3.0, 0, .7, .3, top(kt));
   lamp(4, 3.5, 0); crunch(0, 3.2, 5.6);
   // --- sala da pranzo ---
   const dt = P('dining_table', 3.6, 11.5, 0, PI / 2); OBJ.dt = dt;
@@ -147,6 +157,7 @@ export function furnish() {
   for (let i = 0; i < 3; i++) { cupcake(0, 3.25 + (i % 2) * .7, dty, 10.5 + i * .25, .8); donut(0, 3.95 - (i % 2) * .7, dty, 12.4 + i * .2, .8, i); }
   OBJ.spots.push({ x: 3.6, z: 12.9, y: dty, lv: 0, name: 'tavola apparecchiata', top: true });
   P('Chandelier_02', 3.6, 11.5, 0, 0, { y: WALL_H[0] - .9, coll: 0 });
+  deco('brass_candleholders', 3.6, 11.2, 0, 0, .45, dty);
   { const o = P('GothicCommode_01', .45, 8.6, 0, PI / 2); spotOn(o, 'cassettone'); addBox(o, 'cassettone', 0); }
   addBox(P('wooden_bookshelf_worn', 6.8, 15.7, 0, PI, { coll: 2 }), 'libreria', 0);
   cookieWall(0, 'x', 0, 13, 1.6, 1, .55); lollipop(0, .5, 15.4, 1.4, .35, 0x8040c0);
@@ -157,6 +168,7 @@ export function furnish() {
   cane(0, 9.6, 15.6, 2.2, 0); cane(0, 12.4, 15.6, 2.2, PI);
   gumdrop(0, 8.6, 14.8, .35, 0xe04040); gumdrop(0, 13.4, 14.8, .3, 0x40a0e0);
   lamp(11, 4, 0); lamp(11, 12.5, 0);
+  deco('lantern_chandelier_01', 11, 8.2, 0, 0, .7, WALL_H[0] - 1.1);
   frontLocks();
   // --- salotto ---
   P('Sofa_01', 18.5, 11.2, 0, 0); P('ArmChair_01', 21.6, 13, 0, -PI / 2); P('Rockingchair_01', 23.1, 9.1, 0, -PI * .75);
@@ -171,6 +183,7 @@ export function furnish() {
   addBox(P('steel_frame_shelves_01', 14.45, 4.6, 0, PI / 2, { s: .1, coll: 2 }), 'scaffale della dispensa', 0);
   for (let i = 0; i < 4; i++) jar(0, 14.45, .55 + Math.floor(i / 2) * .62, 4.1 + (i % 2) * .5);
   P('wooden_bucket_01', 18.4, 1.0, 0, 0, { coll: 3 });
+  propBox('wine_barrel_01', 18.45, 7.45, 0, 0, 'botte', .7); propBox('barrel_03', 14.55, 7.45, 0, 0, 'barile', .6);
   cookieJar(14.45, 1.17, 4.4, 0);
   dispensaWindow();
   lamp(16.5, 3, 0);
@@ -179,7 +192,7 @@ export function furnish() {
   cauldron(22.9, 1.1, 0); OBJ.safe = safeBox(23.5, 4.1, 0, -PI / 2);
   const lk = P('painted_wooden_cabinet', 23.6, 6.6, 0, -PI / 2, { coll: 2 }); lk && addHide('armadio', lk, 0, 23.6, 6.6, PI / 2, 'armadietto');
   for (let i = 0; i < 2; i++) jar(0, 21.3, top(lt), 2.9 + i * .3);
-  chest(23.5, 6.9, 0, -PI / 2, 'baule del laboratorio', .9); crunch(0, 20.6, 5.4);
+  propBox('treasure_chest', 23.5, 6.9, 0, -PI / 2, 'baule del laboratorio', .85); crunch(0, 20.6, 5.4);
   lamp(21.5, 4, 0);
 
   // ---------- PRIMO PIANO ----------
@@ -202,25 +215,31 @@ export function furnish() {
   const b2 = P('GothicBed_01', 2.2, 14.85, 1, PI, { coll: 3 }); b2 && addHide('letto', b2, 1, 2.2, 14.85, -PI / 2, 'letto');
   const c2 = P('GothicCabinet_01', 7.45, 9.6, 1, -PI / 2, { coll: 2 }); c2 && addHide('armadio', c2, 1, 7.45, 9.6, PI / 2, 'armadio');
   { const o = P('vintage_wooden_drawer_01', .5, 10, 1, PI / 2); spotOn(o, 'cassettiera dei giocattoli'); addBox(o, 'cassettiera dei giocattoli', 1); }
-  chest(.45, 12.7, 1, PI / 2, 'baule dei giocattoli', .85);
+  propBox('treasure_chest', .5, 12.7, 1, PI / 2, 'baule dei giocattoli', .8);
   spotFloor(4.5, 12.5, 1, 'pavimento dei giocattoli');
   for (let i = 0; i < 4; i++) gumdrop(1, 3 + i * .5, 9.3, .15 + i * .03, [0xe04040, 0x40c040, 0x4060e0, 0xe0c040][i]);
   cane(1, .5, 15.5, 1.8, PI / 4);
   lamp(4, 12, 1);
   // bagno (acqua per il forno)
-  OBJ.tub = tub(1); lamp(16.5, 4, 1); chest(18.3, 3.5, 1, -PI / 2, 'cesta dei panni', .8); spotFloor(15.4, 3.5, 1, 'pavimento del bagno');
+  OBJ.tub = tub(1); lamp(16.5, 4, 1); propBox('wicker_basket_01', 18.4, 3.5, 1, 0, 'cesta dei panni', .6); spotFloor(15.4, 3.5, 1, 'pavimento del bagno');
   // ripostiglio
   const b3 = P('GothicBed_01', 22.6, 1.15, 1, 0, { coll: 3 }); b3 && addHide('letto', b3, 1, 22.6, 1.15, PI / 2, 'brandina');
-  addBox(P('vintage_suitcase', 20.1, 1.6, 1, .4), 'valigia', 1); chest(23.3, 5.6, 1, -PI / 2, 'cassa del ripostiglio');
+  addBox(P('vintage_suitcase', 20.1, 1.6, 1, .4), 'valigia', 1); propBox('wooden_crate_01', 23.3, 5.6, 1, .2, 'cassa del ripostiglio', .7); propBox('wooden_crate_01', 19.6, 7.3, 1, -.3, 'cassa di legno', .6);
   spotFloor(21.5, 5.5, 1, 'ripostiglio'); crunch(1, 21, 3.6);
   lamp(21.5, 4, 1);
   // camera della strega
   const b4 = P('GothicBed_01', 21, 14.85, 1, PI, { coll: 3 }); b4 && addHide('letto', b4, 1, 21, 14.85, -PI / 2, 'letto della strega');
   P('Rockingchair_01', 16, 9.2, 1, PI * .8);
   { const o = P('GothicCommode_01', 18, 15.55, 1, PI); spotOn(o, 'cassettone della strega'); OBJ.witchBox = addBox(o, 'cassettone della strega', 1); }
-  chest(23.2, 12.2, 1, -PI / 2, 'baule della strega');
+  propBox('treasure_chest', 23.2, 12.2, 1, -PI / 2, 'baule della strega', .95);
   spotFloor(23, 10, 1, 'camera della strega');
   lamp(19, 12, 1);
+  // topi: scappano quando ti avvicini
+  OBJ.rats = [];
+  for (const [x, z, lv] of [[2.6, 5.8, 0], [15.4, 6.8, 0], [20.4, 1.0, 0], [12.5, 14.5, 1], [22.5, 9.5, 1]]) {
+    const r = place('street_rat', x, z, lv, Math.random() * PI * 2, { fit: .28, coll: 0 }); if (!r) continue;
+    r.matrixAutoUpdate = true; r.traverse(c => c.matrixAutoUpdate = true); OBJ.rats.push({ m: r, x, z, lv, y0: r.position.y, run: 0, vx: 0, vz: 0, t: Math.random() * 5 });
+  }
   flushCandy();
 }
 

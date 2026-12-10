@@ -22,5 +22,5 @@ Ogni partita è diversa: oggetti e chiavi vengono rimescolati, quasi tutto è de
 
 ## Crediti
 Creato da AgonyApp.
-Personaggi e animazioni: Quaternius (CC0). Mobili: Poly Haven (CC0). Mani in prima persona: WebXR Input Profiles (MIT).
+Personaggi e animazioni: Quaternius (CC0). Mobili e oggetti (bauli, ceste, casse, botti, topi, lanterne, candelabri, tronchi, ceppi, rocce): Poly Haven (CC0), alleggeriti con gltfpack. Mani in prima persona: WebXR Input Profiles (MIT).
 Suoni: OpenGameArt (CC0); “Horror Sound Library” di Little Robot Sound Factory (CC-BY 3.0); passi di congusbongus (CC-BY 3.0).
