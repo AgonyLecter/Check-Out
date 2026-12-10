@@ -212,7 +212,7 @@ export function laugh(x, y, z) { if (BANK.laugh) at('laugh', x, y + 1.8, z, { vo
 // --- sintetizzati (niente campione adatto) ---
 function noiseBuf() { if (BUS.nb) return BUS.nb; const n = ctx.sampleRate * 2, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return BUS.nb = b; }
 let scrubV = null;
-export function scrub(on, t) {
+export function scrub(on, t = 0) {
   if (!ctx) return;
   if (!scrubV) {
     const s = ctx.createBufferSource(); s.buffer = noiseBuf(); s.loop = true;

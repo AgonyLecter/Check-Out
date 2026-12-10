@@ -553,7 +553,7 @@ function frame() {
   requestAnimationFrame(frame);
   const now = performance.now(); let dt = Math.min(.05, (now - last) / 1000); last = now;
   if (G.paused) return;
-  update(dt);
+  try { update(dt); } catch (e) { if (!G.errShown) { G.errShown = 1; console.error(e); } }
   renderer.render(scene, cam);
 }
 
