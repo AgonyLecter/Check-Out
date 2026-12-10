@@ -20,3 +20,16 @@ CC0|https://opengameart.org/sites/default/files/female_scream_1.ogg
 CC0|https://opengameart.org/sites/default/files/h-hello.ogg
 CC0|https://opengameart.org/sites/default/files/squish_01.mp3
 CC0|https://opengameart.org/sites/default/files/squish_03.mp3
+CC0|https://opengameart.org/sites/default/files/witch_cackle-1.ogg
+CC0|https://opengameart.org/sites/default/files/laugh-evil-1.ogg
+CC0|https://opengameart.org/sites/default/files/maniacal_laughter_pack_1.ogg
+CC0|https://opengameart.org/sites/default/files/4_music_box_tracks_ogg.zip
+CC0|https://opengameart.org/sites/default/files/evil.ogg
+CC0|https://opengameart.org/sites/default/files/ambient_horror.ogg
+CC0|https://opengameart.org/sites/default/files/freezer.ogg
+CC0|https://opengameart.org/sites/default/files/squish_01.mp3
+CC0|https://opengameart.org/sites/default/files/squish_03.mp3
+CC0|https://opengameart.org/sites/default/files/squish_05.mp3
+CC0|https://opengameart.org/sites/default/files/squishsplat_impact.mp3
+CC0|https://opengameart.org/sites/default/files/CrEEP.mp3
+CC0|https://opengameart.org/sites/default/files/creepyloop-v2.ogg
