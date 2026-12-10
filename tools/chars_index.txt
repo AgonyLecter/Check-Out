@@ -1,0 +1,122 @@
+Modular_Character_Outfits_-_Fantasy_Standard_.zip
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Female_Peasant_Arms.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Female_Peasant_Body.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Female_Peasant_Feet.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Female_Peasant_Legs.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Female_Ranger_Acc_Pauldrons.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Female_Ranger_Arms.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Female_Ranger_Body.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Female_Ranger_Feet.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Female_Ranger_Head_Hood.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Female_Ranger_Legs.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Male_Peasant_Arms.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Male_Peasant_Body.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Male_Peasant_Feet.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Male_Peasant_Legs.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Male_Ranger_Acc_Pauldron.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Male_Ranger_Arms.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Male_Ranger_Body.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Male_Ranger_Feet_Boots.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Male_Ranger_Head_Hood.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Male_Ranger_Legs.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Outfits/Female_Peasant.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Outfits/Female_Ranger.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Outfits/Male_Peasant.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Outfits/Male_Ranger.fbx
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Peasant_Arms.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Peasant_Arms.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Peasant_Body.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Peasant_Body.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Peasant_Feet.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Peasant_Feet.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Peasant_Legs.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Peasant_Legs.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Acc_Pauldrons.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Acc_Pauldrons.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Arms.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Arms.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Body.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Body.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Feet.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Feet.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Head_Hood.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Head_Hood.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Legs.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Legs.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Peasant_Arms.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Peasant_Arms.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Peasant_Body.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Peasant_Body.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Peasant_Feet.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Peasant_Feet.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Peasant_Legs.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Peasant_Legs.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Acc_Pauldron.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Acc_Pauldron.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Arms.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Arms.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Body.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Body.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Feet_Boots.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Feet_Boots.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Head_Hood.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Head_Hood.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Legs.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Legs.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Peasant_BaseColor.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Peasant_Normal.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Peasant_ORM.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Ranger_BaseColor.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Ranger_Normal.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Ranger_ORM.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Regular_Female_Dark_BaseColor.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Regular_Female_Normal.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Regular_Female_Roughness.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Regular_Male_Dark_BaseColor.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Regular_Male_Normal.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Regular_Male_Roughness.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Female_Peasant.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Female_Peasant.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Female_Ranger.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Female_Ranger.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Male_Peasant.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Male_Peasant.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Male_Ranger.bin
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Male_Ranger.gltf
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Peasant_BaseColor.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Peasant_Normal.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Peasant_ORM.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Ranger_BaseColor.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Ranger_Normal.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Ranger_ORM.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Regular_Female_Dark_BaseColor.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Regular_Female_Normal.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Regular_Female_Roughness.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Regular_Male_Dark_BaseColor.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Regular_Male_Normal.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Regular_Male_Roughness.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/License_Standard.txt
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Preview.jpg
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Readme.txt
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Base/T_Regular_Female_Dark_BaseColor.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Base/T_Regular_Female_Normal.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Base/T_Regular_Female_Roughness.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Base/T_Regular_Male_Dark_BaseColor.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Base/T_Regular_Male_Normal.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Base/T_Regular_Male_Roughness.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Peasant/Normals-UnrealEngine/T_Peasant_Normal.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Peasant/T_Peasant_2_BaseColor.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Peasant/T_Peasant_BaseColor.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Peasant/T_Peasant_Normal.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Peasant/T_Peasant_ORM.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Ranger/Base Chars/T_Regular_Female_Dark_BaseColor.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Ranger/Base Chars/T_Regular_Female_Normal.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Ranger/Base Chars/T_Regular_Female_Roughness.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Ranger/Base Chars/T_Regular_Male_Dark_BaseColor.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Ranger/Base Chars/T_Regular_Male_Normal.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Ranger/Base Chars/T_Regular_Male_Roughness.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Ranger/Normals-UnrealEngine/T_Ranger_Normal.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Ranger/T_Ranger_3_BaseColor.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Ranger/T_Ranger_BaseColor.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Ranger/T_Ranger_Normal.png
+x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Ranger/T_Ranger_ORM.png
