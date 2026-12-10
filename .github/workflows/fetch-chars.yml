@@ -2,7 +2,7 @@ name: Scarica personaggi CC0
 on:
   push:
     branches: [main]
-    paths: ['tools/fetch_chars.py']
+    paths: ['tools/fetch_chars.py', 'tools/conv_fbx.py', '.github/workflows/fetch-chars.yml']
   workflow_dispatch:
 permissions:
   contents: write
