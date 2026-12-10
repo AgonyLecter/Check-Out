@@ -1,122 +1,113 @@
-Modular_Character_Outfits_-_Fantasy_Standard_.zip
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Female_Peasant_Arms.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Female_Peasant_Body.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Female_Peasant_Feet.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Female_Peasant_Legs.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Female_Ranger_Acc_Pauldrons.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Female_Ranger_Arms.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Female_Ranger_Body.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Female_Ranger_Feet.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Female_Ranger_Head_Hood.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Female_Ranger_Legs.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Male_Peasant_Arms.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Male_Peasant_Body.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Male_Peasant_Feet.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Male_Peasant_Legs.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Male_Ranger_Acc_Pauldron.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Male_Ranger_Arms.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Male_Ranger_Body.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Male_Ranger_Feet_Boots.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Male_Ranger_Head_Hood.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Modular Parts/Male_Ranger_Legs.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Outfits/Female_Peasant.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Outfits/Female_Ranger.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Outfits/Male_Peasant.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/FBX (Unity)/Outfits/Male_Ranger.fbx
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Peasant_Arms.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Peasant_Arms.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Peasant_Body.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Peasant_Body.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Peasant_Feet.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Peasant_Feet.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Peasant_Legs.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Peasant_Legs.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Acc_Pauldrons.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Acc_Pauldrons.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Arms.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Arms.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Body.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Body.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Feet.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Feet.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Head_Hood.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Head_Hood.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Legs.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Female_Ranger_Legs.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Peasant_Arms.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Peasant_Arms.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Peasant_Body.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Peasant_Body.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Peasant_Feet.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Peasant_Feet.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Peasant_Legs.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Peasant_Legs.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Acc_Pauldron.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Acc_Pauldron.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Arms.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Arms.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Body.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Body.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Feet_Boots.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Feet_Boots.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Head_Hood.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Head_Hood.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Legs.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/Male_Ranger_Legs.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Peasant_BaseColor.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Peasant_Normal.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Peasant_ORM.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Ranger_BaseColor.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Ranger_Normal.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Ranger_ORM.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Regular_Female_Dark_BaseColor.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Regular_Female_Normal.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Regular_Female_Roughness.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Regular_Male_Dark_BaseColor.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Regular_Male_Normal.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Modular Parts/T_Regular_Male_Roughness.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Female_Peasant.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Female_Peasant.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Female_Ranger.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Female_Ranger.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Male_Peasant.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Male_Peasant.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Male_Ranger.bin
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/Male_Ranger.gltf
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Peasant_BaseColor.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Peasant_Normal.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Peasant_ORM.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Ranger_BaseColor.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Ranger_Normal.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Ranger_ORM.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Regular_Female_Dark_BaseColor.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Regular_Female_Normal.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Regular_Female_Roughness.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Regular_Male_Dark_BaseColor.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Regular_Male_Normal.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/T_Regular_Male_Roughness.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/License_Standard.txt
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Preview.jpg
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Readme.txt
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Base/T_Regular_Female_Dark_BaseColor.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Base/T_Regular_Female_Normal.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Base/T_Regular_Female_Roughness.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Base/T_Regular_Male_Dark_BaseColor.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Base/T_Regular_Male_Normal.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Base/T_Regular_Male_Roughness.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Peasant/Normals-UnrealEngine/T_Peasant_Normal.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Peasant/T_Peasant_2_BaseColor.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Peasant/T_Peasant_BaseColor.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Peasant/T_Peasant_Normal.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Peasant/T_Peasant_ORM.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Ranger/Base Chars/T_Regular_Female_Dark_BaseColor.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Ranger/Base Chars/T_Regular_Female_Normal.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Ranger/Base Chars/T_Regular_Female_Roughness.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Ranger/Base Chars/T_Regular_Male_Dark_BaseColor.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Ranger/Base Chars/T_Regular_Male_Normal.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Ranger/Base Chars/T_Regular_Male_Roughness.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Ranger/Normals-UnrealEngine/T_Ranger_Normal.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Ranger/T_Ranger_3_BaseColor.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Ranger/T_Ranger_BaseColor.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Ranger/T_Ranger_Normal.png
-x_Modular_Character_Outfits_-_Fantasy_Standard_/Modular Character Outfits - Fantasy[Standard]/Textures/Ranger/T_Ranger_ORM.png
+Universal_Base_Characters_Standard_.zip
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Female_FullBody.bin
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Female_FullBody.gltf
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.bin
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Eye_Brown.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Eye_Normal.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_1_BaseColor.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_1_BaseColor_png.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_1_Normal.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_2_BaseColor.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_2_BaseColor_png.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Hair_2_Normal.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Female_Dark_BaseColor.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Female_Normal.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Female_Roughness.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Male_Dark.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Male_Normal.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Godot - UE/T_Superhero_Male_Roughness.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Textures/Normals Unity - Godot/T_Eye_Normal.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Textures/Normals Unity - Godot/T_Hair_1_Normal.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Textures/Normals Unity - Godot/T_Hair_2_Normal.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Textures/Normals Unity - Godot/T_Superhero_Female_Normal.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Textures/Normals Unity - Godot/T_Superhero_Male_Normal.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Textures/T_Eye_Brown.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Textures/T_Eye_Normal.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Textures/T_Hair_1_BaseColor.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Textures/T_Hair_1_Normal.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Textures/T_Hair_2_BaseColor.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Textures/T_Hair_2_Normal.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Female_Dark_BaseColor.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Female_Light_BaseColor.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Female_Normal.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Female_Roughness.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Male_Dark.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Male_Ligh.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Male_Normal.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Textures/T_Superhero_Male_Roughness.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Unity/Superhero_Female_FullBody.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Unity/Superhero_Male_FullBody.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Base Characters/Unreal-Engine-README.txt
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Eyebrows_Female.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Eyebrows_Regular.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Hair_Beard.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Hair_Buns.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Hair_Buzzed.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Hair_BuzzedFemale.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Hair_Long.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unity)/Hair_SimpleParted.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Eyebrows_Female.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Eyebrows_Regular.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Hair_Beard.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Hair_Buns.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Hair_Buzzed.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Hair_BuzzedFemale.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Hair_Long.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/FBX (Unreal Engine)/Hair_SimpleParted.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Eyebrows_Female.bin
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Eyebrows_Female.gltf
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Eyebrows_Regular.bin
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Eyebrows_Regular.gltf
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_Beard.bin
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_Beard.gltf
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_Buns.bin
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_Buns.gltf
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_Buzzed.bin
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_Buzzed.gltf
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_BuzzedFemale.bin
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_BuzzedFemale.gltf
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_Long.bin
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_Long.gltf
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_SimpleParted.bin
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/Hair_SimpleParted.gltf
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/T_Hair_1_BaseColor.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/T_Hair_1_Normal.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/T_Hair_2_BaseColor.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Origin at 0/glTF (Godot)/T_Hair_2_Normal.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Eyebrows_Female.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Eyebrows_Regular.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Hair_Beard.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Hair_Buns.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Hair_Buzzed.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Hair_BuzzedFemale.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Hair_Long.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/FBX (Unity)/Hair_SimpleParted.fbx
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Eyebrows_Female.bin
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Eyebrows_Female.gltf
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Eyebrows_Regular.bin
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Eyebrows_Regular.gltf
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Beard.bin
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Beard.gltf
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buns.bin
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buns.gltf
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buzzed.bin
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Buzzed.gltf
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_BuzzedFemale.bin
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_BuzzedFemale.gltf
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Long.bin
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_Long.gltf
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_SimpleParted.bin
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/Hair_SimpleParted.gltf
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_1_BaseColor.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_1_Normal.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_2_BaseColor.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/T_Hair_2_Normal.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Textures/Normals Unity - Godot/T_Hair_1_Normal.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Textures/Normals Unity - Godot/T_Hair_2_Normal.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Textures/T_Hair_1_BaseColor.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Textures/T_Hair_1_Normal.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Textures/T_Hair_2_BaseColor.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Hairstyles/Textures/T_Hair_2_Normal.png
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/License_Standard.txt
+x_Universal_Base_Characters_Standard_/Universal Base Characters[Standard]/Preview.png
