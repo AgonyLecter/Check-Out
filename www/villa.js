@@ -325,7 +325,7 @@ export function buildVilla(scene, MODELS, quality=1){
   // cucina
   place('electric_stove','cucina',20.6,10,-PI/2); place('WoodenTable_01','cucina',18.2,12.2,0); place('WoodenChair_01','cucina',17.6,12.9,PI,{ fitH:.95 }); place('WoodenChair_01','cucina',18.8,11.5,.3,{ fitH:.95 });
   place('pot_enamel_01','cucina',20.55,10.1,0,{ y:.86, col:false }); place('painted_wooden_cabinet','cucina',20.6,14.6,-PI/2); place('metal_trash_can','cucina',16.2,9,0,{ pick:['metal_trash_can_rust'] });
-  place('wall_clock','cucina',18.2,15.92,PI,{ y:2.1, col:false }); V.clocks.push({ x:18.2, y:2.1, z:15.9, lv:1 });
+  place('wall_clock','cucina',16.3,15.92,PI,{ y:2.1, col:false }); V.clocks.push({ x:16.3, y:2.1, z:15.9, lv:1 });
   // dispensa
   place('steel_frame_shelves_01','dispensa',20.6,2,-PI/2,{ fitH:2 }); place('steel_frame_shelves_01','dispensa',20.6,5.6,-PI/2,{ fitH:2 }); place('wooden_bucket_01','dispensa',16.4,1,0); place('plastic_crate_02','dispensa',17.2,.5,0); place('wine_bottles_01','dispensa',20.5,2,-PI/2,{ y:1.0, col:false });
   // bagno di servizio
@@ -416,6 +416,17 @@ export function buildVilla(scene, MODELS, quality=1){
   const fx=(lv,x,y,z,col,I,d,flick)=>V.fixtures.push({ x, y:LV_Y[lv]+y, z, lv, col, I, d, flick });
   fx(1,9.35,1.35,9.3,[1,.62,.3],2.2,5,.15); fx(1,.5,1.2,15.4,[1,.6,.28],1.8,5,.2); fx(2,11.7,1.2,12.3,[1,.6,.28],2,5,.15); fx(2,3.2,1.1,15.7,[1,.6,.28],1.6,4.5,.2); fx(2,17.6,.95,2.8,[1,.6,.28],1.8,5,.15);
   fx(0,14,2.7,3,[1,.85,.6],2.2,6,.5); fx(0,18.5,2.7,11,[.9,.85,.7],1.8,6,.7); fx(0,10.5,2.7,3,[1,.8,.55],1.2,4,.8); fx(1,18.2,2.4,12,[.8,.85,1],1.2,5,.9);
+  // applique a muro (ottone + paralume di vetro caldo) e lampadari accesi al minimo
+  const brass=new THREE.MeshStandardMaterial({ color:0x8a6a30, metalness:.9, roughness:.35 }), shadeM=new THREE.MeshStandardMaterial({ color:0xf2d6a0, emissive:new THREE.Color(1,.62,.3), emissiveIntensity:1.6, roughness:.6 });
+  const sconce=(lv,x,z,nx,nz,I=1.4)=>{ const Y=LV_Y[lv], y=Y+1.85, g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=Math.atan2(nx,nz);
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.02,12).rotateX(PI/2),brass)); const arm=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.16,6).rotateX(PI/2),brass); arm.position.set(0,.02,.08); g.add(arm);
+    const sh=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,.11,14,1,true),shadeM); sh.position.set(0,.08,.16); g.add(sh); V.lv[lv].add(g);
+    V.fixtures.push({ x:x+nx*.25, y:y+.05, z:z+nz*.25, lv, col:[1,.6,.3], I, d:6.5, flick:.12, shade:sh }); };
+  const W=WT/2+.01;
+  sconce(1,9+W,1.6,1,0); sconce(1,12-W,10.5,-1,0); sconce(1,9+W,14.6,1,0); sconce(1,0+W,9.5,1,0,1.1); sconce(1,8.5,8+W,0,1,1.1);
+  sconce(1,15.5+W,12,1,0,1); sconce(1,18.5,0+W,0,1,.9); sconce(1,13.8,0+W,0,1,.9); sconce(1,12+W,15.6,1,0,1);
+  sconce(2,9+W,4.5,1,0); sconce(2,12-W,8.6,-1,0); sconce(2,9+W,15,1,0); sconce(2,8.6,9-W,0,-1,1); sconce(2,6,0+W,0,1,1); sconce(2,15.5-W,14.5,-1,0,1); sconce(2,14,0+W,0,1,1.1); sconce(2,.0+W,10.5,1,0,1);
+  for (const [lv,x,z] of [[1,4.5,12],[1,4.5,4]]) V.fixtures.push({ x, y:LV_Y[lv]+2.2, z, lv, col:[1,.7,.4], I:1.2, d:7, flick:.05 });
   // lampadine nude visibili
   for (const f of V.fixtures) if (f.lv===0 && f.y-LV_Y[0]>2.5){ const b=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6), new THREE.MeshBasicMaterial({ color:new THREE.Color(f.col[0]*3,f.col[1]*3,f.col[2]*3) })); b.position.set(f.x,f.y,f.z); V.lv[0].add(b); f.bulb=b; addMesh(0,new THREE.CylinderGeometry(.006,.006,.3,4),iron,f.x,f.y+.18,f.z); }
 

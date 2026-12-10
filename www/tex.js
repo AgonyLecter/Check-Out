@@ -284,9 +284,8 @@ export function texHand(seed=5){
 // "cookie" della torcia: anello caldo, imperfezioni
 export function texCookie(){
   const n=256, c=cv(n), g=c.getContext('2d'); const gr=g.createRadialGradient(128,128,0,128,128,128);
-  gr.addColorStop(0,'#fff'); gr.addColorStop(.3,'#ece8e0'); gr.addColorStop(.5,'#b9b4aa'); gr.addColorStop(.62,'#8a857c'); gr.addColorStop(.8,'#2a2824'); gr.addColorStop(1,'#000');
+  gr.addColorStop(0,'#fff'); gr.addColorStop(.25,'#f2efe8'); gr.addColorStop(.5,'#a8a49c'); gr.addColorStop(.7,'#4a4844'); gr.addColorStop(.88,'#121110'); gr.addColorStop(1,'#000');
   g.fillStyle=gr; g.fillRect(0,0,n,n);
-  g.globalAlpha=.08; for (let i=0;i<40;i++){ g.fillStyle=i%2?'#000':'#fff'; g.beginPath(); g.arc(128+(Math.random()-.5)*120,128+(Math.random()-.5)*120,4+Math.random()*20,0,7); g.fill(); }
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
 }
 // vetro con pioggia (colature) — si anima con l'offset

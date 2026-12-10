@@ -25,5 +25,5 @@ Creato da AgonyApp
 - Arredi e materiali: Poly Haven (CC0)
 - Volto: scansione "Infinite" di Lee Perry-Smith, Infinite Realities (CC BY 3.0)
 - Mani: WebXR Input Profiles "generic-hand" (W3C)
-- Suoni: registrazioni CC0 da Freesound e OpenGameArt
+- Suoni: OpenGameArt, quasi tutti CC0 (elenco completo in `tools/sounds.txt`); Horror Sound Effects Library di Little Robot Sound Factory e Footsteps di congusbongus (CC-BY 3.0)
 - Motore: Three.js (MIT) · Caratteri: IM Fell English, VT323 (OFL), Special Elite (Apache)

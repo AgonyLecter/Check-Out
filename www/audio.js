@@ -64,8 +64,9 @@ function startLoops(){
   const L=(k,g,o={})=>{ if (BANK[k]) smp(k,g,Object.assign({ loop:true, vol:1 },o)); };
   AU.rainS=gain(0); const rl=filt('lowpass',1400); AU.rainS.connect(rl); rl.connect(AU.master); L('rain',AU.rainS);
   AU.droneS=gain(0); AU.droneS.connect(AU.master); L('drone',AU.droneS);
-  AU.mopS=gain(0); AU.mopS.connect(AU.sfx); L('mop',AU.mopS);
-  AU.humS=gain(0); const hl=filt('lowpass',500); AU.humS.connect(hl); hl.connect(AU.master); L('amb_hum',AU.humS,{rate:.7});
+  AU.humS=gain(0); const hl=filt('lowpass',900); AU.humS.connect(hl); hl.connect(AU.master); L('amb_hum',AU.humS);
+  AU.tenS=gain(0); AU.tenS.connect(AU.master); L('tension',AU.tenS);
+  AU.winS=gain(0); AU.winS.connect(AU.master); L('window_rain',AU.winS);
 }
 
 // ===== spazializzazione =====
@@ -89,11 +90,11 @@ function movePan(p,x,y,z){ const t=ctx.currentTime; if (p.positionX){ p.position
 export function at(k,x,y,z,o={}){ if (!ctx||!BANK[k]) return null; return smp(k, pan(x,y,z,o.ref||1.8,o.rv===undefined?.3:o.rv), o); }
 
 // ===== ambiente =====
-export function setAmb({ rain=0, drone=0, hum=0, inside=1 }={}){
+export function setAmb({ rain=0, drone=0, hum=0, inside=1, tension=0 }={}){
   if (!ctx) return; const t=ctx.currentTime;
   if (AU.rainS) AU.rainS.gain.setTargetAtTime(rain*.55,t,.5);
   if (AU.droneS) AU.droneS.gain.setTargetAtTime(drone*.4,t,.8);
-  if (AU.humS) AU.humS.gain.setTargetAtTime(hum*.25,t,.4);
+  if (AU.humS) AU.humS.gain.setTargetAtTime(hum*.35,t,.4); if (AU.tenS) AU.tenS.gain.setTargetAtTime(tension*.5,t,.6); if (AU.winS) AU.winS.gain.setTargetAtTime(rain*.25,t,.5);
   AU.drone.gain.setTargetAtTime(drone*.07,t,.8);
 }
 export function setScrub(a,tm){ if (!ctx) return; const m=.55+.45*Math.sin(tm*14);
@@ -107,15 +108,15 @@ let hb=0; export function heartTick(dt, rate){ if (!ctx || rate<=0) return; hb-=
 // ===== passi del giocatore =====
 export function step(surf, wet, run, soft){
   if (!ctx) return; const v=(run?1.25:.85)*(soft?.55:1);
-  if (BANK.steps_tile){ const k = surf==='carpet'&&BANK.steps_carpet ? 'steps_carpet' : 'steps_tile';
-    smp(k,AU.sfx,{ slice:-1, vol:(surf==='carpet'?.45:.38)*v, rate: surf==='wood'?.78+Math.random()*.08 : surf==='concrete'?.86 : .98+Math.random()*.08, lp: surf==='carpet'?1300 : surf==='wood'?2600 : 6000 });
-    if (surf==='wood' && Math.random()<.12) smp('creak',AU.sfx,{vol:.35*v,rnd:true,dur:.6,rate:.9+Math.random()*.3});
-    if (wet && BANK.slime) smp('slime',AU.sfx,{vol:.2,dur:.35,rnd:true,rate:1.2}); return; }
+  if (BANK.step_wood1){ const k = surf==='carpet' ? BK('step_soft1','step_soft2','step_soft3','step_soft4') : surf==='wood' ? BK('step_wood1','step_wood2','step_wood3','step_wood4','step_wood5','step_wood6') : BK('step_tile1','step_tile2','step_tile3','step_tile4');
+    smp(k,AU.sfx,{ vol:(surf==='carpet'?.9:surf==='wood'?.75:.6)*v, rate:(surf==='concrete'?.85:1)*(.94+Math.random()*.12), lp: surf==='concrete'?2500:8000 });
+    if (surf==='wood' && Math.random()<.14) smp(BK('creak1','creak2','creak3'),AU.sfx,{vol:.4*v,rate:.85+Math.random()*.3});
+    if (wet) smp(BK('squelch','squelch2'),AU.sfx,{vol:.35,rate:1.2+Math.random()*.2}); return; }
   const t=T(), f= surf==='carpet'?320 : surf==='wood'?480 : surf==='concrete'?650 : 900;
   burst(AU.sfx,t,'bandpass',f*(.85+Math.random()*.3),1.2,.16*v,.07);
   const o=osc('sine',62+Math.random()*20), og=gain(); o.connect(og); og.connect(AU.sfx); env(og,t,.002,.12*v,.01,.06); o.start(t); o.stop(t+.12);
 }
-export function creakAt(x,y,z,vol=.5){ if (!ctx) return; if (BANK.creak){ smp('creak',pan(x,y,z,1.6,.4),{vol,rnd:true,dur:1,rate:.7+Math.random()*.4}); return; } }
+export function creakAt(x,y,z,vol=.5){ if (!ctx) return; const k=BK('creak1','creak2','creak3'); if (k) smp(k,pan(x,y,z,1.6,.4),{vol,rate:.7+Math.random()*.4}); }
 
 // ===== la Signora =====
 // passi scalzi pesanti, lenti, con il legno che scricchiola
@@ -123,17 +124,19 @@ export function signoraStep(x,y,z,run){
   if (!ctx) return; const p=pan(x,y+.05,z,2.2,.45), t=T();
   const o=osc('sine',58), g=gain(); o.connect(g); g.connect(p); o.frequency.setValueAtTime(72,t); o.frequency.exponentialRampToValueAtTime(34,t+.25); env(g,t,.004,run?.9:.65,.03,.3); o.start(t); o.stop(t+.5);
   burst(p,t,'lowpass',run?900:520,1,run?.45:.3,.12);
-  if (BANK.creak && Math.random()<(run?.35:.5)) smp('creak',p,{vol:run?.6:.5,rnd:true,dur:.8,rate:.6+Math.random()*.3});
+  const ck=BK('creak1','creak2','creak3'); if (ck && Math.random()<(run?.35:.55)) smp(ck,p,{vol:run?.7:.6,rate:.55+Math.random()*.3});
 }
-export function signoraBreath(x,y,z){ if (!ctx) return; const k=BK('breath','growl1'); if (k) smp(k,pan(x,y+2.1,z,1.2,.35),{vol:.9,rnd:true,dur:2.2,rate:.62+Math.random()*.1}); }
+export function signoraBreath(x,y,z){ if (!ctx) return; const k=BK('sbreath','growl1','growl2'); if (k) smp(k,pan(x,y+2.1,z,1.2,.35),{vol:.9,rate:.9+Math.random()*.15}); }
 export function screechAt(x,y,z,vol=1){ if (!ctx) return; const k=BK('screech1','screech2','screech3'); if (k){ smp(k,pan(x,y+2,z,3,.5),{vol:vol*1.4,rate:.82+Math.random()*.12}); return; } }
-export function eatAt(x,y,z,vol=1){ if (!ctx) return; const k=BK('eat1','eat2','eat3','crunch1','crunch2','gore1'); if (k) smp(k,pan(x,y+.8,z,2,.4),{vol:vol,rate:.85+Math.random()*.2}); }
-export function screamAt(x,y,z,female,vol=1){ if (!ctx) return; const k=female?BK('scr_f1','scr_f2','scr_f3','scr_f4'):BK('scr_m1','scr_m2'); if (k) smp(k,pan(x,y+1.5,z,3,.6),{vol:vol*1.2}); }
+export function eatAt(x,y,z,vol=1){ if (!ctx) return; const k=BK('eat1','eat2','eat3','eat4','splat1','splat2','splat3','bone1','bone2'); if (k) smp(k,pan(x,y+.8,z,2,.4),{vol:vol,rate:.85+Math.random()*.2}); }
+export function screamAt(x,y,z,female,vol=1){ if (!ctx) return; const k=female?BK('scr_f1','scr_f2','scr_f3','scr_f4','scr_f5'):BK('scr_m1','scr_m2','scr_m3'); if (k) smp(k,pan(x,y+1.5,z,3,.6),{vol:vol*1.2}); }
 export function doorAt(x,y,z,kind){ if (!ctx) return; const p=pan(x,y+1.1,z,2,.4);
-  if (kind==='open') smp(BK('door_creak','creak'),p,{vol:.55,rate:.9+Math.random()*.2,dur:1.4});
-  else if (kind==='slam') smp(BK('slam','door_close'),p,{vol:1.1});
-  else if (kind==='close') smp(BK('door_close','handle'),p,{vol:.7});
-  else if (kind==='locked') smp(BK('handle'),p,{vol:.8,rate:.9});
+  if (kind==='open'){ smp(BK('door_open1','door_open2','door_open3','door_open4'),p,{vol:.8,rate:.95+Math.random()*.1}); if (Math.random()<.5) smp(BK('door_creak','door_creak2'),p,{vol:.45,rate:.9+Math.random()*.2}); }
+  else if (kind==='slam') smp(BK('slam','slam2'),p,{vol:1.2});
+  else if (kind==='close') smp(BK('door_close1','door_close2','door_close3','door_close4'),p,{vol:.85});
+  else if (kind==='locked') { smp('locked',p,{vol:.9}); smp('lock_rattle',p,{vol:.7,w:.2}); }
+  else if (kind==='metal_open') smp('metal_open',p,{vol:.8});
+  else if (kind==='metal_close') smp('metal_close',p,{vol:.9});
   else if (kind==='bang') { for (let i=0;i<3;i++) smp(BK('bang1','bang2','bang3'),p,{vol:.9,w:i*.45,rate:.9}); }
 }
 
@@ -167,23 +170,23 @@ export function humStart(){
 }
 // carillon (menu, momenti di calma)
 export function musicBox(vol=.12){
-  if (!ctx) return; const t0=T(.05); let t=t0; const beat=.42;
+  if (!ctx) return; if (BANK.musicbox){ smp('musicbox',AU.master,{vol:vol*4}); return 60; } const t0=T(.05); let t=t0; const beat=.42;
   for (const [st,d] of MELODY){ const f=440*Math.pow(2,st/12); [1,2.01,3.02].forEach((h,k)=>{ const o=osc(k?'sine':'triangle',f*h), g=gain(); o.connect(g); g.connect(AU.master); const r=gain(.25); g.connect(r); r.connect(AU.rev); env(g,t,.002,vol/(k+1),.01,1.6-k*.4); o.start(t); o.stop(t+2); }); t+=d*beat; }
   return t-t0;
 }
 
 // ===== effetti vari =====
-export function glassAt(x,y,z,vol=1){ if (!ctx) return; if (BANK.glass){ smp('glass',pan(x,y,z,1.8,.4),{vol,rnd:true,dur:.5,rate:1+Math.random()*.3}); return; } const p=pan(x,y,z), t=T(); for (let i=0;i<6;i++) burst(p,t+i*.03,'highpass',4000+Math.random()*3000,2,.3*vol,.06); }
+export function glassAt(x,y,z,vol=1){ if (!ctx) return; if (BANK.glass_small){ smp('glass_small',pan(x,y,z,1.8,.4),{vol,rate:.9+Math.random()*.4}); return; } const p=pan(x,y,z), t=T(); for (let i=0;i<6;i++) burst(p,t+i*.03,'highpass',4000+Math.random()*3000,2,.3*vol,.06); }
 export function dragAt(x,y,z,vol=.7,dur=1){ if (!ctx) return; if (BANK.drag){ smp('drag',pan(x,y,z,2,.35),{vol,rnd:true,dur}); return; } const p=pan(x,y,z), t=T(); const n=noise(false), b=filt('bandpass',300,1.4), g=gain(); n.connect(b); b.connect(g); g.connect(p); env(g,t,.05,vol*.4,dur,.2); n.start(t); n.stop(t+dur+.3); }
 export function thump(x,y,z,vol=.6){ if (!ctx) return; const p=pan(x,y,z,2), t=T(); const o=osc('sine',65), g=gain(); o.connect(g); g.connect(p); o.frequency.setValueAtTime(80,t); o.frequency.exponentialRampToValueAtTime(30,t+.3); env(g,t,.004,vol,.03,.35); o.start(t); o.stop(t+.6); burst(p,t,'lowpass',700,1,vol*.5,.12); }
 export function rattleAt(x,y,z,vol=1){ if (!ctx) return; const p=pan(x,y,z,2.4,.5), t=T(); for (let i=0;i<14;i++) burst(p,t+i*.045+Math.random()*.02,'bandpass',2600+Math.random()*1800,6,.5*vol*(1-i/16),.035); }
 export function bagRustle(){ if (!ctx) return; const t=T(); for (let i=0;i<8;i++) burst(AU.sfx,t+i*.05,'highpass',2500+Math.random()*2000,1,.08,.05); }
 export function spray(){ if (!ctx) return; const t=T(), n=noise(false), b=filt('highpass',3500), g=gain(); n.connect(b); b.connect(g); g.connect(AU.sfx); env(g,t,.02,.22,.45,.2); n.start(t); n.stop(t+.8); }
-export function incinerator(x,y,z){ if (!ctx) return; const p=pan(x,y,z,2.5,.5), t=T(); const n=noise(false,brownB), b=filt('lowpass',500), g=gain(); n.connect(b); b.connect(g); g.connect(p); env(g,t,.3,.9,1.6,1.2); n.start(t); n.stop(t+3.4);
+export function incinerator(x,y,z){ if (BANK.metal_open) smp('metal_open',pan(x,y,z,2,.4),{vol:.8}); if (!ctx) return; const p=pan(x,y,z,2.5,.5), t=T(); const n=noise(false,brownB), b=filt('lowpass',500), g=gain(); n.connect(b); b.connect(g); g.connect(p); env(g,t,.3,.9,1.6,1.2); n.start(t); n.stop(t+3.4);
   const o=osc('sawtooth',55), og=gain(), of=filt('lowpass',200); o.connect(of); of.connect(og); og.connect(p); env(og,t,.4,.3,1.4,1); o.start(t); o.stop(t+3); if (BANK.metal_hit) smp('metal_hit',p,{vol:.7}); }
-export function thunder(w=0, vol=1){ if (!ctx) return; if (BANK.thunder){ smp('thunder',AU.master,{vol:.8*vol,w,rate:.85+Math.random()*.25,lp:1800}); return; } const t=T(w), n=noise(false,brownB), b=filt('lowpass',180), g=gain(); n.connect(b); b.connect(g); g.connect(AU.master); env(g,t,.1,1.2*vol,1,3); n.start(t); n.stop(t+4.5); }
-export function clockTick(x,y,z,tock){ if (!ctx) return; const p=pan(x,y,z,1,.2), t=T(); burst(p,t,'bandpass',tock?1900:2500,8,.22,.025); }
-export function phoneRing(){ if (!ctx) return ()=>{}; if (BANK.phone){ const r=smp('phone',AU.sfx,{loop:true,vol:.6}); return ()=>{ try { r.g.gain.setTargetAtTime(0,ctx.currentTime,.05); r.s.stop(ctx.currentTime+.3); } catch(e){} }; } return ()=>{}; }
+export function thunder(w=0, vol=1){ if (!ctx) return; if (BANK.thunder){ smp('thunder',AU.master,{vol:.9*vol,w,rate:.85+Math.random()*.25,lp:2400}); return; } const t=T(w), n=noise(false,brownB), b=filt('lowpass',180), g=gain(); n.connect(b); b.connect(g); g.connect(AU.master); env(g,t,.1,1.2*vol,1,3); n.start(t); n.stop(t+4.5); }
+export function clockTick(x,y,z,tock){ if (!ctx) return; const p=pan(x,y,z,1,.2); const k=tock?BK('tick1','tick3'):BK('tick2','tick4'); if (k){ smp(k,p,{vol:.5}); return; } burst(p,T(),'bandpass',tock?1900:2500,8,.22,.025); }
+export function phoneRing(){ if (!ctx) return ()=>{}; if (!BANK.phone){ let on=true; const ring=()=>{ if (!on) return; const t=T(); for (let k=0;k<2;k++){ [440,480].forEach(f=>{ const o=osc('sine',f), g=gain(); o.connect(g); g.connect(AU.sfx); env(g,t+k*.5,.01,.08,.38,.05); o.start(t+k*.5); o.stop(t+k*.5+.5); }); } setTimeout(ring,3000); }; ring(); return ()=>{ on=false; }; } if (BANK.phone){ const r=smp('phone',AU.sfx,{loop:true,vol:.6}); return ()=>{ try { r.g.gain.setTargetAtTime(0,ctx.currentTime,.05); r.s.stop(ctx.currentTime+.3); } catch(e){} }; } return ()=>{}; }
 export function machineBeep(){ if (!ctx) return; const t=T(), o=osc('sine',1000), g=gain(); o.connect(g); g.connect(AU.sfx); env(g,t,.005,.18,.35,.05); o.start(t); o.stop(t+.5); if (BANK.tape) smp('tape',AU.sfx,{vol:.5,w:.5}); }
 export function voice(dur=4, pitch=210){ if (!ctx) return; const t0=T(), out=gain(), bp=filt('bandpass',1300,1.1); out.connect(bp); bp.connect(AU.sfx);
   const o=osc('sawtooth',pitch), f1=filt('bandpass',700,6), f2=filt('bandpass',1700,8); o.connect(f1); o.connect(f2); f1.connect(out); f2.connect(out);
@@ -198,11 +201,12 @@ export function ui(k){ if (!ctx) return; const t=T();
   else if (k==='bad'){ const o=osc('sawtooth',140), g=gain(), f=filt('lowpass',600); o.connect(f); f.connect(g); g.connect(AU.sfx); env(g,t,.01,.15,.2,.2); o.start(t); o.stop(t+.5); }
   else if (k==='coins'){ for (let i=0;i<6;i++){ const o=osc('triangle',1800+Math.random()*900), g=gain(); o.connect(g); g.connect(AU.sfx); env(g,t+i*.06,.001,.08,.01,.2); o.start(t+i*.06); o.stop(t+i*.06+.3); } }
 }
-export function stinger(big){ if (!ctx) return; const k=big?BK('stinger1','jump1','jump2'):BK('stinger2','whoosh'); if (k){ smp(k,AU.master,{vol:big?1:.6}); return; } }
-export function jumpscare(){ if (!ctx) return; smp(BK('jump1','jump2'),AU.master,{vol:1.2}); smp(BK('screech1','screech2','screech3'),AU.master,{vol:1.3,w:.05}); smp(BK('scr_attack','roar1'),AU.master,{vol:.9,w:.1}); }
-export function bite(){ if (!ctx) return; smp(BK('bite','crunch2'),AU.master,{vol:1.3}); smp(BK('gore1','crunch1'),AU.master,{vol:1.1,w:.12}); smp('bodyfall',AU.master,{vol:.8,w:.8}); }
+export function stinger(big){ if (!ctx) return; const k=big?BK('jump1','screech2'):BK('growl3','growl2'); if (k){ smp(k,AU.master,{vol:big?.9:.5}); return; } }
+export function jumpscare(){ if (!ctx) return; smp('jump1',AU.master,{vol:1.3}); smp(BK('screech1','screech2','screech3'),AU.master,{vol:1.3,w:.05}); smp('hell',AU.master,{vol:.8,w:.1}); }
+export function bite(){ if (!ctx) return; smp('bite',AU.master,{vol:1.3}); smp(BK('bone1','bone3'),AU.master,{vol:1.2,w:.1}); smp(BK('splat1','splat2'),AU.master,{vol:1,w:.2}); smp('bodyfall',AU.master,{vol:.9,w:.8}); }
 export function gasp(){ if (!ctx) return; smp(BK('gasp'),AU.sfx,{vol:.8}); }
-export function breathPlayer(vol=.4){ if (!ctx) return; const t=T(); [0,.55].forEach((d,k)=>{ const n=noise(false), b=filt('bandpass',k?800:1200,1), g=gain(); n.connect(b); b.connect(g); g.connect(AU.sfx); env(g,t+d,.15,vol*.18,.1,.25); n.start(t+d,Math.random()); n.stop(t+d+.6); }); }
-export function whisper(){ if (!ctx) return; const k=BK('whisper1','whisper2'); if (k) smp(k,AU.sfx,{vol:.5,rev:.6}); }
+export function breathPlayer(vol=.4){ if (!ctx) return; const pk=BK('pbreath1','pbreath2','pbreath3','pbreath4'); if (pk){ smp(pk,AU.sfx,{vol:vol*1.1}); return; } const t=T(); [0,.55].forEach((d,k)=>{ const n=noise(false), b=filt('bandpass',k?800:1200,1), g=gain(); n.connect(b); b.connect(g); g.connect(AU.sfx); env(g,t+d,.15,vol*.18,.1,.25); n.start(t+d,Math.random()); n.stop(t+d+.6); }); }
+export function whisper(){ if (!ctx) return; const k=BK('growl3','laugh'); if (k) smp(k,AU.sfx,{vol:.35,rev:.7,rate:.75,lp:900}); }
+export function hello(){ if (!ctx) return; smp('hello',AU.sfx,{vol:.8,rev:.5}); }
 export function crying(x,y,z){ if (!ctx) return; if (BANK.crying) smp('crying',pan(x,y+1,z,1.5,.5),{vol:.5,rnd:true,dur:4}); }
 export function laugh(x,y,z){ if (!ctx) return; if (BANK.laugh) smp('laugh',pan(x,y+2,z,2,.6),{vol:.5,rate:.8}); }

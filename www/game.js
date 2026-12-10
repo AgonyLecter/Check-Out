@@ -31,18 +31,25 @@ const owns=id=>S.owned.includes(id);
 // ================= RENDERER =================
 const canvas=$('#c');
 const renderer=new THREE.WebGLRenderer({ canvas, antialias:false, powerPreference:'high-performance' });
-renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.15; renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.35; renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFShadowMap;
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x020203); scene.fog=new THREE.FogExp2(0x030304,.055);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x07090e); scene.fog=new THREE.FogExp2(0x07090e,.04);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.04,60); scene.add(camera);
-const hemi=new THREE.HemisphereLight(0x3a4a66,0x140d0a,.09); scene.add(hemi);
+const hemi=new THREE.HemisphereLight(0x6a7fa8,0x2a1c14,.3); scene.add(hemi);
 const moon=new THREE.DirectionalLight(0x8090c0,.06); moon.position.set(-10,20,8); scene.add(moon);
 // torcia
-const torch=new THREE.SpotLight(0xfff0dc,26,18,.52,.6,2); torch.castShadow=true; torch.shadow.mapSize.set(1024,1024); torch.shadow.camera.near=.12; torch.shadow.camera.far=17; torch.shadow.bias=-.0006; torch.shadow.normalBias=.02;
+const torch=new THREE.SpotLight(0xfff2e2,18,18,.5,.75,2); torch.castShadow=true; torch.shadow.mapSize.set(1024,1024); torch.shadow.camera.near=.12; torch.shadow.camera.far=17; torch.shadow.bias=-.0006; torch.shadow.normalBias=.02;
 torch.map=texCookie(); scene.add(torch); scene.add(torch.target);
+// fascio volumetrico della torcia (cono additivo) e pulviscolo
+const beamMat=new THREE.ShaderMaterial({ transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide, fog:false, uniforms:{ uK:{ value:.0 }, uCol:{ value:new THREE.Color(1,.93,.82) } },
+  vertexShader:'varying float vL; varying vec3 vN; varying vec3 vV; void main(){ vL=uv.y; vec4 mv=modelViewMatrix*vec4(position,1.); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }',
+  fragmentShader:'uniform float uK; uniform vec3 uCol; varying float vL; varying vec3 vN; varying vec3 vV; void main(){ float edge=pow(abs(dot(vN,vV)),1.6); float a=uK*edge*pow(vL,1.5)*smoothstep(.0,.35,1.-vL)*.022; gl_FragColor=vec4(uCol*a,1.); }' });
+const beamG=new THREE.ConeGeometry(2.4,7,48,1,true); beamG.translate(0,-3.5,0); beamG.rotateX(-PI/2); const beam=new THREE.Mesh(beamG,beamMat); beam.renderOrder=2; beam.frustumCulled=false; scene.add(beam);
+const dustG=new THREE.BufferGeometry(); { const a=[]; for (let i=0;i<220;i++) a.push((Math.random()-.5)*3,(Math.random()-.5)*3,-Math.random()*5); dustG.setAttribute('position',new THREE.Float32BufferAttribute(a,3)); }
+const dust=new THREE.Points(dustG,new THREE.PointsMaterial({ color:0xfff0d8, size:.005, transparent:true, opacity:.3, depthWrite:false, blending:THREE.AdditiveBlending })); dust.frustumCulled=false; scene.add(dust);
 const torchFill=new THREE.PointLight(0xffe8d0,.5,1.4,2); scene.add(torchFill); const faceLight=new THREE.PointLight(0xffd0b0,0,2.5,2); scene.add(faceLight);
 // lampade pratiche (pool)
-const POOL=[]; for (let i=0;i<4;i++){ const l=new THREE.PointLight(0xffaa66,0,6,2); scene.add(l); POOL.push(l); }
+const POOL=[]; for (let i=0;i<6;i++){ const l=new THREE.PointLight(0xffaa66,0,6,2); scene.add(l); POOL.push(l); }
 // ambiente riflessi (pannelli tenui)
 { const pm=new THREE.PMREMGenerator(renderer), es=new THREE.Scene(); es.background=new THREE.Color(0x050506);
   const m=new THREE.MeshBasicMaterial({ color:new THREE.Color(.5,.55,.7) }); for (let i=0;i<4;i++){ const p=new THREE.Mesh(new THREE.PlaneGeometry(1,3),m); p.position.set(Math.cos(i*1.6)*4,1,Math.sin(i*1.6)*4); p.lookAt(0,0,0); es.add(p); }
@@ -50,20 +57,20 @@ const POOL=[]; for (let i=0;i<4;i++){ const l=new THREE.PointLight(0xffaa66,0,6,
   scene.environment=pm.fromScene(es,.04).texture; }
 
 // post-processing: grana, vignetta, aberrazione, pericolo, sangue sulla lente, modalità telecamera
-const FX={ uniforms:{ tDiffuse:{ value:null }, uT:{ value:0 }, uDanger:{ value:0 }, uHurt:{ value:0 }, uCam:{ value:0 }, uFade:{ value:0 }, uRes:{ value:new THREE.Vector2(1,1) }, uSat:{ value:.82 } },
+const FX={ uniforms:{ tDiffuse:{ value:null }, uT:{ value:0 }, uDanger:{ value:0 }, uHurt:{ value:0 }, uCam:{ value:0 }, uFade:{ value:0 }, uRes:{ value:new THREE.Vector2(1,1) }, uSat:{ value:.92 } },
   vertexShader:'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
   fragmentShader:`uniform sampler2D tDiffuse; uniform float uT,uDanger,uHurt,uCam,uFade,uSat; uniform vec2 uRes; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
     void main(){
       vec2 uv=vUv, c=uv-.5; float r2=dot(c,c);
       if (uCam>.5){ uv=.5+c*(1.-.18*r2); uv.y+= (h(vec2(floor(uT*20.),floor(uv.y*60.)))-.5)*.002; }
-      float ca=.0015+uDanger*.006+uHurt*.01; vec2 dir=c*ca*(1.+r2*3.);
+      float ca=uDanger*.005+uHurt*.01; vec2 dir=c*ca*(1.+r2*3.);
       vec3 col=vec3(texture2D(tDiffuse,uv+dir).r, texture2D(tDiffuse,uv).g, texture2D(tDiffuse,uv-dir).b);
       float l=dot(col,vec3(.299,.587,.114)); col=mix(vec3(l),col,uSat);
-      col*=vec3(.96,.98,1.04);
+      col=mix(col, col*vec3(1.06,1.0,.92), smoothstep(.0,.5,l)); col=mix(col, col*vec3(.85,.95,1.15), 1.-smoothstep(.0,.25,l)); col=pow(col,vec3(.95));
       if (uCam>.5){ float y=l*5.5; col=vec3(y*.72,y*.95,y*.75); col*=.85+.15*sin(uv.y*uRes.y*1.6); col+= (h(uv*uRes+uT)-.5)*.16; col*=1.-r2*1.6; }
-      float n=h(uv*uRes+fract(uT*7.13)*100.)-.5; col+=n*(.055+uDanger*.04)*(1.-l*.6);
-      float vig=smoothstep(.85,.15,r2*(1.6+uDanger*1.2)); col*=mix(.25,1.,vig);
+      float n=h(uv*uRes+fract(uT*7.13)*100.)-.5; col+=n*(.012+uDanger*.03)*(1.-l*.6);
+      float vig=smoothstep(.9,.2,r2*(1.2+uDanger*1.4)); col*=mix(.55,1.,vig);
       float pulse=.5+.5*sin(uT*7.); col=mix(col,col*vec3(1.25,.45,.4)+vec3(.05,0,0),uDanger*(1.-vig)*(.6+.4*pulse));
       col=mix(col,vec3(.35,0,0)+col*vec3(.6,.1,.1),uHurt*.7);
       col*=1.-uFade;
@@ -71,7 +78,7 @@ const FX={ uniforms:{ tDiffuse:{ value:null }, uT:{ value:0 }, uDanger:{ value:0
     }` };
 const composer=new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene,camera));
-const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.45,.5,.92); composer.addPass(bloom);
+const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.3,.6,1.0); composer.addPass(bloom);
 const fxPass=new ShaderPass(FX); composer.addPass(fxPass); composer.addPass(new OutputPass());
 const FXU=fxPass.uniforms;
 function applyQuality(){
@@ -112,7 +119,7 @@ const eyeH=()=>lerp(1.62,.95,P.crouch);
 // ================= INPUT =================
 const IN={ keys:{}, jx:0, jy:0, joyId:null, lookId:null, jcx:0, jcy:0, lx:0, ly:0, act:false, run:false, look:[0,0] };
 const touch=$('#touch'), joy=$('#joy');
-function look(dx,dy){ const s=.0044*S.set.sens; P.yaw-=dx*s; P.pitch=clamp(P.pitch-dy*s,-1.3,1.25); }
+function look(dx,dy){ const s=.0044*S.set.sens; P.yaw-=dx*s; P.pitch=clamp(P.pitch-dy*s,-1.3,1.25); G.lookDX=(G.lookDX||0)+dx; G.lookDY=(G.lookDY||0)+dy; }
 touch.addEventListener('pointerdown',e=>{ if (!IS_TOUCH){ if (G.state==='shift'||G.state==='prep') canvas.requestPointerLock?.(); return; }
   if (e.clientX<innerWidth*.42 && IN.joyId===null){ IN.joyId=e.pointerId; IN.jcx=e.clientX; IN.jcy=e.clientY; joy.style.left=e.clientX+'px'; joy.style.top=e.clientY+'px'; joy.style.opacity=1; }
   else if (IN.lookId===null){ IN.lookId=e.pointerId; IN.lx=e.clientX; IN.ly=e.clientY; } });
@@ -175,41 +182,40 @@ function noise(x,z,lv,r,kind=''){ G.events.push({ x,z,lv,r,kind,t:G.t }); if (Ma
 
 // ================= VISTA IN PRIMA PERSONA (mani e attrezzo) =================
 const VM=new THREE.Group(); camera.add(VM);
-let HR=null, HL=null, TOOLS={}; const VMM=[];
+let TOOLS={}; const VMM=[];
 function buildViewModel(){
-  const mc=document.createElement('canvas'); mc.width=mc.height=128; { const g=mc.getContext('2d'); const gr=g.createRadialGradient(52,44,4,64,64,64); gr.addColorStop(0,'#fff'); gr.addColorStop(.35,'#bbb'); gr.addColorStop(.8,'#3a3a3a'); gr.addColorStop(1,'#111'); g.fillStyle=gr; g.fillRect(0,0,128,128); }
-  const mct=new THREE.CanvasTexture(mc); mct.colorSpace=THREE.SRGBColorSpace; const gsrc=gloveMat(0x2a5d9a,.2);
-  const gm=new THREE.MeshMatcapMaterial({ map:gsrc.map, matcap:mct }); VMM.push(gm);
-  HR=makeHand(ASSETS.handR,'r',gm); HL=makeHand(ASSETS.handL,'l',gm);
-  if (HR){ VM.add(HR.root); HR.root.traverse(o=>{ if (o.isMesh){ o.castShadow=false; o.renderOrder=3; } }); }
-  if (HL){ VM.add(HL.root); HL.root.traverse(o=>{ if (o.isMesh){ o.castShadow=false; o.renderOrder=3; } }); }
-  // torcia in mano sinistra
-  const tg=new THREE.Group(); tg.add(new THREE.Mesh(new THREE.CylinderGeometry(.018,.016,.17,12).rotateX(PI/2),new THREE.MeshStandardMaterial({ color:0x1a1a1a, roughness:.4, metalness:.6 })));
-  const lens=new THREE.Mesh(new THREE.CircleGeometry(.02,12),new THREE.MeshBasicMaterial({ color:new THREE.Color(2.5,2.3,2) })); lens.position.z=-.086; lens.rotation.y=PI; tg.add(lens); TOOLS.torchLens=lens; VM.add(tg); TOOLS.torch=tg;
-  // straccio nella destra
-  const rag=new THREE.Mesh(new THREE.IcosahedronGeometry(.05,2).scale(1.4,.5,1),new THREE.MeshStandardMaterial({ map:texSheets(3,true), color:0xbfb8a8, roughness:1 })); VM.add(rag); TOOLS.rag=rag;
-  // sacco
-  const bag=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10).scale(1,1.2,1),new THREE.MeshStandardMaterial({ color:0x111111, roughness:.35, metalness:.1 })); bag.visible=false; VM.add(bag); TOOLS.bag=bag;
-  VM.traverse(o=>{ if (o.isMesh){ o.renderOrder=3; if (o.material && !o.material.isMeshMatcapMaterial && o!==lens){ const m=new THREE.MeshMatcapMaterial({ map:o.material.map||null, color:o.material.color, matcap:mct }); o.material=m; VMM.push(m); } } });
-  VMM.forEach(m=>m.userData.base=m.color.clone());
+  const mc=document.createElement('canvas'); mc.width=mc.height=128; { const g=mc.getContext('2d'); const gr=g.createRadialGradient(46,40,2,64,64,66); gr.addColorStop(0,'#fff'); gr.addColorStop(.3,'#cfcfcf'); gr.addColorStop(.75,'#3a3a3a'); gr.addColorStop(1,'#0c0c0c'); g.fillStyle=gr; g.fillRect(0,0,128,128); }
+  const mct=new THREE.CanvasTexture(mc); mct.colorSpace=THREE.SRGBColorSpace;
+  const M=(c)=>{ const m=new THREE.MeshMatcapMaterial({ color:c, matcap:mct }); m.userData.base=new THREE.Color(c); VMM.push(m); return m; };
+  // torcia d'epoca: corpo zigrinato, testa svasata in ottone, interruttore
+  const tg=new THREE.Group(), body=M(0x2b2b2e), brassM=M(0xb08d4a), rub=M(0x151515);
+  const prof=[[.0,.0],[.016,.0],[.017,.02],[.017,.13],[.019,.135],[.021,.15],[.03,.19],[.032,.2],[.0,.2]].map(([r,y])=>new THREE.Vector2(r,y));
+  const lg=new THREE.LatheGeometry(prof,20); lg.rotateX(-PI/2); tg.add(new THREE.Mesh(lg,body));
+  for (let i=0;i<7;i++){ const ring=new THREE.Mesh(new THREE.TorusGeometry(.0175,.0025,6,18),rub); ring.position.z=-.03-i*.013; tg.add(ring); }
+  const head=new THREE.Mesh(new THREE.TorusGeometry(.031,.004,6,24),brassM); head.position.z=-.2; tg.add(head);
+  const sw=new THREE.Mesh(new THREE.BoxGeometry(.008,.006,.02),brassM); sw.position.set(0,.019,-.11); tg.add(sw);
+  const lens=new THREE.Mesh(new THREE.CircleGeometry(.029,20),new THREE.MeshBasicMaterial({ color:new THREE.Color(2,1.9,1.7) })); lens.position.z=-.199; lens.rotation.y=PI; tg.add(lens);
+  TOOLS.torchLens=lens; VM.add(tg); TOOLS.torch=tg;
+  // straccio (compare quando pulisci) e sacco nero (quando lo porti)
+  const ragG=new THREE.IcosahedronGeometry(.07,3); { const p=ragG.attributes.position; for (let i=0;i<p.count;i++){ const x=p.getX(i),y=p.getY(i),z=p.getZ(i); const n=1+Math.sin(x*60)*Math.sin(z*50)*.18; p.setXYZ(i,x*1.5*n,y*.45*n,z*n); } ragG.computeVertexNormals(); }
+  const rag=new THREE.Mesh(ragG,new THREE.MeshMatcapMaterial({ map:texSheets(3,true), matcap:mct, color:0xd8d0c0 })); rag.material.userData.base=new THREE.Color(0xd8d0c0); VMM.push(rag.material); VM.add(rag); TOOLS.rag=rag;
+  const bagG=new THREE.SphereGeometry(.2,16,12); { const p=bagG.attributes.position; for (let i=0;i<p.count;i++){ const y=p.getY(i); const n=1+Math.sin(p.getX(i)*30)*Math.cos(p.getZ(i)*25)*.06; p.setXYZ(i,p.getX(i)*n,y*1.15+(y>.15?(y-.15)*-.6:0),p.getZ(i)*n); } bagG.computeVertexNormals(); }
+  const bag=new THREE.Mesh(bagG,M(0x1a1a1c)); bag.visible=false; VM.add(bag); TOOLS.bag=bag;
+  VM.traverse(o=>{ if (o.isMesh){ o.renderOrder=3; o.castShadow=false; } });
 }
 function updViewModel(dt){
-  if (!HR) return; const t=G.t, mv=Math.hypot(P.vx,P.vz), bob=Math.sin(P.bob)*.012*Math.min(1,mv), sw=Math.cos(P.bob*.5)*.008*Math.min(1,mv);
-  const cleaning=G.hold&&G.holdP>0; const scrub=cleaning?Math.sin(t*16)*.05:0;
+  if (!TOOLS.torch) return; const t=G.t, mv=Math.min(1,Math.hypot(P.vx,P.vz)/2), bob=Math.sin(P.bob)*.01*mv, sw=Math.cos(P.bob*.5)*.008*mv;
   VM.visible=!P.hidden && ['prep','shift','caught'].includes(G.state);
-  // sinistra: torcia
-  const LPp=new THREE.Vector3(-.17+sw,-.19+bob,-.32), LF=new THREE.Vector3(.12,.06,-1).normalize(), LD=new THREE.Vector3(-.5,1,0);
-  TOOLS.torch.position.set(-.14+sw,-.165+bob,-.42); TOOLS.torch.rotation.set(.05,-.08,0);
-  if (HL){ placeHand(HL,LPp.set(-.15+sw,-.2+bob,-.33),LF,LD); poseHand(HL,POSE.GRIP,.6); }
-  TOOLS.torchLens.material.color.setScalar(P.torchOn?1.3:.05);
-  const lk=(P.torchOn?.55:.12)+G.lt*.6; for (const m of VMM) m.color.copy(m.userData.base).multiplyScalar(lk);
-  // destra: straccio / sacco
-  const carry=P.carrying>0; TOOLS.bag.visible=carry; TOOLS.rag.visible=!carry;
-  const rx=.2-sw+scrub*.6, ry=-.22+bob+(cleaning?-.06:0)+Math.abs(scrub)*.3, rz=-.36+(cleaning?-.06:0);
-  if (HR){ placeHand(HR,_v.set(rx,ry,rz),_v2.set(-.15,cleaning?-.6:.05,-1).normalize(),new THREE.Vector3(.4,1,0)); poseHand(HR,carry?POSE.FIST:POSE.GRIP,.5); }
-  TOOLS.rag.position.set(rx-.03,ry-.03,rz-.09); TOOLS.bag.position.set(.26,-.42+bob,-.38);
+  const cleaning=G.hold&&G.holdP>0, scrub=cleaning?Math.sin(t*15):0;
+  // la torcia segue lo sguardo con un piccolo ritardo
+  G.vmLag=G.vmLag||{ x:0, y:0 }; G.vmLag.x=damp(G.vmLag.x,(G.lookDX||0)*.002,8,dt); G.vmLag.y=damp(G.vmLag.y,(G.lookDY||0)*.002,8,dt); G.lookDX=G.lookDY=0;
+  TOOLS.torch.position.set(.17+sw-G.vmLag.x,-.17+bob+G.vmLag.y,-.3); TOOLS.torch.rotation.set(.04+G.vmLag.y*2,.06-G.vmLag.x*2,-.1);
+  TOOLS.torchLens.material.color.setScalar(P.torchOn?1.8:.04);
+  const lk=(P.torchOn?.5:.12)+G.lt*.6+(G.state==='prep'?.15:0); for (const m of VMM) m.color.copy(m.userData.base).multiplyScalar(lk);
+  const carry=P.carrying>0; TOOLS.bag.visible=carry; TOOLS.bag.position.set(-.2,-.38+bob*1.5,-.4); TOOLS.bag.rotation.z=Math.sin(P.bob*.5)*.1*mv;
+  G.ragK=damp(G.ragK||0,cleaning?1:0,8,dt); TOOLS.rag.visible=G.ragK>.02 && !carry;
+  TOOLS.rag.position.set(-.12+scrub*.06,-.34+(1-G.ragK)*-.25+Math.abs(scrub)*.02,-.42); TOOLS.rag.rotation.set(.4,scrub*.4,0);
 }
-
 // ================= COMPITI (macchie, resti, vetri, mobili, letti, odori, impronte) =================
 const TASK_INFO={ blood:{ t:'Pulisci il sangue', need:4.5, nr:2.4, w:1 }, wall:{ t:'Pulisci il muro', need:4, nr:2.4, w:1 }, print:{ t:'Pulisci l\'impronta', need:.9, nr:1.4, w:.3 },
   remains:{ t:'Raccogli i resti', need:3, nr:3, w:3 }, glass:{ t:'Raccogli i vetri', need:3, nr:6, w:1 }, furniture:{ t:'Rimetti a posto', need:2.2, nr:9, w:1 }, bed:{ t:'Rifai il letto', need:4, nr:1.6, w:2 }, smell:{ t:'Spruzza il deodorante', need:2.2, nr:1.2, w:.5 }, bag:{ t:'Riprendi il sacco', need:.6, nr:2, w:3 } };
@@ -293,7 +299,7 @@ function interactables(){
   const out=[]; const fx=-Math.sin(P.yaw), fz=-Math.cos(P.yaw);
   const consider=(o,x,z,y,r,label,kind,holdT)=>{ if (o.lv!==undefined && o.lv!==P.lv) return; const dx=x-P.x, dz=z-P.z, d=Math.hypot(dx,dz); if (d>r+1.1) return;
     const dot=d<.5?1:(dx*fx+dz*fz)/d; if (dot<.45) return; let pitchOk=true; if (y!==undefined){ const ey=P.y+eyeH(), dy=y-ey; const ang=Math.atan2(dy,Math.max(.3,d)); pitchOk=Math.abs(ang-P.pitch)<.9; } if (!pitchOk) return;
-    if (!losWalls(P.x,P.z,x,z,P.lv)) return; out.push({ o, label, kind, holdT, score:d-dot*.8 }); };
+    if (!losWalls(P.x,P.z,x,z,P.lv,kind!=='door')) return; out.push({ o, label, kind, holdT, score:d-dot*.8 }); };
   if (G.state==='shift'){
     for (const T of G.tasks){ if (T.done) continue; if (T.type==='remains' && P.carrying>=carryCap()) { consider(T,T.x,T.z,T.y,T.r,'Mani piene: svuota il sacco','none',0); continue; }
       const need=TASK_INFO[T.type].need*taskMul(T); consider(T,T.x,T.z,T.wall?T.y:T.y,T.r,T.name,'task',need); }
@@ -345,7 +351,7 @@ function doAction(it){
   const o=it.o;
   if (it.kind==='door'){ if (o.locked){ A.doorAt(o.x,o.y,o.z,'locked'); noise(o.x,o.z,o.lv,4); if (o.forbidden){ A.whisper(); sub('<i>«non entrare»</i>',2.5); } return; }
     if (o.id==='d_serv' && G.state==='prep'){ beginPasto(); return; }
-    o.target=o.open>.5?0:1; A.doorAt(o.x,o.y,o.z,o.target?'open':'close'); noise(o.x,o.z,o.lv,o.target?2.5:3.5); return; }
+    o.target=o.open>.5?0:1; A.doorAt(o.x,o.y,o.z,o.metal?(o.target?'metal_open':'metal_close'):(o.target?'open':'close')); noise(o.x,o.z,o.lv,o.target?2.5:3.5); return; }
   if (it.kind==='item'){ o.taken=true; o.mesh.visible=false; A.ui('paper');
     if (o.kind==='lipstick'){ P.lipstick=true; toast('Hai preso il <b>rossetto</b>.','g'); return; }
     if (o.kind==='lore'){ S.lore.push(o.id); save(); }
@@ -533,24 +539,30 @@ function updGrab(dt){
 // ================= LUCI, PORTE, AMBIENTE =================
 function updDoors(dt){ for (const d of V.doors){ d.open=damp(d.open,d.target,d.target?4:6,dt); for (const l of d.leafs){ const a=d.open*1.5*l.dir*(d.ax==='x'?-1:1); l.pivot.rotation.y=a; } } }
 function updLights(dt){
-  const cands=V.fixtures.filter(f=>Math.abs(f.lv-P.lv)<=0 || f.always&&f.lv===P.lv).map(f=>({ f, d:Math.hypot(f.x-P.x,f.z-P.z) })).sort((a,b)=>a.d-b.d).slice(0,POOL.length);
-  POOL.forEach((l,i)=>{ const c=cands[i]; if (!c || c.d>14){ l.intensity=damp(l.intensity,0,6,dt); return; } const f=c.f; l.position.set(f.x,f.y,f.z); l.color.setRGB(...f.col); l.distance=f.d;
-    let I=f.I*(G.state==='shift'&&!f.safe&&AI.state==='chase'&&Math.hypot(AI.x-f.x,AI.z-f.z)<6?.2+rnd()*.8:1); if (f.flick){ const n=Math.sin(G.t*13+f.x)*Math.sin(G.t*7.3+f.z); I*=1-f.flick*.25*(n>.7?1:0)-(rnd()<f.flick*.02?.8:0); }
-    l.intensity=damp(l.intensity,I,10,dt); if (f.bulb) f.bulb.material.color.setRGB(f.col[0]*I*1.2,f.col[1]*I*1.2,f.col[2]*I*1.2); });
+  const cands=V.fixtures.filter(f=>f.lv===P.lv).map(f=>({ f, d:Math.hypot(f.x-P.x,f.z-P.z) })).filter(c=>c.d<15).sort((a,b)=>a.d-b.d).slice(0,POOL.length);
+  const want=new Set(cands.map(c=>c.f));
+  for (const l of POOL){ if (l.userData.f && !want.has(l.userData.f)){ l.intensity=damp(l.intensity,0,8,dt); if (l.intensity<.03){ l.userData.f=null; l.intensity=0; } } }
+  for (const c of cands){ if (POOL.some(l=>l.userData.f===c.f)) continue; const free=POOL.find(l=>!l.userData.f); if (free){ free.userData.f=c.f; free.intensity=0; } }
+  for (const l of POOL){ const f=l.userData.f; if (!f) continue; if (!want.has(f)) continue; l.position.set(f.x,f.y,f.z); l.color.setRGB(...f.col); l.distance=f.d;
+    let I=f.I*(G.state==='shift'&&!f.safe&&AI.state==='chase'&&AI.lv===f.lv&&Math.hypot(AI.x-f.x,AI.z-f.z)<6?.15+rnd()*.85:1); if (f.flick){ const n=Math.sin(G.t*13+f.x)*Math.sin(G.t*7.3+f.z); I*=1-f.flick*.25*(n>.7?1:0)-(rnd()<f.flick*.02?.8:0); }
+    if (G.state==='shift' && AI.lv===f.lv && Math.hypot(AI.x-f.x,AI.z-f.z)<3.5) I*=.3+.7*Math.abs(Math.sin(G.t*23+f.x));
+    l.intensity=damp(l.intensity,I,10,dt); if (f.shade) f.shade.material.emissiveIntensity=1.6*clamp(I/f.I,0,1.2); if (f.bulb) f.bulb.material.color.setRGB(f.col[0]*I*1.2,f.col[1]*I*1.2,f.col[2]*I*1.2); }
   // fulmini
   G.flashT-=dt; let fl=0; if (G.flashT<0){ G.flashT=14+rnd()*30; G.lt=.6; A.thunder(.4+rnd()*1.6,.8+rnd()*.4); }
   if (G.lt>0){ G.lt-=dt; const k=G.lt>.45?1:G.lt>.35?0:G.lt>.25?.7:G.lt>.1?.2:0; fl=k; }
-  hemi.intensity=(P.hidden?.4:.16)+fl*1.4*(P.lv===0?.15:1); V.skyMat.uniforms.uFlash.value=fl*(P.lv===0?.3:1); V.skyMat.uniforms.uT.value=G.t;
+  hemi.intensity=(P.lv===0?.18:.3)+(P.hidden?.15:0)+fl*1.6*(P.lv===0?.15:1); V.skyMat.uniforms.uFlash.value=fl*(P.lv===0?.3:1); V.skyMat.uniforms.uT.value=G.t;
   // torcia con ritardo morbido
   const cp=camera.getWorldPosition(_v); camera.getWorldDirection(_v2);
   G.tdir=G.tdir||new THREE.Vector3().copy(_v2); G.tdir.lerp(_v2,1-Math.exp(-14*dt)).normalize();
   torch.position.copy(cp).add(new THREE.Vector3(-.12,-.1,0).applyQuaternion(camera.quaternion)); torch.target.position.copy(torch.position).addScaledVector(G.tdir,6);
   const red=S.redLight&&owns('torcia')&&loadout().includes('torcia');
   // vicino a un muro la torcia non deve bruciare l'immagine
-  { let d=4; const fx=G.tdir.x, fz=G.tdir.z, hl=Math.hypot(fx,fz)||1; for (let t=.2;t<4;t+=.15){ const x=P.x+fx/hl*t*hl, z=P.z+fz/hl*t*hl; let hit=false; for (const b of V.col[P.lv]){ if (x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1){ hit=true; break; } } if (hit){ d=t; break; } }
+  { let d=4; const fx=G.tdir.x, fz=G.tdir.z, hl=Math.hypot(fx,fz)||1; for (let t=.2;t<4;t+=.15){ const x=P.x+fx/hl*t*hl, z=P.z+fz/hl*t*hl; let hit=false; for (const b of V.col[P.lv]){ if (x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1){ hit=true; break; } } if (!hit) for (const dd of V.doors){ if (dd.lv!==P.lv||dd.open>.5||dd.noLeaf) continue; const b=dd.box; if (x>b.x0-.05&&x<b.x1+.05&&z>b.z0&&z<b.z1){ hit=true; break; } } if (hit){ d=t; break; } }
     if (G.tdir.y<-.05) d=Math.min(d,eyeH()/-G.tdir.y); G.tnear=damp(G.tnear||1,clamp(Math.pow(d/1.8,1.4),.12,1),8,dt); }
-  torch.color.setHex(red?0xff2a1a:0xfff0dc); torch.intensity=damp(torch.intensity,P.torchOn&&!P.hidden?(red?16:26)*(G.tnear||1)*(G.state==='caught'?.12:1):0,20,dt);
+  torch.color.setHex(red?0xff2a1a:0xfff0dc); torch.intensity=damp(torch.intensity,P.torchOn&&!P.hidden?(red?12:18)*(G.tnear||1)*(G.state==='caught'?.12:1):0,20,dt);
   if (P.torchOn && rnd()<.0015*(1+G.danger*20)) torch.intensity*=.1; // sfarfallio nella paura
+  beam.position.copy(torch.position); beam.lookAt(torch.target.position); beamMat.uniforms.uK.value=torch.intensity/18*(red?0:1)*clamp(G.tnear||1,.3,1); beam.visible=!G.camMode && torch.intensity>.5;
+  dust.position.copy(cp); dust.quaternion.copy(camera.quaternion); dust.material.opacity=.22*clamp(torch.intensity/18,0,1); dust.visible=beam.visible; { const p=dustG.attributes.position; for (let i=0;i<p.count;i++){ p.setY(i,p.getY(i)-dt*.02); p.setX(i,p.getX(i)+Math.sin(G.t*.5+i)*dt*.01); if (p.getY(i)<-1.5) p.setY(i,1.5); } p.needsUpdate=true; }
   torchFill.position.copy(cp); torchFill.intensity=P.torchOn&&!P.hidden?.06:0;
   // orologi
   G.tick=(G.tick||0)+dt; if (G.tick>1){ G.tick=0; for (const c of V.clocks) if (c.lv===P.lv && Math.hypot(c.x-P.x,c.z-P.z)<9) A.clockTick(c.x,LV_Y[c.lv]+c.y,c.z,G.tock=!G.tock); }
@@ -599,7 +611,7 @@ function startIntro(){
   story([
     { html:`<div class="phone"><div class="ad"><h4>Cercasi addetto/a pulizie notturne</h4>Villa Serena, in collina.<br><b>400 € a notte</b>, vitto e alloggio.<br>Nessuna esperienza richiesta. Massima discrezione.<br><br><i>Contattare La Gestione.</i></div></div>` },
     { html:`<div class="txt">Hai risposto all'annuncio alle tre di notte.<br>Ti hanno richiamato dopo un minuto.</div>` },
-    { html:`<div class="txt">Una voce di donna, gentile:<br>«Le chiavi sono sotto lo zerbino. Scenda subito in cantina, nella stanza di servizio.<br>E non salga al primo piano.»</div>` },
+    { fx:()=>A.hello(), html:`<div class="txt">Una voce di donna, gentile:<br>«Le chiavi sono sotto lo zerbino. Scenda subito in cantina, nella stanza di servizio.<br>E non salga al primo piano.»</div>` },
   ], ()=>{ introScene(); });
 }
 function introScene(){ G.state='cine'; setHUD(false); P.lv=1; P.x=10.5; P.z=15.6; P.yaw=0; P.pitch=0; P.torchOn=true; G.cineT=0; V.doors.find(d=>d.id==='front').target=0;
@@ -656,7 +668,7 @@ const MIN_PER_SEC = (6*60-15)/(12*60);
 function updShift(dt){ G.clock+=dt*345/(NIGHTS[Math.min(S.night,NIGHTS.length-1)].minutes*60); G.clock=Math.min(G.clock,360);
   if (G.clock>=360) endNight('dawn');
   A.heartTick(dt, G.danger>.3?60+G.danger*80:0);
-  A.setAmb({ rain:P.lv===0?.15:.4, drone:.2+G.danger*.8, hum:P.lv===0?.4:0 });
+  A.setAmb({ rain:P.lv===0?.15:.45, drone:.15+G.danger*.6, hum:P.lv===0?.5:0, tension:G.danger>.25?G.danger:0 });
 }
 function endNight(why){
   if (G.state==='report') return; inRun(false);
@@ -703,7 +715,7 @@ function endScene(){ G.state='cine'; P.lv=2; P.x=13.6; P.z=15.2; P.y=LV_Y[2]; P.
     if (t>6.5){ AI.yaw=-PI/2; SIG.x=AI.x; SIG.z=AI.z; SIG.y=LV_Y[2]; SIG.yaw=AI.yaw; SIG.speed=0; SIG.animate(dt,{ calm:true, lean:.1, headYaw:Math.sin(t*1.3)*.1, jaw:clamp((t-8)*.4,0,.7), twFing:.6 }); }
     if (t>9.5 && !G.endF){ G.endF=true; fadeTo(.15,()=>{ SIG.setVisible(false); card('CONTINUA','Notte 4 · prossimamente',4); setTimeout(credits,4200); }); G.cine=null; } }; }
 function credits(){ G.state='credits'; const r=$('#roll'); show($('#credits'));
-  r.innerHTML=`<h1>CHECK-OUT</h1><p>Hai salvato ${S.saved} ospiti.</p><h3>CREATO DA</h3><p><b>AgonyApp</b></p><h3>LA VILLA</h3><p>Arredi e materiali: Poly Haven (CC0)</p><h3>LA SIGNORA</h3><p>Volto: scansione "Infinite" di Lee Perry-Smith, Infinite Realities (CC BY 3.0)<br>Mani: WebXR Input Profiles (W3C)</p><h3>SUONI</h3><p>Registrazioni CC0 da Freesound e OpenGameArt<br>Ninna nanna e voci sintetizzate</p><h3>MOTORE</h3><p>Three.js (MIT)</p><h3>CARATTERI</h3><p>IM Fell English, VT323 (OFL) · Special Elite (Apache)</p><br><br><p><i>Grazie per aver soggiornato a Villa Serena.</i><br>★★★★★</p><br><br><h1 style="font-size:30px">Creato da AgonyApp</h1>`;
+  r.innerHTML=`<h1>CHECK-OUT</h1><p>Hai salvato ${S.saved} ospiti.</p><h3>CREATO DA</h3><p><b>AgonyApp</b></p><h3>LA VILLA</h3><p>Arredi e materiali: Poly Haven (CC0)</p><h3>LA SIGNORA</h3><p>Volto: scansione "Infinite" di Lee Perry-Smith, Infinite Realities (CC BY 3.0)<br>Mani: WebXR Input Profiles (W3C)</p><h3>SUONI</h3><p>OpenGameArt (CC0): rubberduck, qubodup, WuxiaScrub, alxl, kindland, bart, Aureolus_Omicron, StarNinjas, Independent.nu, Till Behrend, AuraVoice, mikeask, w.forster, techiew, congusbongus, EZduzziteh<br>Horror Sound Effects Library: Little Robot Sound Factory (CC-BY 3.0)<br>Footsteps: congusbongus (CC-BY 3.0)<br>Ninna nanna e voce di Marta sintetizzate</p><h3>MOTORE</h3><p>Three.js (MIT)</p><h3>CARATTERI</h3><p>IM Fell English, VT323 (OFL) · Special Elite (Apache)</p><br><br><p><i>Grazie per aver soggiornato a Villa Serena.</i><br>★★★★★</p><br><br><h1 style="font-size:30px">Creato da AgonyApp</h1>`;
   r.style.transition='none'; r.style.top='100%'; void r.offsetWidth; r.style.transition='top 38s linear'; r.style.top=-(r.scrollHeight+40)+'px'; A.musicBox(.1);
   const end=()=>{ show($('#credits'),false); toTitle(); }; setTimeout(end,39000); $('#credits').onclick=end; }
 function inRun(v){ try { window.AndroidBridge?.setInRun?.(!!v); } catch(e){} }
