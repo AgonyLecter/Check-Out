@@ -31,7 +31,7 @@ export function buildExterior(scene, WINDOWS_LIST) {
   const G = new THREE.Group(); EXT.group = G; scene.add(G);
   // --- terreno: muschio, foglie marce, fango ---
   const groundT = canvasTex(256, 256, (x, w, h) => {
-    x.fillStyle = '#15130e'; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#211d15'; x.fillRect(0, 0, w, h);
     for (let i = 0; i < 2600; i++) { const v = Math.random(); x.fillStyle = v < .5 ? `rgba(30,${36 + Math.random() * 30 | 0},18,.6)` : v < .8 ? `rgba(${50 + Math.random() * 40 | 0},30,14,.5)` : 'rgba(8,8,6,.6)'; x.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 4, 1 + Math.random() * 3); }
   }, 40);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshLambertMaterial({ map: groundT }));
@@ -42,7 +42,8 @@ export function buildExterior(scene, WINDOWS_LIST) {
   G.add(new THREE.Mesh(mergeGeometries(stones), lam(0x6a6460)));
 
   // --- la casa ---
-  const ginger = texMat('candy_ginger', 1, 0xb07a50), walls = [];
+  const ginger = texMat('candy_ginger', 1, 0xc08a5a).clone(); ginger.emissive = new THREE.Color(0x3a2010); ginger.emissiveMap = ginger.map;
+  const walls = [];
   const door = H.doors.d_front, dp = door.p;
   const disp = { a0: 16.5 - .72, a1: 16.5 + .72, y0: .85, y1: 2.3 };
   holedWall('z', Z1, X0, X1, 0, TOP, [{ a0: dp - .55, a1: dp + .55, y0: -1, y1: 2.2 }], walls);
@@ -64,7 +65,7 @@ export function buildExterior(scene, WINDOWS_LIST) {
   icingLine(TOP, true); icingLine(LV_Y[1], true); icingLine(.1, false);
   G.add(new THREE.Mesh(mergeGeometries(icingG.map(g => g.index ? g.toNonIndexed() : g).map(g => { if (g.attributes.uv) g.deleteAttribute('uv'); return g; })), icing));
   // tetto di cioccolato a due falde con tegole di wafer
-  const roofT = texMat('candy_wafer', 1, 0x6a3a1c);
+  const roofT = texMat('candy_wafer', 1, 0x8a4a24).clone(); roofT.emissive = new THREE.Color(0x24120a); roofT.emissiveMap = roofT.map;
   const ov = 1.1, RH = 5.2, zc = 8;
   for (const s of [-1, 1]) {
     const len = Math.hypot(8 + ov, RH), g = new THREE.BoxGeometry(X1 - X0 + 2 * ov, .3, len);
@@ -100,7 +101,20 @@ export function buildExterior(scene, WINDOWS_LIST) {
     if (ax === 'x') { m.rotation.y = c < 12 ? -PI / 2 : PI / 2; m.position.set(out, LV_Y[lv] + 1.55, p); } else { m.rotation.y = c < 8 ? PI : 0; m.position.set(p, LV_Y[lv] + 1.55, out); }
     G.add(m); EXT.winGlow.push(m);
   }
-  // davanzale e assi della finestra della dispensa (vista da fuori)
+  // cornici di glassa, persiane di caramella, spigoli a colonna di zucchero
+  { const fr = [], sh = [];
+    for (const w of EXT.winGlow) {
+      const mk = (wx, hy, ox, oy, arr) => { const g = new THREE.BoxGeometry(wx, hy, .12); g.translate(ox, oy, .03); g.rotateY(w.rotation.y); g.translate(w.position.x, w.position.y, w.position.z); arr.push(g); };
+      mk(1.45, .14, 0, .76, fr); mk(1.6, .16, 0, -.78, fr); mk(.13, 1.6, -.67, 0, fr); mk(.13, 1.6, .67, 0, fr);
+      mk(.55, 1.5, -1.0, 0, sh); mk(.55, 1.5, 1.0, 0, sh);
+    }
+    for (const x of [X0 - .1, X1 + .1]) for (const z of [Z0 - .1, Z1 + .1]) { const g = new THREE.CylinderGeometry(.22, .22, TOP, 10); g.translate(x, TOP / 2, z); fr.push(g); }
+    const dfr = (wx, hy, ox, oy) => { const g = new THREE.BoxGeometry(wx, hy, .16); g.translate(dp + ox, oy, Z1 + .2); fr.push(g); };
+    dfr(1.5, .2, 0, 2.3); dfr(.18, 2.3, -.7, 1.15); dfr(.18, 2.3, .7, 1.15);
+    const clean = a => a.map(g => { g = g.index ? g.toNonIndexed() : g; if (g.attributes.uv) g.deleteAttribute('uv'); return g; });
+    G.add(new THREE.Mesh(mergeGeometries(clean(fr)), icing));
+    const shM = new THREE.MeshLambertMaterial({ color: 0x8a1828, emissive: 0x200408 });
+    G.add(new THREE.Mesh(mergeGeometries(clean(sh)), shM)); }
   // --- bosco: pini neri e alberi morti, a corona ---
   const pine = [], dead = [];
   const cone = new THREE.ConeGeometry(1, 1, 7), trunk = new THREE.CylinderGeometry(.12, .2, 1, 5);
@@ -123,6 +137,19 @@ export function buildExterior(scene, WINDOWS_LIST) {
   }
   pineM.count = pi; trunkM.count = ti; G.add(pineM, trunkM);
   if (dead.length) G.add(new THREE.Mesh(mergeGeometries(dead), lam(0x1a120c)));
+  // --- cielo: cupola sfumata (blu notte all'orizzonte, nero in alto) così la sagoma della casa si legge ---
+  { const g = new THREE.SphereGeometry(220, 24, 12), p = g.attributes.position, col = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) { const k = Math.max(0, p.getY(i) / 220), c = new THREE.Color(0x1c2640).lerp(new THREE.Color(0x020308), Math.pow(k, .5)); col.set([c.r, c.g, c.b], i * 3); }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const sky = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false })); sky.position.set(12, 0, 8); sky.renderOrder = -1; G.add(sky); }
+  // pozze di luce calda sotto le finestre e davanti alla porta
+  { const lt = canvasTex(64, 64, (x, w) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,170,80,.55)'); g.addColorStop(1, 'rgba(255,120,40,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); });
+    const lm = new THREE.MeshBasicMaterial({ map: lt, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+    for (const w of EXT.winGlow) { if (w.position.y > 3) continue; const m = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), lm); m.rotation.x = -PI / 2; const nx = Math.round(Math.sin(w.rotation.y)), nz = Math.round(Math.cos(w.rotation.y)); m.position.set(w.position.x + nx * 1.4, .03, w.position.z + nz * 1.4); G.add(m); }
+    const pd = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), lm); pd.rotation.x = -PI / 2; pd.position.set(dp, .03, Z1 + 2); G.add(pd);
+    // lanterna sopra la porta
+    const lan = new THREE.Mesh(new THREE.SphereGeometry(.16, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffc070 })); lan.position.set(dp, 2.65, Z1 + .4); G.add(lan);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: lt, color: 0xffd090, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); halo.scale.setScalar(2.4); halo.position.copy(lan.position); G.add(halo); EXT.porch = lan.position.clone(); }
   // --- cielo: luna con alone, stelle ---
   const moonT = canvasTex(256, 256, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(255,250,235,1)'); g.addColorStop(.18, 'rgba(240,235,220,1)'); g.addColorStop(.22, 'rgba(160,170,200,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(150,140,130,.35)'; for (let i = 0; i < 9; i++) { x.beginPath(); x.arc(w / 2 + (Math.random() - .5) * 36, h / 2 + (Math.random() - .5) * 36, 3 + Math.random() * 8, 0, 7); x.fill(); } });
   const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: moonT, fog: false, depthWrite: false, transparent: true })); moon.scale.setScalar(55); moon.position.set(-60, 70, -120); G.add(moon); EXT.moon = moon;

@@ -9,6 +9,8 @@ Horror da telefono in stile Granny, a tema Hansel e Gretel. Sei Gretel (o Hansel
 - **Il camino:** spegni il forno con un secchio pieno, taglia il lucchetto della grata con le tenaglie, lega la corda di liquirizia e risali.
 - **La finestra:** schioda le assi con il piede di porco (rumoroso!), appoggia la scaletta, spacca il lucchetto della gabbia col martello e scappa con tuo fratello.
 
+Ogni giorno la strega ti chiude a chiave nella cameretta, e ogni giorno l’uscita è diversa: la chiave nascosta (magari dentro l’orsacchiotto), una forcina per scassinare, una moneta per svitare la grata d’aerazione, oppure i cardini allentati da sfilare (molto rumoroso). Quando ti prende ti riporta lì: trascinata per i capelli, caricata in spalla, oppure ti risvegli sul letto con lei sulla porta.
+
 Ogni partita è diversa: oggetti e chiavi vengono rimescolati, quasi tutto è dentro cassetti, bauli e mobili da frugare (tieni premuto AZIONE: fa rumore). La strega diventa più cattiva a ogni passo verso la fuga, impara i tuoi nascondigli, mette tagliole, riaccende il forno e toglie la scaletta. Ogni volta che ti prende perdi un dito.
 
 ## Comandi

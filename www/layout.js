@@ -95,10 +95,20 @@ export function addBox(obj, name, lv, o = {}) {
 const ginger = () => texMat('candy_ginger', 1, 0xc89068), wafer = () => texMat('candy_wafer', 1, 0xffffff);
 function chest(x, z, lv, ry, name, s = 1) {
   const g = new THREE.Group(); g.position.set(x, LV_Y[lv], z); g.rotation.y = ry; g.scale.setScalar(s);
-  const body = new THREE.Mesh(new THREE.BoxGeometry(.9, .5, .55), ginger()); body.position.y = .25; g.add(body);
-  const lid = new THREE.Mesh(new THREE.CylinderGeometry(.275, .275, .9, 12, 1, false, 0, PI), wafer()); lid.rotation.z = PI / 2; lid.rotation.y = PI / 2; lid.position.y = .5; g.add(lid);
-  const icing = lam(0xf4ece0); for (const yy of [.04, .48]) { const t = new THREE.Mesh(new THREE.BoxGeometry(.94, .05, .59), icing); t.position.y = yy; g.add(t); }
-  const lock = new THREE.Mesh(new THREE.BoxGeometry(.08, .1, .03), lam(0xb08a3a, 0x201000)); lock.position.set(0, .42, .29); g.add(lock);
+  // baule vecchio: legno scuro consumato, fasce di ferro arrugginito, borchie, lucchetto d'ottone, coperchio bombato
+  const wood = texMat('candy_darkwood', 1, 0x8a6048), iron = lam(0x2e2a28), brass = lam(0x9a7a3a, 0x1a1006);
+  const W = .86, D = .5, Hh = .44;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(W, Hh, D), wood); body.position.y = Hh / 2 + .02; g.add(body);
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(D / 2, D / 2, W, 14, 1, false, 0, PI), wood); lid.rotation.z = PI / 2; lid.rotation.x = PI / 2; lid.scale.set(1, 1, .55); lid.position.y = Hh + .02; g.add(lid);
+  for (const xx of [-W / 2 + .1, W / 2 - .1]) {
+    const band = new THREE.Mesh(new THREE.BoxGeometry(.05, Hh + .01, D + .02), iron); band.position.set(xx, Hh / 2 + .02, 0); g.add(band);
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(D / 2 + .005, .012, 4, 12, PI), iron); arc.rotation.y = PI / 2; arc.scale.set(1, .55, 1); arc.position.set(xx, Hh + .02, 0); g.add(arc);
+    for (const yy of [.08, .3]) { const r = new THREE.Mesh(new THREE.SphereGeometry(.013, 5, 4), brass); r.position.set(xx, yy, D / 2 + .012); g.add(r); }
+  }
+  const rim = new THREE.Mesh(new THREE.BoxGeometry(W + .02, .04, D + .02), iron); rim.position.y = Hh; g.add(rim);
+  const feet = new THREE.Mesh(new THREE.BoxGeometry(W + .02, .04, D + .02), iron); feet.position.y = .02; g.add(feet);
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(.1, .12, .015), brass); plate.position.set(0, Hh - .04, D / 2 + .01); g.add(plate);
+  const lock = new THREE.Mesh(new THREE.TorusGeometry(.03, .008, 4, 8), brass); lock.position.set(0, Hh - .12, D / 2 + .02); g.add(lock);
   H.group.add(g); g.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(g); g.userData.box = bb; g.userData.lv = lv;
   coll(lv, bb.min.x, bb.min.z, bb.max.x, bb.max.z); cullAdd(g, lv, x, z, .6);
@@ -169,7 +179,7 @@ export function furnish() {
   cauldron(22.9, 1.1, 0); OBJ.safe = safeBox(23.5, 4.1, 0, -PI / 2);
   const lk = P('painted_wooden_cabinet', 23.6, 6.6, 0, -PI / 2, { coll: 2 }); lk && addHide('armadio', lk, 0, 23.6, 6.6, PI / 2, 'armadietto');
   for (let i = 0; i < 2; i++) jar(0, 21.3, top(lt), 2.9 + i * .3);
-  chest(20.2, 7.4, 0, PI, 'baule del laboratorio', .9); crunch(0, 20.6, 5.4);
+  chest(23.5, 6.9, 0, -PI / 2, 'baule del laboratorio', .9); crunch(0, 20.6, 5.4);
   lamp(21.5, 4, 0);
 
   // ---------- PRIMO PIANO ----------
@@ -183,11 +193,16 @@ export function furnish() {
   const c1 = P('GothicCabinet_01', 7.45, 6.6, 1, -PI / 2, { coll: 2 }); c1 && addHide('armadio', c1, 1, 7.45, 6.6, PI / 2, 'armadio');
   lollipop(1, .5, 7.4, 1.2, .3, 0x30b0a0); gumdrop(1, 1.2, 7.4, .25, 0xf08030);
   lamp(4, 4, 1);
+  // cameretta: orsacchiotto da squarciare, scatola dei ricordi, grata d'aerazione (le vie per uscire cambiano ogni giorno)
+  { const t = teddyMesh(); t.position.set(.42, LV_Y[1], 3.0); t.rotation.y = PI / 2; H.group.add(t); t.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(t); t.userData.box = bb; t.userData.lv = 1; cullAdd(t, 1, .4, 3, .4); OBJ.teddy = addBox(t, 'orsacchiotto (squarcialo)', 1, { t: 1.8 }); }
+  chest(.42, 5.6, 1, PI / 2, 'scatola dei ricordi', .6);
+  OBJ.vent = ventMesh(7.885, 1.7, 1);
   // stanza dei giocattoli
   const b2 = P('GothicBed_01', 2.2, 14.85, 1, PI, { coll: 3 }); b2 && addHide('letto', b2, 1, 2.2, 14.85, -PI / 2, 'letto');
   const c2 = P('GothicCabinet_01', 7.45, 9.6, 1, -PI / 2, { coll: 2 }); c2 && addHide('armadio', c2, 1, 7.45, 9.6, PI / 2, 'armadio');
   { const o = P('vintage_wooden_drawer_01', .5, 10, 1, PI / 2); spotOn(o, 'cassettiera dei giocattoli'); addBox(o, 'cassettiera dei giocattoli', 1); }
-  chest(5.2, 9.0, 1, PI, 'baule dei giocattoli', .85);
+  chest(.45, 12.7, 1, PI / 2, 'baule dei giocattoli', .85);
   spotFloor(4.5, 12.5, 1, 'pavimento dei giocattoli');
   for (let i = 0; i < 4; i++) gumdrop(1, 3 + i * .5, 9.3, .15 + i * .03, [0xe04040, 0x40c040, 0x4060e0, 0xe0c040][i]);
   cane(1, .5, 15.5, 1.8, PI / 4);
@@ -196,7 +211,7 @@ export function furnish() {
   OBJ.tub = tub(1); lamp(16.5, 4, 1); chest(18.3, 3.5, 1, -PI / 2, 'cesta dei panni', .8); spotFloor(15.4, 3.5, 1, 'pavimento del bagno');
   // ripostiglio
   const b3 = P('GothicBed_01', 22.6, 1.15, 1, 0, { coll: 3 }); b3 && addHide('letto', b3, 1, 22.6, 1.15, PI / 2, 'brandina');
-  addBox(P('vintage_suitcase', 20, 7.3, 1, .4), 'valigia', 1); chest(23.3, 5.6, 1, -PI / 2, 'cassa del ripostiglio');
+  addBox(P('vintage_suitcase', 20.1, 1.6, 1, .4), 'valigia', 1); chest(23.3, 5.6, 1, -PI / 2, 'cassa del ripostiglio');
   spotFloor(21.5, 5.5, 1, 'ripostiglio'); crunch(1, 21, 3.6);
   lamp(21.5, 4, 1);
   // camera della strega
@@ -323,7 +338,47 @@ export const ITEM_DEF = {
   pliers: { name: 'tenaglie', make: pliersMesh },
   crowbar: { name: 'piede di porco', make: crowbarMesh },
   note: { name: 'biglietto insanguinato', make: noteMesh },
+  k_room: { name: 'chiave della cameretta', make: () => keyMesh(0x9a7040), extra: true },
+  pin: { name: 'forcina', make: pinMesh, extra: true },
+  coin: { name: 'moneta', make: coinMesh, extra: true },
 };
+function pinMesh() {
+  const g = new THREE.Group(), m = lam(0x1a1a1e);
+  for (const s of [-1, 1]) { const a = new THREE.Mesh(new THREE.CylinderGeometry(.004, .004, .1, 4), m); a.rotation.z = PI / 2; a.position.set(0, .006, s * .008); a.rotation.y = s * .08; g.add(a); }
+  const b = new THREE.Mesh(new THREE.TorusGeometry(.008, .003, 4, 8, PI), m); b.position.x = -.05; b.rotation.set(PI / 2, 0, PI / 2); g.add(b);
+  const k = new THREE.Group(); k.add(g); k.scale.setScalar(1.6); return k;
+}
+function coinMesh() {
+  const g = new THREE.Mesh(new THREE.CylinderGeometry(.022, .022, .005, 16), lam(0xc8a040, 0x2a1e06)); g.position.y = .004;
+  const k = new THREE.Group(); k.add(g); k.scale.setScalar(1.5); return k;
+}
+// orsacchiotto liso, un occhio a penzoloni, cuciture: dentro c'è imbottitura… e a volte altro
+function teddyMesh() {
+  const g = new THREE.Group(), fur = lam(0x6a4628), dark = lam(0x2a1a10), blk = lam(0x080808), red = lam(0x6a0a0a, 0x200000);
+  const S = (r, x, y, z, m = fur, sy = 1) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), m); o.position.set(x, y, z); o.scale.y = sy; g.add(o); return o; };
+  S(.13, 0, .14, 0, fur, 1.1); S(.1, 0, .34, .01); S(.035, -.07, .42, 0); S(.035, .07, .42, 0);
+  S(.045, 0, .32, .085, dark); S(.012, 0, .335, .125, blk);
+  S(.014, -.035, .37, .085, blk); const e = S(.012, .04, .3, .1, blk); e.position.y = .28; // occhio staccato
+  const th = new THREE.Mesh(new THREE.CylinderGeometry(.002, .002, .07, 3), dark); th.position.set(.04, .32, .095); g.add(th);
+  for (const sx of [-1, 1]) { S(.05, sx * .13, .16, .04, fur, 1.4); S(.055, sx * .07, .03, .08, fur); }
+  const cut = new THREE.Mesh(new THREE.BoxGeometry(.01, .12, .01), red); cut.position.set(0, .14, .14); g.add(cut);
+  return g;
+}
+// grata d'aerazione bassa nel muro: quattro viti, dietro il condotto verso il corridoio
+function ventMesh(x, z, lv) {
+  const g = new THREE.Group(); g.position.set(x, LV_Y[lv] + .3, z); g.rotation.y = -PI / 2;
+  const hole = new THREE.Mesh(new THREE.PlaneGeometry(.62, .42), new THREE.MeshBasicMaterial({ color: 0x050403 })); hole.position.z = .004; g.add(hole);
+  const grate = new THREE.Group(); grate.position.z = .02; g.add(grate);
+  const m = lam(0x8a8478), rust = lam(0x5a3018);
+  const fr = new THREE.Mesh(new THREE.BoxGeometry(.66, .46, .015), m); grate.add(fr);
+  for (let i = 0; i < 6; i++) { const sl = new THREE.Mesh(new THREE.BoxGeometry(.56, .025, .03), rust); sl.position.set(0, -.16 + i * .064, .01); sl.rotation.x = .6; grate.add(sl); }
+  const screws = [];
+  for (const [sx, sy] of [[-.29, .19], [.29, .19], [-.29, -.19], [.29, -.19]]) { const sc = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .012, 6), lam(0xb0a890)); sc.rotation.x = PI / 2; sc.position.set(sx, sy, .012); grate.add(sc); screws.push(sc); }
+  fr.material = m; fr.position.z = -.005;
+  H.group.add(g); cullAdd(g, lv, x, z, .5); g.visible = false;
+  it(g, { kind: 'vent' });
+  return { g, grate, screws, x, z, lv, on: false, open: false, out: { x: 9.1, z: z } };
+}
 function pliersMesh() {
   const g = new THREE.Group(), m = lam(0x6a6e72), h = lam(0xb02020);
   for (const s of [-1, 1]) { const a = new THREE.Group(); a.rotation.y = s * .18;
@@ -433,7 +488,7 @@ export function scatterItems(rnd = Math.random) {
   OBJ.code = String(1000 + Math.floor(rnd() * 9000)); noteTex(OBJ.code);
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const spots = shuffle(OBJ.spots.slice()), usedS = new Set();
-  const free = b => !b.item && b !== OBJ.witchBox;
+  const free = b => !b.item && b !== OBJ.witchBox && b.room !== 'cameretta'; // la cameretta ha il suo enigma ogni giorno
   const takeBox = (notTana = true) => shuffle(OBJ.boxes.filter(b => free(b) && (!notTana || b.room !== 'tana')))[0];
   const takeSpot = (floorOnly, notTana = true) => { const s = spots.find(s => !usedS.has(s) && (!floorOnly || s.floor) && (!notTana || (roomAt(s.x, s.z, s.lv) || {}).id !== 'tana')); if (s) usedS.add(s); return s; };
   const put = (id, s) => spawnItem(id, s.x + (rnd() - .5) * (s.floor ? .4 : .15), s.y, s.z + (rnd() - .5) * (s.floor ? .4 : .15), s.lv);
@@ -453,6 +508,7 @@ export function resetEscapes() {
   const c = OBJ.cage; c.open = false; c.doorG.rotation.y = 0; c.lock.visible = true;
   const w = OBJ.win; w.placed = false; w.ladder.visible = false; w.boarded = true;
   w.planks.forEach((pk, i) => { pk.visible = true; pk.position.set(0, -.55 + i * .37, 0); pk.rotation.set(0, 0, i % 2 ? .12 : -.1); pk.userData.v = null; });
+  const v = OBJ.vent; if (v) { v.open = false; v.grate.position.set(0, 0, .02); v.grate.rotation.set(0, 0, 0); v.grate.visible = true; v.screws.forEach(s => s.visible = true); }
   const sf = OBJ.safe; sf.open = false; sf.door.rotation.y = 0; sf.led.material.color.set(0xff2020);
 }
 
@@ -496,7 +552,7 @@ export async function goreDress() {
   G.wallText(1, 'z', 8, 2.6, 1.5, -1, 'NON MANGIARE I DOLCI', 3.4);
   for (let i = 0; i < 5; i++) G.wallDecal(1, 'z', 0, 1 + i * .45, .5 + (i % 2) * .3, 1, .28, 'hand', i);
   // stanza dei giocattoli: bambino decapitato seduto, la testa sul cassettone
-  await G.kidCorpse(3, { x: 5.6, z: 15.3, lv: 1, yaw: PI, pose: 'Sitting_Idle_Loop', t: .5, y: .02, miss: ['Head'] });
+  await G.kidCorpse(3, { x: 5.6, z: 15.2, lv: 1, yaw: PI, pose: 'Fixing_Kneeling', t: .6, miss: ['Head'] });
   G.wallDecal(1, 'z', 16, 5.6, 1.1, -1, 1.4, 'drip', 0); G.decal(5.6, 15.1, 1, 1.2, 'pool', 1);
   G.wallText(1, 'x', 8, 14.2, 1.6, -1, 'GIOCA CON ME', 1.8);
   { const s = G.skull(1.25); s.position.set(.5, LV_Y[1] + .95, 10.4); s.rotation.y = PI / 2; H.group.add(s); cullAdd(s, 1, .5, 10.4); }

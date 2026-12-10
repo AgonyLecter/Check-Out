@@ -184,6 +184,7 @@ const KIDS = [
   { body: 'F', outfit: 'Female_Ranger', hair: 'Hair_Long', brows: 'Eyebrows_Female', hairColor: 0x3a2010 },
 ];
 // o: { pose, t, miss:[bones], hang, x, z, lv, yaw, y }
+function bn0(ch, v) { const b = ch.bones.foot_l || ch.bones.pelvis; b.getWorldPosition(v); }
 export async function kidCorpse(i, o) {
   const ch = await makeChar({ ...KIDS[i % KIDS.length], cloth: o.cloth ?? 0xa07070, skin: o.skin ?? 0xc8b0a8 });
   ch.pose(o.pose || 'Death01', o.t ?? 2.3);
@@ -198,9 +199,17 @@ export async function kidCorpse(i, o) {
   ch.grp.scale.setScalar(o.s || .66);
   if (o.hang) { ch.grp.rotation.z = PI; ch.grp.position.set(o.x, LV_Y[o.lv] + o.y, o.z); ch.grp.rotation.y = o.yaw || 0; }
   else { ch.grp.position.set(o.x, LV_Y[o.lv] + (o.y || .02), o.z); ch.grp.rotation.y = o.yaw || 0; }
+  // appoggia davvero il corpo: l'osso più basso tocca il pavimento (niente cadaveri sospesi in aria)
+  if (!o.hang && o.y === undefined) { ch.grp.updateMatrixWorld(true); let mn = 1e9; const v = new THREE.Vector3(); for (const b of Object.values(ch.bones)) { b.getWorldPosition(v); mn = Math.min(mn, v.y); } if (mn < 1e8) ch.grp.position.y += LV_Y[o.lv] + .045 - mn; }
   if (o.center && ch.bones.pelvis) { ch.grp.updateMatrixWorld(true); const pv = ch.bones.pelvis.getWorldPosition(new THREE.Vector3()); ch.grp.position.x += o.x - pv.x; ch.grp.position.z += o.z - pv.z; }
   H.group.add(ch.grp); cullAdd(ch.grp, o.lv, o.x, o.z, 1);
   ch.grp.traverse(c => { if (c.isSkinnedMesh) c.frustumCulled = false; });
+  if (o.hang) { // appeso per le caviglie: corda vera fino al gancio sul soffitto
+    ch.grp.updateMatrixWorld(true); const v = new THREE.Vector3(), top = LV_Y[o.lv] + WALL_H[o.lv];
+    const rope = new THREE.MeshLambertMaterial({ color: 0x4a3a28 });
+    for (const b of ['foot_l', 'foot_r']) { const bn = ch.bones[b]; if (!bn) continue; bn.getWorldPosition(v); const L = top - v.y; const r = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, L, 5), rope); r.position.set(v.x, v.y + L / 2, v.z); H.group.add(r); cullAdd(r, o.lv, o.x, o.z, 1); }
+    bn0(ch, v); const hk = hook(v.x, v.z, o.lv, .05); void hk;
+  }
   return ch;
 }
 

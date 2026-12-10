@@ -11,7 +11,7 @@ const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 
 export function playCine(cam, shots, onEnd) {
   CINE.on = true; CINE.cam = cam; CINE.i = -1; CINE.onEnd = onEnd;
-  CINE.shots = shots.map(s => ({ ...s, cp: s.cam && spline(s.cam), lp: s.look && Array.isArray(s.look) && spline(s.look) }));
+  CINE.shots = shots.map(s => ({ ...s, cp: s.cam && typeof s.cam !== 'function' && spline(s.cam), lp: s.look && Array.isArray(s.look) && spline(s.look) }));
   document.body.classList.add('cine'); $('cineSkip').onclick = () => skip();
   next();
 }
@@ -45,11 +45,12 @@ export function updCine(dt) {
   if (!CINE.on) return false;
   const s = CINE.shots[CINE.i]; CINE.t += dt;
   const k = Math.min(1, CINE.t / s.dur), e = s.linear ? k : ease(k);
-  if (s.cp) s.cp.getPoint(e, _p), CINE.cam.position.copy(_p);
+  if (typeof s.cam === 'function') CINE.cam.position.copy(s.cam(k, CINE.t)); else if (s.cp) s.cp.getPoint(e, _p), CINE.cam.position.copy(_p);
   if (typeof s.look === 'function') _l.copy(s.look(k, CINE.t)); else if (s.lp) s.lp.getPoint(e, _l);
   if (s.shake) CINE.cam.position.add(_p.set((Math.random() - .5) * s.shake, (Math.random() - .5) * s.shake, 0));
   CINE.cam.lookAt(_l);
   if (s.roll) CINE.cam.rotateZ(s.roll * Math.sin(CINE.t * .7));
+  if (s.rollFix) CINE.cam.rotateZ(typeof s.rollFix === 'function' ? s.rollFix(k, CINE.t) : s.rollFix);
   if (s.on) for (let j = 0; j < s.on.length; j++) { const [t, f] = s.on[j]; if (CINE.t >= t && !s.fired.has(j)) { s.fired.add(j); f(); } }
   if (s.upd) s.upd(k, dt, CINE.t);
   if (CINE.t >= s.dur) { s.end && s.end(false); next(); }

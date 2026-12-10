@@ -34,7 +34,7 @@ function headGeo(mesh) {
 
 function lambert(m, o = {}) {
   const n = new THREE.MeshLambertMaterial({ map: m.map, color: o.color !== undefined ? o.color : (m.color || 0xffffff), vertexColors: !!o.vc, transparent: false, alphaTest: m.alphaTest || (m.transparent ? .5 : 0), side: m.side });
-  if (n.map) n.map.anisotropy = 2;
+  if (n.map) { n.map.anisotropy = 2; n.emissiveMap = n.map; n.emissive = new THREE.Color(o.color !== undefined ? o.color : (m.color || 0xffffff)).multiplyScalar(.16); } // non diventano sagome nere nel buio
   return n;
 }
 function rebind(mesh, boneMap) {

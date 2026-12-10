@@ -48,8 +48,9 @@ const amb = new THREE.AmbientLight(0x4a3a38, .75); scene.add(amb);
 const torch = new THREE.SpotLight(0xffd8a0, 0, 13, .75, .6, 1.4); torch.position.set(-.15, -.1, 0); cam.add(torch); torch.target.position.set(0, -.3, -3); cam.add(torch.target);
 const fill = new THREE.PointLight(0xffd8a8, .35, 4, 2); cam.add(fill);
 const lampL = [new THREE.PointLight(0xffb060, 0, 7.5, 1.6), new THREE.PointLight(0xffb060, 0, 7.5, 1.6)]; lampL.forEach(l => scene.add(l));
-const moonL = new THREE.DirectionalLight(0x7088c0, 0); moonL.position.set(-60, 70, -40); scene.add(moonL); scene.add(moonL.target); moonL.target.position.set(12, 0, 8);
+const moonL = new THREE.DirectionalLight(0x8094c8, 0); moonL.position.set(-30, 55, 70); scene.add(moonL); scene.add(moonL.target); moonL.target.position.set(12, 0, 8);
 const cineL = new THREE.PointLight(0xffa050, 0, 9, 1.5); scene.add(cineL);
+const porchL = new THREE.PointLight(0xffa860, 0, 14, 1.3); scene.add(porchL);
 const outFill = new THREE.PointLight(0x9aa8d8, 0, 16, 1.2); scene.add(outFill); // luna "di regia": fa leggere le sagome fuori
 addEventListener('resize', resize);
 function env(out) {
@@ -200,7 +201,14 @@ function findAct() {
 function label(o) {
   const L = (label, verb, hold) => ({ label, verb, hold });
   switch (o.kind) {
-    case 'door': { const d = o.door; if (d.id === 'd_front') return P.item && /^k_[rgb]$/.test(P.item) ? L('Usa la ' + ITEM_DEF[P.item].name, 'USA') : L('Porta di pan di zenzero (3 lucchetti)', '—'); if (d.locked) return P.item === 'k_bone' ? L('Apri con la chiave d’osso', 'USA') : L('Chiusa: serve una chiave d’osso', '—'); return d.target > .5 ? L('Chiudi', 'CHIUDI') : L('Apri', 'APRI'); }
+    case 'door': { const d = o.door;
+      if (d.roomLock && d.locked) {
+        if (P.item === 'k_room') return L('Apri con la chiave della cameretta', 'APRI');
+        if (P.item === 'pin') return L('Scassina la serratura con la forcina', 'SCASSINA', 4);
+        if (G.room && G.room.method === 'hinge') return L('I cardini sono allentati: sfila i perni (rumoroso!)', 'FORZA', 6);
+        return L('Chiusa a chiave da fuori. Trova un altro modo…', '—');
+      }
+      if (d.id === 'd_front') return P.item && /^k_[rgb]$/.test(P.item) ? L('Usa la ' + ITEM_DEF[P.item].name, 'USA') : L('Porta di pan di zenzero (3 lucchetti)', '—'); if (d.locked) return P.item === 'k_bone' ? L('Apri con la chiave d’osso', 'USA') : L('Chiusa: serve una chiave d’osso', '—'); return d.target > .5 ? L('Chiudi', 'CHIUDI') : L('Apri', 'APRI'); }
     case 'cookiejar': return P.item === 'cookie' ? null : L('Prendi un biscotto (si lancia per distrarla)', 'PRENDI');
     case 'hide': return L(P.item === 'ladder' ? 'Nasconditi (lasci la scaletta)' : (o.hide.kind === 'letto' ? 'Infilati sotto' : 'Entra nell’armadio'), 'NASCONDITI');
     case 'item': return L('Prendi: ' + ITEM_DEF[o.item.id].name + (o.item.id === 'bucket' && o.item.full ? ' (pieno)' : ''), 'PRENDI');
@@ -209,6 +217,8 @@ function label(o) {
     case 'oven': { const ov = OBJ.oven; if (ov.on) return P.item === 'bucket' ? (P.full ? L('Butta l’acqua nel forno', 'USA') : L('Il secchio è vuoto', '—')) : L('Il forno è acceso: serve acqua', '—');
       if (ov.grated) return P.item === 'pliers' ? L('Taglia il lucchetto della grata', 'TAGLIA', 1.6) : L('Grata col lucchetto: servono le tenaglie', '—');
       if (!ov.rope) return P.item === 'rope' ? L('Lega la corda nel camino', 'USA') : L('Il camino: serve una corda', '—'); return L('Risali il camino', 'FUGGI'); }
+    case 'vent': { const v = OBJ.vent; if (!v.on) return null; if (v.open) return L('Striscia nel condotto', 'STRISCIA');
+      return P.item === 'coin' ? L('Svita la grata con la moneta', 'SVITA', 3) : L('Grata avvitata: serve qualcosa di piatto per svitarla', '—'); }
     case 'tub': return P.item === 'bucket' ? (P.full ? L('Il secchio è già pieno', '—') : L('Riempi il secchio', 'USA')) : L('Vasca piena di sangue', '—');
     case 'cage': return OBJ.cage.open ? null : P.item === 'hammer' ? L('Spacca il lucchetto', 'USA') : L('Lucchetto: serve qualcosa di pesante', '—');
     case 'window': { const w = OBJ.win; if (w.boarded) return P.item === 'crowbar' ? L('Schioda le assi (rumoroso!)', 'FORZA', 2.6) : L('Finestra inchiodata: serve un piede di porco', '—');
@@ -251,6 +261,11 @@ function doAct(dt) {
     case 'door': {
       const d = a.door, cx = d.a === 'x' ? d.c : d.p, cz = d.a === 'x' ? d.p : d.c;
       HN.push();
+      if (d.locked && d.roomLock) {
+        if (P.item === 'k_room') { P.item = null; SND.keys(); unlockRoom(); useDone('Aperta. Piano…'); }
+        else { SND.locked(cx, LV_Y[d.lv], cz); SND.noise(cx, cz, d.lv, .2); toast('Chiusa a chiave da fuori'); }
+        break;
+      }
       if (d.locked && !d.ext) {
         if (P.item === 'k_bone') { d.locked = false; P.item = null; SND.keys(); useDone('Aperta. Non fare rumore lì dentro…'); }
         else { SND.locked(cx, LV_Y[d.lv], cz); SND.noise(cx, cz, d.lv, .25); toast('Chiusa a chiave'); }
@@ -269,6 +284,7 @@ function doAct(dt) {
     case 'hide': hide(a.hide); break;
     case 'item': pickUp(a.item); break;
     case 'safe': if (!OBJ.safe.open) openKeypad(); break;
+    case 'vent': if (OBJ.vent.on && OBJ.vent.open) crawl(); break;
     case 'tub': if (P.item === 'bucket' && !P.full) { P.full = true; HN.reach(); SND.drip(16.6, P.y + .5, 7.4); SND.splat(16.6, P.y + .5, 7.4, .6); SND.noise(16.6, 7.4, 1, .25); useDone('Secchio pieno… di qualcosa'); } break;
     case 'oven': {
       const ov = OBJ.oven;
@@ -287,16 +303,30 @@ function doAct(dt) {
     }
   }
 }
-const holdKey = a => a.kind + (a.box ? OBJ.boxes.indexOf(a.box) : '');
+const holdKey = a => a.kind + (a.box ? OBJ.boxes.indexOf(a.box) : '') + (a.door ? a.door.id : '');
+const holdPos = a => a.box ? a.box : a.door ? { x: a.door.a === 'x' ? a.door.c : a.door.p, z: a.door.a === 'x' ? a.door.p : a.door.c } : a.kind === 'vent' ? OBJ.vent : a.kind === 'window' ? OBJ.win : OBJ.oven;
 function holdTick(a) {
-  const loud = a.kind === 'window' ? .55 : a.kind === 'oven' ? .3 : .14;
-  const x = a.box ? a.box.x : a.kind === 'window' ? OBJ.win.x : OBJ.oven.x, z = a.box ? a.box.z : a.kind === 'window' ? OBJ.win.z : OBJ.oven.z;
+  const hinge = a.kind === 'door' && P.item !== 'pin';
+  const loud = a.kind === 'window' ? .55 : a.kind === 'oven' ? .3 : hinge ? .7 : a.kind === 'door' ? .22 : a.kind === 'vent' ? .1 : .14;
+  const { x, z } = holdPos(a);
+  if (a.kind === 'door') { SND.pickAt(hinge ? ['metal_hit'] : ['metal_open'], x, P.y + 1, z, { vol: hinge ? .7 : .25, rate: hinge ? .9 + Math.random() * .3 : 2.4 }); if (hinge) { FX.shake = .3; vib(25); } }
+  if (a.kind === 'vent') SND.pickAt(['metal_open'], x, P.y + .3, z, { vol: .2, rate: 2.8 });
   SND.noise(x, z, P.lv, loud, a.kind === 'window' ? 'boards' : 'search');
   if (a.kind === 'box') { a.box.kind === 'cauldron' ? SND.splat(x, P.y + .8, z, .5) : SND.drawer(x, P.y + .6, z); }
   else if (a.kind === 'window') { SND.pickAt(['wcrack1', 'wcrack2'], x, 1.5, z, { vol: 1 }); FX.shake = .4; vib(20); }
   else if (a.kind === 'oven') SND.pickAt(['metal_hit'], x, 1, z, { vol: .3, rate: 1.8 });
 }
 function holdDone(a) {
+  if (a.kind === 'door') {
+    const d = a.door, { x, z } = holdPos(a);
+    if (P.item === 'pin') { P.item = null; SND.sfxAt('metal_open', x, P.y + 1, z, { vol: .8, rate: 1.6 }); unlockRoom(); useDone('Clic. La forcina si spezza… ma la porta è aperta'); }
+    else { unlockRoom(); openDoor(d, P.x, P.z, 1); d.speed = 6; SND.sfxAt('metalfall', x, P.y + .3, z, { vol: 1.3 }); SND.doorSnd(x, LV_Y[d.lv], z, true, false); SND.noise(x, z, d.lv, 1.0, 'boards'); FX.shake = 1; vib([40, 30, 80]); useDone('I perni saltano: la porta cede! Ti ha sentito…'); }
+    return;
+  }
+  if (a.kind === 'vent') {
+    const v = OBJ.vent; v.open = true; P.item = null; v.screws.forEach(s => s.visible = false); v.fall = 0; SND.sfxAt('metalfall', v.x, P.y + .2, v.z, { vol: .8 }); SND.noise(v.x, v.z, v.lv, .35); useDone('Grata svitata. Il condotto porta fuori…');
+    return;
+  }
   if (a.kind === 'box') {
     const b = a.box; b.searched = true; HN.reach();
     if (b.kind === 'cauldron') { FX.hurt = .8; vib(80); SND.splat(b.x, P.y + .8, b.z, 1); }
@@ -559,6 +589,8 @@ function director(dt) {
   if (ov.grateFall !== undefined && ov.grate.rotation.z > -1.5) { ov.grateFall += dt * 4; ov.grate.rotation.z = -Math.min(1.5, ov.grateFall * ov.grateFall); ov.grate.position.y = .95 - Math.min(1.5, ov.grateFall * ov.grateFall) * .3; }
   for (const pk of OBJ.win.planks) { const v = pk.userData.v; if (!v) continue; if (v.t > 0) { v.t -= dt; continue; } if (pk.position.y > -1.5) { v.vy -= 9.8 * dt; pk.position.y += v.vy * dt; pk.position.z += v.vz * dt; pk.rotation.z += v.r * dt; } else pk.visible = false; }
   const sf = OBJ.safe; if (sf.open && sf.door.rotation.y > -1.6) sf.door.rotation.y -= dt * 2;
+  const vt = OBJ.vent; if (vt && vt.fall !== undefined && vt.fall < 1) { vt.fall = Math.min(1, vt.fall + dt * 3); vt.grate.rotation.x = vt.fall * 1.5; vt.grate.position.set(0, -.2 * vt.fall, .02 + .25 * vt.fall); }
+  if (G.phase === 'play' && G.room && !G.room.out && G.roomHintT > 0) { G.roomHintT -= dt; if (G.roomHintT <= 0) hint(ROOM_HINT[G.room.method], 6); }
   if (G.cageAnim !== undefined && OBJ.cage.open && OBJ.cage.doorG.rotation.y > -1.6) OBJ.cage.doorG.rotation.y -= dt * 3;
   G.lampT -= dt;
   const vx = G.phase === 'play' ? P.x : cam.position.x, vz = G.phase === 'play' ? P.z : cam.position.z, vlv = G.phase === 'play' ? P.lv : (cam.position.y > LV_Y[1] + .3 ? 1 : 0);
@@ -583,7 +615,7 @@ function director(dt) {
   if (G.phase === 'play') { G.distT -= dt; if (G.distT <= 0) { G.distT = 20 + Math.random() * 35; const r = HS.ROOMS[Math.floor(Math.random() * HS.ROOMS.length)]; if (roomAt(P.x, P.z, P.lv) !== r) { const pt = HS.randomPointIn(r.id); SND.distant(pt.x, LV_Y[pt.lv] + 1, pt.z); } } }
   GORE.updGore(dt, vx, vz, vlv, (x, y, z) => SND.drip(x, y, z));
   updExterior(dt, cam);
-  if (EXT.visible) { outFill.position.set(cam.position.x, cam.position.y + 3, cam.position.z); outFill.intensity = 5; } else outFill.intensity = 0;
+  if (EXT.visible) { outFill.position.set(cam.position.x, cam.position.y + 3, cam.position.z); outFill.intensity = 5; if (EXT.porch) porchL.position.set(EXT.porch.x, EXT.porch.y, EXT.porch.z + .4); porchL.intensity = 9 * (.9 + Math.random() * .1); } else outFill.intensity = porchL.intensity = 0;
   if (G.hintT > 0) { G.hintT -= dt; if (G.hintT <= 0) hint(''); }
 }
 SND.S.onBeat = v => { FX.pulse = v; if (G.phase === 'play' && v > .7) vib(18); };
@@ -602,19 +634,84 @@ function caught() {
   M.char.play('Idle_Loop', 0); G.lunge = { t: 0, sx: M.x, sz: M.z, ex: P.x + dx / d * .85, ez: P.z + dz / d * .85 }; G.fall = 0;
   SND.jumpscare(); SND.laugh(M.x, M.y, M.z); FX.flash = .3; FX.fear = 1; vib([200, 80, 300]);
   learnRoom((roomAt(P.x, P.z, P.lv) || {}).id, 3); MEM.caught++; memSave();
-  const px = P.x, pz = P.z, plv = P.lv;
-  setTimeout(() => { M.char.play('Melee_Hook', .05, false, 1.4); }, 350);
-  // tre colpi di mannaia
-  [700, 1000, 1350].forEach((t, i) => setTimeout(() => {
-    SND.sfx('stab' + (i + 1), { vol: 1.4 }); SND.gore(1); bloodSplash(.45); FX.hurt = 1.1; FX.shake = 3; vib(120);
-    GORE.decal(px + (Math.random() - .5) * .8, pz + (Math.random() - .5) * .8, plv, .8 + Math.random() * .6, 'splat', i);
-    if (i === 0) SND.childScream(G.me === 'Gretel', 1.2);
-  }, t));
-  setTimeout(() => { G.fall = 1; GORE.decal(px, pz, plv, 1.8, 'pool', 1); SND.bodyfall(px, LV_Y[plv], pz); }, 1450);
-  setTimeout(() => { fade(true); SND.sfx('lose', { vol: .8 }); }, 2400);
-  setTimeout(afterCaught, 3300);
+  const px = P.x, pz = P.z, plv = P.lv; G.catchAt = { x: px, z: pz, lv: plv };
   $('hud').style.display = 'none';
+  if (G.day >= 5) { // l'ultima volta non ti riporta in camera: ti porta al forno
+    setTimeout(() => { M.char.play('Melee_Hook', .05, false, 1.4); }, 350);
+    setTimeout(() => { SND.sfx('stab1', { vol: 1.4 }); SND.gore(1); bloodSplash(.6); FX.hurt = 1.1; FX.shake = 3; SND.childScream(G.me === 'Gretel', 1.2); }, 750);
+    setTimeout(() => { fade(true); SND.sfx('lose', { vol: .8 }); }, 1700);
+    setTimeout(afterCaught, 2600); return;
+  }
+  // la presa: ti afferra, poi uno dei tre modi in cui ti riporta in cameretta (mai lo stesso due volte di fila)
+  const vs = ['drag', 'carry', 'knock'].filter(v => v !== G.lastCatch), v = vs[Math.floor(Math.random() * vs.length)]; G.lastCatch = v;
+  if (v === 'knock') { setTimeout(() => M.char.play('Melee_Hook', .05, false, 1.4), 300); setTimeout(() => { SND.sfx('stab2', { vol: 1.2 }); SND.gore(.8); bloodSplash(.5); FX.hurt = 1.2; FX.flash = .6; FX.shake = 3; vib(200); }, 650); }
+  else { setTimeout(() => { M.char.play('Zombie_Scratch', .1); SND.childScream(G.me === 'Gretel', 1.1); FX.shake = 2; vib([80, 40, 120]); }, 400); }
+  setTimeout(() => fade(true), v === 'knock' ? 800 : 1300);
+  setTimeout(() => catchCine(v), v === 'knock' ? 1500 : 1900);
 }
+// percorso reale nella casa (navigazione) dal punto della cattura fino alla porta della cameretta
+function catchRoute() {
+  const N = H.nav, a = HS.nearestNode(G.catchAt.x, G.catchAt.z, G.catchAt.lv, false), b = HS.nearestNode(9.4, 4, 1, false), p = HS.findPath(a, b) || [];
+  const pts = [new THREE.Vector3(G.catchAt.x, LV_Y[G.catchAt.lv], G.catchAt.z)];
+  for (const i of p) pts.push(new THREE.Vector3(N[i].x, N[i].y ?? LV_Y[N[i].lv], N[i].z));
+  pts.push(new THREE.Vector3(9.3, LV_Y[1], 4), new THREE.Vector3(7.2, LV_Y[1], 4), new THREE.Vector3(5.6, LV_Y[1], 3.6));
+  const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1]));
+  const len = cum[cum.length - 1];
+  const at = (d, out = new THREE.Vector3()) => { d = Math.max(0, Math.min(len, d)); let i = 1; while (i < cum.length - 1 && cum[i] < d) i++; const k = (d - cum[i - 1]) / Math.max(1e-4, cum[i] - cum[i - 1]); return out.copy(pts[i - 1]).lerp(pts[i], k); };
+  return { len, at };
+}
+const _cv = new THREE.Vector3(), _cw = new THREE.Vector3(), _cd = new THREE.Vector3();
+function catchCine(v) {
+  G.phase = 'cine'; FX.blood = Math.min(FX.blood, .5); if (v === 'knock') { $('cineBlack').style.opacity = 1; setTimeout(() => fade(false), 50); }
+  const w = M.char, R = catchRoute(), door = H.doors.d_c1, me = G.meChar, Y1 = LV_Y[1];
+  const dur = Math.max(5, Math.min(9, R.len / 1.7));
+  for (const d of Object.values(H.doors)) if (!d.ext && d.id !== 'd_tana') { d.locked = false; openDoor(d, d.a === 'x' ? d.c - 1 : d.p, d.a === 'x' ? d.p : d.c - 1, 1); d.speed = 40; }
+  openDoor(door, 9, 4, 1); door.speed = 40;
+  actor(w, R.at(0).x, R.at(0).y, R.at(0).z, 0, v === 'carry' ? 'Walk_Carry_Loop' : 'Walk_Loop');
+  let trailD = 0;
+  const walkW = (k, offset = 0) => { const d = k * R.len; R.at(d, _cw); R.at(d + .3, _cd); w.grp.position.copy(_cw); w.grp.rotation.y = Math.atan2(_cd.x - _cw.x, _cd.z - _cw.z) || w.grp.rotation.y; return d; };
+  const head = () => { w.bones.Head.getWorldPosition(_hd); return _hd; };
+  const endRoom = (line) => [
+    { dur: 2.2, cam: [[2.2, Y1 + 1.4, 1.4], [2.4, Y1 + 1.3, 1.6]], look: [[7.6, Y1 + 1, 4]], sub: line[0], voice: true,
+      start() { actor(w, 7.0, Y1, 4, -PI / 2, 'OverhandThrow'); actor(me, 6.6, Y1 + .5, 4, -PI / 2); me.pose && me.pose('LayToIdle', 0); FX.dark = 0; fade(false); },
+      upd(k) { const q = Math.min(1, k * 1.6); me.grp.position.set(6.6 - q * 3.0, Y1 + .5 * (1 - q) + Math.sin(q * PI) * .5, 4 - q * 1.6); me.grp.rotation.z = q * 1.2; },
+      on: [[.55, () => { SND.bodyfall(3.8, Y1, 2.6); FX.shake = .8; }]] },
+    { dur: 3, cam: [[2.4, Y1 + 1.3, 1.6]], look: [[7.6, Y1 + 1.2, 4]], sub: line[1], voice: true,
+      start() { w.play('Idle_Talking_Loop', .2); }, on: [[1.2, () => SND.laugh(7, Y1 + 1, 4)], [2.1, () => { w.play('Walk_Loop', .2); }]],
+      upd(k, dt, t) { if (t > 2.1) { w.grp.rotation.y = PI / 2; w.grp.position.x = 7 + (t - 2.1) * 1.6; } } },
+    { dur: 2.6, cam: [[2.4, Y1 + 1.3, 1.6]], look: [[7.6, Y1 + 1.1, 4]],
+      start() { w.grp.visible = false; openDoor(door, 4, 4, 0); door.speed = 6; setTimeout(() => { SND.sfx('slam', { vol: 1.2 }); FX.shake = .7; }, 300); setTimeout(() => SND.locked(8, Y1 + 1, 4), 1000); },
+      sub: 'Clic. Di nuovo chiuso a chiave.' },
+  ];
+  let shots;
+  if (v === 'drag') shots = [
+    { dur, sub: 'Ti afferra per i capelli e ti trascina via.', rollFix: .25, start() { fade(false); SND.childScream(G.me === 'Gretel', 1); },
+      cam: (k) => { const d = k * R.len; R.at(d - 1.1, _cv); _cv.y += .32; _cv.x += (Math.random() - .5) * .02; return _cv; }, look: head,
+      upd(k, dt) { const d = walkW(k); w.mixer.timeScale = Math.max(1, R.len / dur / 1.3); if (d - trailD > .55) { trailD = d; const p = R.at(d - 1.0); GORE.trail(p.x, p.z, levelOf(p.y + .1)); } FX.hurt = Math.max(FX.hurt, .25); },
+      on: [[1.5, () => SND.laugh(w.grp.position.x, w.grp.position.y + 1.5, w.grp.position.z)], [dur * .6, () => SND.childScream(G.me === 'Gretel', .7)]], end() { w.mixer.timeScale = 1; } },
+    ...endRoom(['«Smettila di scappare.»', '«Più ti agiti, più la carne diventa dura.»']),
+  ];
+  else if (v === 'carry') shots = [
+    { dur, sub: 'Ti carica in spalla come un sacco di farina.', start() { fade(false); },
+      cam: (k) => { const d = walkW(k); R.at(d, _cv); R.at(d + .3, _cd); _cd.sub(_cv).normalize(); _cv.addScaledVector(_cd, -.62); _cv.y += 1.5; return _cv; },
+      look: (k) => { const d = k * R.len; R.at(d - 2.6, _cw); _cw.y += .1; return _cw; }, rollFix: (k, t) => PI + Math.sin(t * 6) * .05,
+      upd() { w.mixer.timeScale = Math.max(1, R.len / dur / 1.3); FX.breath = .3; },
+      on: [[1.2, () => SND.laugh(w.grp.position.x, w.grp.position.y + 1.5, w.grp.position.z)], [dur * .5, () => { toastSub('«Ancora troppo magro…»'); }]], end() { w.mixer.timeScale = 1; FX.breath = 0; } },
+    ...endRoom(['«Ancora troppo magro.»', '«Domani mangerai. Che tu lo voglia o no.»']),
+  ];
+  else shots = [
+    { dur: 3.2, black: true, sub: 'Buio.', start() { SND.muffle(.8); SND.drip(P.x, P.y, P.z); setTimeout(() => SND.stepMonster && SND.stepMonster(P.x, P.y, P.z), 900); } },
+    { dur: 3.5, black: true, sub: 'Qualcosa ti trascina. Gradini. Una porta.', start() { SND.creak(P.x, P.y + 1, P.z, .8); setTimeout(() => SND.sfx('door_creak', { vol: .6 }), 1200); } },
+    { dur: 5, fov: 60, cam: [[3.2, Y1 + .75, 1.2], [3.2, Y1 + .9, 1.25]], look: [[7.2, Y1 + 1.6, 4.1]], rollFix: (k) => .5 * (1 - k), sub: 'Ti svegli sul letto. Lei è sulla porta.',
+      start() { SND.muffle(.3); actor(w, 7.1, Y1, 4.05, -PI / 2, 'Idle_Loop'); }, upd(k, dt, t) { FX.dark = Math.max(0, .9 * (1 - k * 1.4) + (Math.sin(t * 5) > .7 ? .5 * (1 - k) : 0)); FX.breath = .5 * (1 - k); },
+      on: [[2.8, () => { w.play('Idle_Talking_Loop', .2); }]], end() { FX.dark = 0; FX.breath = 0; SND.muffle(0); } },
+    { dur: 3.4, fov: 72, cam: [[3.2, Y1 + .95, 1.3]], look: [[7.2, Y1 + 1.7, 4.1]], sub: '«La prossima volta, il forno.»', voice: true, on: [[1.4, () => SND.laugh(7, Y1 + 1.4, 4)], [2.3, () => { w.play('Walk_Loop', .2); }]],
+      upd(k, dt, t) { if (t > 2.3) { w.grp.rotation.y = PI / 2; w.grp.position.x = 7.1 + (t - 2.3) * 1.6; } } },
+    { dur: 2.6, cam: [[3.2, Y1 + .95, 1.3]], look: [[7.4, Y1 + 1.3, 4]], sub: 'Clic.', start() { w.grp.visible = false; openDoor(door, 4, 4, 0); door.speed = 6; setTimeout(() => { SND.sfx('slam', { vol: 1.1 }); FX.shake = .6; }, 300); setTimeout(() => SND.locked(8, Y1 + 1, 4), 1000); } },
+  ];
+  playCine(cam, shots, () => { hideActors(); w.mixer.timeScale = 1; FX.dark = 0; FX.breath = 0; SND.muffle(0); fade(true); setTimeout(afterCaught, 500); });
+}
+function toastSub(t) { const e = $('cineSub'); if (e) { e.textContent = t; e.classList.add('voice'); } }
 const INJ = [
   f => `Ti ha trascinato per i capelli fino in cameretta.\nCon i denti ti ha strappato ${f}.`,
   f => `Ti ha tagliato ${f} con la mannaia.\n«Un assaggio», ha detto, leccandosi le dita.`,
@@ -624,7 +721,7 @@ const INJ = [
 function afterCaught() {
   G.strikes++; G.day++;
   if (G.day > 5) { gameOver(); return; }
-  if (P.item) { spawnItem(P.item, P.x, LV_Y[P.lv], P.z, P.lv, 0, P.full); P.item = null; P.full = false; }
+  if (P.item) { const c = G.catchAt || P; spawnItem(P.item, c.x, LV_Y[c.lv], c.z, c.lv, 0, P.full); P.item = null; P.full = false; }
   const f = HN.loseFinger(-1) || 'un pezzo d’orecchio';
   bloodSplash(1.2);
   cards([{ t: DAYS[G.day], s: (G.day === 5 ? `L’ultimo giorno. Stasera il forno sarà pronto.\nTi manca ${f}. Zoppichi.` : INJ[(G.day - 2) % INJ.length](f)) + (MEM.caught > 2 ? '\n\nLa strega impara. Non rifare le stesse mosse.' : '') }], () => startDay(false));
@@ -649,7 +746,7 @@ function gameOver() {
 
 // ---------- FLUSSO ----------
 function newGame() {
-  G.day = 1; G.strikes = 0; G.freed = false; G.sibPath = null; G.firstPick = 0; G.crunchHint = 0; G.code = false; M.rage = 0;
+  G.day = 1; G.strikes = 0; G.freed = false; G.room = null; G.sibPath = null; G.firstPick = 0; G.crunchHint = 0; G.code = false; M.rage = 0;
   resetEscapes(); scatterItems(); clearTraps(); P.item = null; P.full = false; P.bleed = 0; MEM.games++; memSave(); HN.resetHands();
   for (const d of Object.values(H.doors)) { d.locked = !!d.ext; d.target = 0; d.open = 0; d.pivot.rotation.y = d.base; }
   H.doors.d_tana.locked = true;
@@ -658,6 +755,31 @@ function newGame() {
   delete OBJ.oven.grateFall;
   startDay(true);
 }
+// ---------- LA CAMERETTA: ogni giorno ti chiude dentro, e ogni giorno l'uscita è diversa ----------
+const ROOM_DOORS = ['d_c1', 'd_c1c2'], ROOM_ITEMS = ['k_room', 'pin', 'coin'];
+const ROOM_HINT = { key: 'La chiave è da qualche parte qui…', pin: 'Una forcina potrebbe aprire la serratura', vent: 'C’è una grata d’aerazione nel muro…', hinge: 'I cardini della porta sembrano allentati' };
+function setupRoom() {
+  const all = ['key', 'pin', 'vent', 'hinge'].filter(m => !G.room || m !== G.room.method);
+  const method = all[Math.floor(Math.random() * all.length)];
+  G.room = { method, out: false };
+  for (const id of ROOM_DOORS) { const d = H.doors[id]; d.locked = true; d.roomLock = true; d.target = 0; d.open = 0; d.pivot.rotation.y = d.base; }
+  for (const i of [...OBJ.items]) if (ROOM_ITEMS.includes(i.id)) removeItem(i);
+  if (ROOM_ITEMS.includes(P.item)) P.item = null;
+  const boxes = OBJ.boxes.filter(b => b.room === 'cameretta');
+  for (const b of boxes) { if (ROOM_ITEMS.includes(b.item)) b.item = null; b.searched = false; }
+  const v = OBJ.vent; v.on = method === 'vent'; v.g.visible = v.on; v.open = false; v.grate.position.set(0, 0, .02); v.grate.rotation.set(0, 0, 0); v.screws.forEach(s => s.visible = true); delete v.fall;
+  const id = { key: 'k_room', pin: 'pin', vent: 'coin' }[method];
+  if (id) {
+    const free = boxes.filter(b => !b.item);
+    if (free.length && Math.random() < .7) free[Math.floor(Math.random() * free.length)].item = id;
+    else { const p = HS.randomPointIn('cameretta', .3); spawnItem(id, p.x, LV_Y[1], p.z, 1, Math.random() * PI); }
+  }
+}
+function unlockRoom() { for (const id of ROOM_DOORS) { const d = H.doors[id]; d.locked = false; } G.room.out = true; }
+function crawl() {
+  const v = OBJ.vent; G.phase = 'crawl'; SND.rustle(); SND.noise(v.x, v.z, 1, .2);
+  fade(true, () => { P.x = v.out.x; P.z = v.out.z; P.lv = 1; P.y = LV_Y[1]; P.yaw = -PI / 2; P.pitch = -.1; P.crouch = true; $('bCro').classList.add('on'); unlockRoom(); G.phase = 'play'; fade(false); toast('Sei fuori dalla cameretta', 2); }, 900);
+}
 function startDay(first) {
   env(false);
   Object.assign(P, { x: 4.6, z: 2.6, y: LV_Y[1], lv: 1, yaw: PI * .75, pitch: 0, crouch: false, dead: false, hide: null, stamina: 1, trapped: 0, breath: 1, bleed: 0 });
@@ -665,9 +787,10 @@ function startDay(first) {
   M.frozen = false; monsterForget(); M.night = Math.min(3, 1 + Math.floor((G.day - 1) / 2));
   const sp = HS.randomPointIn(first ? 'lab' : 'cucina'); monsterPlace(sp.x, sp.z, sp.lv, first ? 'idle' : 'patrol'); M.timer = 0; M.idleFor = first ? 10 : 3;
   for (const d of Object.values(H.doors)) if (!d.ext) { d.target = 0; }
+  setupRoom(); G.roomHintT = 35;
   G.phase = 'play'; $('hud').style.display = 'block'; fade(false);
-  if (first) { hint('Trova una via di fuga. Fruga nei mobili: TIENI PREMUTO AZIONE.', 7); toast(DAYS[G.day], 2); }
-  else toast(DAYS[G.day], 2.5);
+  if (first) { hint('Ti ha chiuso a chiave nella cameretta. Esci, poi trova una via di fuga. Fruga nei mobili: TIENI PREMUTO AZIONE.', 8); toast(DAYS[G.day], 2); }
+  else { toast(DAYS[G.day], 2.5); hint('Di nuovo chiuso dentro. Stavolta l’uscita è un’altra…', 5); }
 }
 function toTitle() {
   G.phase = 'title'; $('hud').style.display = 'none'; show('pause', false); show('title', true); M.active = false; if (M.char) M.char.grp.visible = false;
@@ -684,7 +807,7 @@ function pauseGame(on) { if (on && G.phase !== 'play') return; G.paused = on; sh
 
 // ---------- FILMATI ----------
 const actors = [];
-function actor(ch, x, y, z, yaw, anim) { ch.grp.visible = true; ch.grp.position.set(x, y, z); ch.grp.rotation.y = yaw; if (anim) ch.play(anim, .2); if (!actors.includes(ch)) actors.push(ch); return ch; }
+function actor(ch, x, y, z, yaw, anim) { ch.grp.visible = true; ch.grp.position.set(x, y, z); ch.grp.rotation.set(0, yaw, 0); if (anim) ch.play(anim, .2); if (!actors.includes(ch)) actors.push(ch); return ch; }
 function walk(ch, from, to, k, anim = 'Walk_Loop') { ch.grp.position.set(from[0] + (to[0] - from[0]) * k, (from[1] || 0) + ((to[1] || 0) - (from[1] || 0)) * k, from[2] + (to[2] - from[2]) * k); ch.grp.rotation.y = Math.atan2(to[0] - from[0], to[2] - from[2]); ch.play(anim, .25); }
 function cineTick(dt) { for (const a of actors) if (a.grp.visible) a.mixer.update(dt); }
 function hideActors() { for (const a of actors) if (a !== G.sibChar) a.grp.visible = false; }
