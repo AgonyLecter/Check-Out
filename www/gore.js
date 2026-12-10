@@ -1,7 +1,7 @@
 // CASA DI ZUCCHERO — gore: sangue, scritte, resti dei bambini, pezzi, ossa, ganci.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { H, LV_Y, WALL_H, cullAdd } from './house.js';
+import { H, LV_Y, WALL_H, cullAdd, DOORS, roomAt } from './house.js';
 import { makeChar } from './chars.js';
 
 const PI = Math.PI;
@@ -51,23 +51,42 @@ export function decal(x, z, lv, size, kind = 'splat', v = 0, rot = Math.random()
   m.rotation.x = -PI / 2; m.rotation.z = rot; m.position.set(x, LV_Y[lv] + .012 + Math.random() * .004, z);
   m.renderOrder = 2; H.group.add(m); cullAdd(m, lv, x, z, size); return m;
 }
+// sposta lungo il muro finché non tocca finestre o porte (stessa stanza)
+export function wallSpot(lv, ax, c, p, y, w, h, ns) {
+  const hit = q => {
+    for (const wd of H.windows) if (wd.lv === lv && wd.ax === ax && Math.abs(wd.c - c) < .3 && Math.abs(wd.p - q) < w / 2 + 1.12 && Math.abs(y - 1.6) < h / 2 + .95) return true;
+    for (const d of DOORS) if (d.lv === lv && d.a === ax && Math.abs(d.c - c) < .3 && Math.abs(d.p - q) < w / 2 + .62 && y - h / 2 < 2.35) return true;
+    return false;
+  };
+  const inX = ax === 'x' ? c + ns * .4 : null, inZ = ax === 'z' ? c + ns * .4 : null;
+  const room0 = roomAt(ax === 'x' ? inX : p, ax === 'x' ? p : inZ, lv);
+  const ok = q => { if (hit(q)) return false; for (const e of [-w / 2, w / 2]) { const r = roomAt(ax === 'x' ? inX : q + e, ax === 'x' ? q + e : inZ, lv); if (r !== room0) return false; } return true; };
+  for (let k = 0; k < 40; k++) for (const sgn of [1, -1]) { const q = p + sgn * k * .15; if (ok(q)) return q; }
+  return null;
+}
 // su parete: ax 'x' muro a x=c (ns = verso l'interno), p posizione lungo il muro
 export function wallDecal(lv, ax, c, p, y, ns, size, kind = 'drip', v = 0) {
+  p = wallSpot(lv, ax, c, p, y, size * .8, size * .8, ns); if (p === null) return null;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), bloodMat(kind, v % 3));
   if (ax === 'x') { m.rotation.y = ns > 0 ? PI / 2 : -PI / 2; m.position.set(c + ns * .115, LV_Y[lv] + y, p); }
   else { m.rotation.y = ns > 0 ? 0 : PI; m.position.set(p, LV_Y[lv] + y, c + ns * .115); }
   m.renderOrder = 2; H.group.add(m); cullAdd(m, lv, m.position.x, m.position.z, size); return m;
 }
 export function wallText(lv, ax, c, p, y, ns, text, size = 1.6) {
-  const key = 'txt' + text;
+  const key = 'txt' + text, CH = 160, FS = 84;
+  // la tela si adatta alla scritta: niente lettere tagliate
+  const mc = document.createElement('canvas').getContext('2d'); mc.font = `bold ${FS}px Georgia, serif`;
+  const CW = Math.min(2048, Math.ceil(mc.measureText(text).width + 70));
   const t = canvasTex(key, (x, w, h) => {
-    x.font = `bold ${h * .55}px Georgia, serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = `bold ${FS}px Georgia, serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
     seed = text.length * 13;
-    for (let k = 0; k < 2; k++) { x.fillStyle = red(k ? .95 : .5); x.fillText(text, w / 2 + (k ? 0 : 3), h * .45 + (k ? 0 : 2)); }
-    for (let i = 0; i < text.length * 3; i++) { x.fillStyle = red(.9); const sx = w * .1 + rnd() * w * .8, len = 10 + rnd() * h * .4; x.fillRect(sx, h * .55, 3 + rnd() * 3, len); }
-  }, 512, 128);
+    for (let k = 0; k < 2; k++) { x.fillStyle = red(k ? .95 : .5); x.fillText(text, w / 2 + (k ? 0 : 3), h * .4 + (k ? 0 : 2)); }
+    for (let i = 0; i < text.length * 3; i++) { x.fillStyle = red(.9); const sx = 35 + rnd() * (w - 70), len = 10 + rnd() * h * .45; x.fillRect(sx, h * .5, 3 + rnd() * 3, len); }
+  }, CW, CH);
+  const hh = size * CH / CW;
+  p = wallSpot(lv, ax, c, p, y, size, hh, ns); if (p === null) return null;
   const mat = new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size / 4), mat);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, hh), mat);
   if (ax === 'x') { m.rotation.y = ns > 0 ? PI / 2 : -PI / 2; m.position.set(c + ns * .116, LV_Y[lv] + y, p); }
   else { m.rotation.y = ns > 0 ? 0 : PI; m.position.set(p, LV_Y[lv] + y, c + ns * .116); }
   m.renderOrder = 2; H.group.add(m); cullAdd(m, lv, m.position.x, m.position.z, size); return m;
@@ -183,4 +202,47 @@ export async function kidCorpse(i, o) {
   H.group.add(ch.grp); cullAdd(ch.grp, o.lv, o.x, o.z, 1);
   ch.grp.traverse(c => { if (c.isSkinnedMesh) c.frustumCulled = false; });
   return ch;
+}
+
+// ---------- GORE VIVO: mosche, sangue che gocciola dal soffitto, pozze che si allargano ----------
+const LIVE = { flies: [], drips: [] };
+let _fly;
+function flyTex() { if (_fly) return _fly; const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.fillStyle = '#000'; x.beginPath(); x.arc(8, 8, 4, 0, 7); x.fill(); return _fly = new THREE.CanvasTexture(c); }
+export function flies(x, y, z, lv, n = 14, snd) {
+  const pos = new Float32Array(n * 3), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const m = new THREE.Points(g, new THREE.PointsMaterial({ map: flyTex(), color: 0x000000, size: .035, transparent: true, alphaTest: .4, depthWrite: false }));
+  m.frustumCulled = false; H.group.add(m); cullAdd(m, lv, x, z, 1);
+  const f = { m, x, y: LV_Y[lv] + y, z, lv, n, ph: Array.from({ length: n }, () => [Math.random() * 6, Math.random() * 6, .6 + Math.random() * 1.4, .15 + Math.random() * .35]), snd };
+  LIVE.flies.push(f); return f;
+}
+export function ceilDrip(x, z, lv, rate = 1.2) {
+  const drop = new THREE.Mesh(new THREE.SphereGeometry(.012, 6, 4), FLESH); drop.scale.y = 1.8; H.group.add(drop); cullAdd(drop, lv, x, z, .3);
+  const st = wallStain(x, z, lv);
+  const pool = decal(x, z, lv, .35, 'pool', 2);
+  const d = { drop, x, z, lv, y0: LV_Y[lv] + WALL_H[lv] - .03, y: 0, v: 0, wait: Math.random() * rate, rate, pool, grow: .35, st };
+  d.y = d.y0; LIVE.drips.push(d); return d;
+}
+function wallStain(x, z, lv) { // macchia sul soffitto
+  const m = new THREE.Mesh(new THREE.CircleGeometry(.22, 14), bloodMat('splat', 1)); m.rotation.x = PI / 2; m.position.set(x, LV_Y[lv] + WALL_H[lv] - .012, z); H.group.add(m); cullAdd(m, lv, x, z, .3); return m;
+}
+// la scia del bambino ferito
+let trailN = 0;
+export function trail(x, z, lv) { trailN++; return decal(x + (Math.random() - .5) * .15, z + (Math.random() - .5) * .15, lv, .22 + Math.random() * .18, trailN % 3 ? 'splat' : 'smear', trailN); }
+export function updGore(dt, px, pz, plv, onDrip) {
+  for (const f of LIVE.flies) {
+    if (f.lv !== plv || (f.x - px) ** 2 + (f.z - pz) ** 2 > 140) continue;
+    const a = f.m.geometry.attributes.position.array;
+    f.ph.forEach((p, i) => { p[0] += dt * p[2] * 3; p[1] += dt * p[2] * 2.3; a[i * 3] = f.x + Math.sin(p[0]) * p[3] + Math.sin(p[1] * 3.1) * .05; a[i * 3 + 1] = f.y + Math.sin(p[1]) * p[3] * .5 + .1; a[i * 3 + 2] = f.z + Math.cos(p[0] * 1.3) * p[3]; });
+    f.m.geometry.attributes.position.needsUpdate = true;
+    f.snd && f.snd.upd && f.snd.upd();
+  }
+  for (const d of LIVE.drips) {
+    if (d.wait > 0) { d.wait -= dt; d.drop.visible = false; continue; }
+    d.drop.visible = true; d.v += 9.8 * dt; d.y -= d.v * dt; d.drop.position.set(d.x, d.y, d.z);
+    if (d.y <= LV_Y[d.lv] + .02) {
+      d.y = d.y0; d.v = 0; d.wait = d.rate * (.6 + Math.random() * .8); d.drop.visible = false;
+      d.grow = Math.min(1.3, d.grow + .015); d.pool.scale.setScalar(d.grow / .35);
+      if (d.lv === plv && (d.x - px) ** 2 + (d.z - pz) ** 2 < 49) onDrip && onDrip(d.x, LV_Y[d.lv], d.z);
+    }
+  }
 }

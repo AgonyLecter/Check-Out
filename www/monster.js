@@ -20,14 +20,15 @@ const hideFav = h => MEM.hides[H.hides.indexOf(h)] || 0;
 export let CB = {};
 // parametri per notte
 const TUNE = [null,
-  { walk: 1.15, inv: 1.6, chase: 3.1, sight: 12, hear: 1.1, react: 1.1 },
-  { walk: 1.25, inv: 1.75, chase: 3.3, sight: 14, hear: 1.3, react: 1.35 },
-  { walk: 1.35, inv: 1.9, chase: 3.5, sight: 16, hear: 1.5, react: 1.6 }];
-const T = () => TUNE[Math.min(3, M.night)];
+  { walk: 1.3, inv: 1.85, chase: 3.45, sight: 14, hear: 1.3, react: 1.3 },
+  { walk: 1.4, inv: 2.0, chase: 3.65, sight: 16, hear: 1.5, react: 1.55 },
+  { walk: 1.5, inv: 2.15, chase: 3.85, sight: 18, hear: 1.75, react: 1.8 }];
+// rabbia: ogni passo avanti del bambino verso la fuga la rende più veloce e attenta
+const T = () => { const b = TUNE[Math.min(3, M.night)], r = 1 + (M.rage || 0) * .06; return { walk: b.walk * r, inv: b.inv * r, chase: b.chase * Math.min(1.25, r), sight: b.sight * r, hear: b.hear * r, react: b.react * r }; };
 
 export function monsterInit(char, night) {
   M.char = char; M.night = night;
-  char.grp.scale.setScalar(1.1);
+  char.grp.scale.setScalar(1.3);
   M.hum = { upd() { }, vol() { }, stop() { } };
   SND.S.listeners.length = 0;
   SND.S.listeners.push(hearNoise);
@@ -42,7 +43,8 @@ function hearNoise(x, z, lv, loud, what) {
   if (SND.now() < SND.S.maskUntil) loud *= .35; // il tuono copre i rumori
   const d = pathDist(M.x, M.z, M.lv, x, z, lv);
   let heard = loud * T().hear / (1 + d / 6);
-  if ((what === 'fire' || what === 'oven' || what === 'cage') && d < 40) heard = Math.max(heard, .6);
+  if ((what === 'fire' || what === 'oven' || what === 'cage' || what === 'boards' || what === 'safe') && d < 40) heard = Math.max(heard, .6);
+  if (what === 'blood' && d < 22) heard = Math.max(heard, .5); // annusa il sangue
   // ha imparato il trucco dei biscotti: va a cercare chi l'ha lanciato
   if (what === 'cookie') { MEM.lures++; memSave(); if (MEM.lures > 3 && Math.random() < .65 && CB.thrower) { const t = CB.thrower(); x = t.x + (Math.random() - .5) * 3; z = t.z + (Math.random() - .5) * 3; lv = t.lv; CB.say && CB.say('learn_lure'); } }
   if (heard < .18) return;
@@ -158,8 +160,15 @@ export function updMonster(dt, P, cb) {
   if (!M.script) switch (M.state) {
     case 'patrol': {
       if (!M.tgt || M.timer > 40) pickPatrol(P);
-      if (M.waitT <= 0 && moveAlong(dt, tu.walk)) { M.state = 'idle'; M.timer = 0; M.idleFor = 2 + Math.random() * 4; }
+      if (M.waitT <= 0 && moveAlong(dt, tu.walk)) {
+        if (M.lurkAfter) { M.lurkAfter = false; M.state = 'lurk'; M.timer = 0; M.lurkFor = 7 + Math.random() * 7; if (M.lurkYaw !== undefined) M.yaw = M.lurkYaw; }
+        else { M.state = 'idle'; M.timer = 0; M.idleFor = 2 + Math.random() * 4; }
+      }
       moving = M.waitT <= 0; speed = tu.walk; break;
+    }
+    case 'lurk': { // immobile e muta sulla soglia, aspetta che tu esca
+      if (M.timer > M.lurkFor) { M.state = 'patrol'; M.tgt = null; if (Math.random() < .5) SND.laugh(M.x, M.y, M.z); }
+      break;
     }
     case 'idle': {
       if (M.timer > M.idleFor) { M.state = 'patrol'; M.tgt = null; }
@@ -244,6 +253,7 @@ export function updMonster(dt, P, cb) {
     else ch.play(M.anim.idle, .35);
   }
   ch.mixer.update(dt);
+  witchBody(dt, P);
   ch.grp.position.set(M.x, M.y, M.z); ch.grp.rotation.y = M.yaw;
 
   // passi
@@ -253,21 +263,46 @@ export function updMonster(dt, P, cb) {
   }
   // voce: carillon in ronda, versi in ricerca, silenzio + strillo in caccia
   M.hum.upd(M.x, M.y + 1.5, M.z);
-  M.hum.vol(M.state === 'patrol' || M.state === 'idle' ? .85 : M.state === 'investigate' ? .4 : 0);
+  M.hum.vol(M.lurkAfter || M.state === 'lurk' ? 0 : M.state === 'patrol' || M.state === 'idle' ? .85 : M.state === 'investigate' ? .4 : 0);
   if (M.voiceT <= 0) {
     M.voiceT = 4 + Math.random() * 6;
     if (M.state === 'search' || M.state === 'investigate') (Math.random() < .5 ? SND.laugh(M.x, M.y, M.z) : SND.growl(M.x, M.y, M.z, .8));
     else if (M.state === 'patrol' && Math.random() < .35) (Math.random() < .5 ? SND.laugh(M.x, M.y, M.z) : SND.sniff(M.x, M.y, M.z));
   }
 }
+// postura: ingobbita, la testa che scatta di lato e ti fissa quando ti vede
+const _hq = new THREE.Quaternion(), _e = new THREE.Euler();
+function witchBody(dt, P) {
+  const b = M.char.bones; if (!b.Head) return;
+  M.twT = (M.twT || 0) - dt; if (M.twT <= 0) { M.twT = .15 + Math.random() * (M.state === 'chase' ? .5 : 2.2); M.tw = (Math.random() - .5) * (M.state === 'lurk' ? 1.2 : .7); }
+  M.twC = (M.twC || 0) + ((M.tw || 0) - (M.twC || 0)) * Math.min(1, dt * 25);
+  if (b.spine_02) b.spine_02.quaternion.multiply(_hq.setFromEuler(_e.set(.32, 0, 0)));
+  if (b.neck_01) b.neck_01.quaternion.multiply(_hq.setFromEuler(_e.set(-.25, 0, 0)));
+  b.Head.quaternion.multiply(_hq.setFromEuler(_e.set(-.1, 0, M.twC)));
+}
 function playerLooksAt(P, x, z) { const dx = x - P.x, dz = z - P.z; let a = Math.atan2(-dx, -dz) - P.yaw; while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return Math.abs(a) < .8 && Math.hypot(dx, dz) < 15; }
 
 function startChase(P) {
+  CB.spotted && CB.spotted();
   M.state = 'chase'; M.timer = 0; M.lostT = 0; M.sus = 1.5;
   SND.screech(M.x, M.y, M.z); setTimeout(() => SND.laugh(M.x, M.y, M.z), 500); setGoal(P.x, P.z, P.lv); M.debug = 'caccia';
 }
 // ronda: preferisce le stanze vicine al giocatore ma non sempre (pressione senza trucchi)
 function pickPatrol(P) {
+  // agguato: dal secondo giorno a volte si apposta su una porta della stanza dove sei
+  if (M.night >= 2 && Math.random() < .22 + (M.rage || 0) * .03) {
+    const pr = roomAt(P.x, P.z, P.lv);
+    const doors = pr ? Object.values(H.doors).filter(d => !d.ext && !d.locked && d.lv === pr.lv && d.rooms.includes(pr.id)) : [];
+    if (doors.length) {
+      const d = doors[Math.floor(Math.random() * doors.length)], cx = d.a === 'x' ? d.c : d.p, cz = d.a === 'x' ? d.p : d.c;
+      const other = d.rooms.find(r => r !== pr.id), orr = other && H.rooms[other];
+      if (orr) {
+        const ox = (orr.r[0] + orr.r[2]) / 2, oz = (orr.r[1] + orr.r[3]) / 2, n = d.a === 'x' ? [Math.sign(ox - cx), 0] : [0, Math.sign(oz - cz)];
+        const tx = cx + n[0] * .9, tz = cz + n[1] * .9;
+        setGoal(tx, tz, d.lv); M.lurkAfter = true; M.lurkYaw = Math.atan2(cx - tx, cz - tz); M.timer = 0; return;
+      }
+    }
+  }
   const rooms = ROOMS.filter(r => r.id !== (roomAt(M.x, M.z, M.lv) || {}).id);
   let r;
   // stanze dove ti ha già visto o preso: ci torna più spesso

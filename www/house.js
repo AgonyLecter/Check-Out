@@ -46,7 +46,7 @@ const EXTRA = [
   [1,'x',12.5, 3,10, true],  [1,'z',10, 12.5,14, true],
 ];
 // finestre: [lv, a, c, p, lato verso cui guarda la stanza(+1/-1)]
-const WINDOWS = [
+export const WINDOWS = [
   [0,'x',0,11.5,1],[0,'z',0,4,1],[0,'z',16,4,-1],[0,'z',16,19,-1],[0,'x',24,12,-1],[0,'z',0,16.5,1],
   [1,'x',0,4,1],[1,'x',0,12,1],[1,'z',0,21.5,1],[1,'z',16,19,-1],[1,'x',24,12,-1],[1,'z',16,3.5,-1],[1,'z',0,11,1],
 ];
@@ -241,6 +241,8 @@ export function build(scene) {
       for (const [ax, c, a0, a1, ns] of sides) {
         const holes = doorsLv.filter(d => d.a === ax && Math.abs(d.c - c) < .01).map(d => [d.p - DOOR_W / 2, d.p + DOOR_W / 2]);
         for (const [s0, s1] of subtract([a0 + .1, a1 - .1], holes)) wallQuad(ax, c, s0, s1, y0, h, ns, push(wk));
+        // fascia sopra il soffitto fino al solaio di sopra: niente fessure viste dalle scale
+        if (lv === 0) wallQuad(ax, c, a0 + .1, a1 - .1, y0 + h - .01, LV_Y[1] - LV_Y[0] - h + .05, ns, push(wk));
         for (const [h0, h1] of holes) { // architrave
           if (h0 < a0 || h1 > a1) continue;
           const g = new THREE.PlaneGeometry(h1 - h0, h - DOOR_H);
@@ -290,7 +292,7 @@ export function build(scene) {
     for (const [l, ax, c, a0, a1, low] of EXTRA.filter(e => e[0] === lv)) {
       const bx = ax === 'x' ? [c - .08, a0 - .08, c + .08, a1 + .08] : [a0 - .08, c - .08, a1 + .08, c + .08];
       H.boxes[lv].push(bx); gridMarkBox(H.grids[lv], ...bx, low ? 3 : 1);
-      const hh = low ? 1.0 : h, g = new THREE.BoxGeometry(ax === 'x' ? .16 : a1 - a0, hh, ax === 'x' ? a1 - a0 : .16);
+      const hh = low ? 1.0 : (lv === 0 ? LV_Y[1] + .03 : h), g = new THREE.BoxGeometry(ax === 'x' ? .16 : a1 - a0, hh, ax === 'x' ? a1 - a0 : .16);
       if (ax === 'x') g.translate(c, y0 + hh / 2, (a0 + a1) / 2); else g.translate((a0 + a1) / 2, y0 + hh / 2, c);
       const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.max(a1 - a0, 1) / 1.6, uv.getY(i) * hh / 1.6);
       g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(.85), 3));
@@ -370,7 +372,7 @@ function buildDoors() {
       const bk = new THREE.Mesh(new THREE.PlaneGeometry(DOOR_W + .4, DOOR_H + .3), new THREE.MeshBasicMaterial({ color: 0x05040a }));
       const out = d.rooms[0] && H.rooms[d.rooms[0]] ? (d.a === 'x' ? Math.sign(d.c - (H.rooms[d.rooms[0]].r[0] + H.rooms[d.rooms[0]].r[2]) / 2) : Math.sign(d.c - (H.rooms[d.rooms[0]].r[1] + H.rooms[d.rooms[0]].r[3]) / 2)) : 1;
       if (d.a === 'x') { bk.rotation.y = -out * Math.PI / 2; bk.position.set(d.c + out * .2, y0 + DOOR_H / 2, d.p); } else { bk.rotation.y = out > 0 ? Math.PI : 0; bk.position.set(d.p, y0 + DOOR_H / 2, d.c + out * .2); }
-      H.group.add(bk);
+      H.group.add(bk); d.bk = bk;
     }
     // stipiti
     for (const s of [-1, 1]) {
@@ -442,7 +444,7 @@ function buildWindows() {
     }
     if (ax === 'x') { g.rotation.y = ns > 0 ? Math.PI / 2 : -Math.PI / 2; g.position.set(off, y, p); }
     else { g.rotation.y = ns > 0 ? 0 : Math.PI; g.position.set(p, y, off); }
-    H.group.add(g); cullAdd(g, lv, ax === 'x' ? off : p, ax === 'x' ? p : off, 1); H.windows.push({ lv, x: ax === 'x' ? off : p, z: ax === 'x' ? p : off });
+    H.group.add(g); cullAdd(g, lv, ax === 'x' ? off : p, ax === 'x' ? p : off, 1); H.windows.push({ g, glass, lv, ax, c, p, x: ax === 'x' ? off : p, z: ax === 'x' ? p : off });
   }
 }
 

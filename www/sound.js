@@ -11,7 +11,9 @@ export function soundInit() {
   if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
   ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
   const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(ctx.destination);
-  BUS.master = ctx.createGain(); BUS.master.gain.value = .9; BUS.master.connect(comp);
+  // filtro "ovattato": quando trattieni il fiato o sei nascosto il mondo si chiude
+  BUS.muffle = ctx.createBiquadFilter(); BUS.muffle.type = 'lowpass'; BUS.muffle.frequency.value = 20000; BUS.muffle.connect(comp);
+  BUS.master = ctx.createGain(); BUS.master.gain.value = S.vol ?? .9; BUS.master.connect(BUS.muffle);
   for (const k of ['sfx', 'amb', 'mus', 'ui']) { BUS[k] = ctx.createGain(); BUS[k].connect(BUS.master); }
   BUS.duck = ctx.createGain(); BUS.duck.connect(BUS.master); BUS.amb.disconnect(); BUS.amb.connect(BUS.duck); BUS.mus.disconnect(); BUS.mus.connect(BUS.duck);
   // due riverberi: stanza piccola e grande
@@ -38,7 +40,8 @@ async function loadBank() {
   startAmbience();
 }
 export const now = () => ctx ? ctx.currentTime : 0;
-export function setVolume(v) { if (BUS.master) BUS.master.gain.value = v; }
+export function setVolume(v) { S.vol = v; if (BUS.master) BUS.master.gain.value = v; }
+export function muffle(a) { if (BUS.muffle) BUS.muffle.frequency.setTargetAtTime(20000 * (1 - a) + 450 * a, ctx.currentTime, .15); }
 export function suspend(on) { if (!ctx) return; try { on ? ctx.suspend() : ctx.resume(); } catch (e) { } }
 const pick = (...ks) => { const a = ks.filter(k => BANK[k]); return a.length ? a[Math.floor(Math.random() * a.length)] : null; };
 
@@ -141,7 +144,34 @@ function startAmbience() {
   AMB.tension = voice('chase', BUS.mus, { loop: true, vol: 0, rnd: false }) || voice('tension', BUS.mus, { loop: true, vol: 0, rnd: false });
   AMB.freezer = voice('freezer', BUS.amb, { loop: true, vol: .25, rnd: false });
   AMB.hell = voice('hell', BUS.mus, { loop: true, vol: 0, rnd: false, lp: 1200 });
+  AMB.machine = voice('machine', BUS.mus, { loop: true, vol: 0, rnd: false, rate: .7, lp: 900 });
+  AMB.crows = voice('crows', BUS.amb, { loop: true, vol: 0, rnd: false });
+  // sub-basso che sale quando lei è vicina (lo senti nello stomaco)
+  const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), sg = ctx.createGain();
+  o1.frequency.value = 36; o2.frequency.value = 38.5; o1.type = o2.type = 'sine'; lfo.frequency.value = .3; lg.gain.value = 3; lfo.connect(lg); lg.connect(o1.frequency);
+  sg.gain.value = 0; o1.connect(sg); o2.connect(sg); sg.connect(BUS.mus); o1.start(); o2.start(); lfo.start(); AMB.sub = sg;
+  // sussurri: rumore filtrato da formanti che si muovono, posizionato sulla strega
+  const ws = ctx.createBufferSource(); ws.buffer = noiseBuf(); ws.loop = true;
+  const f1 = ctx.createBiquadFilter(), f2 = ctx.createBiquadFilter(); f1.type = f2.type = 'bandpass'; f1.Q.value = 9; f2.Q.value = 12; f1.frequency.value = 900; f2.frequency.value = 2300;
+  const wg = ctx.createGain(), am = ctx.createGain(); wg.gain.value = 0; am.gain.value = 0;
+  ws.connect(f1); ws.connect(f2); f1.connect(am); f2.connect(am); am.connect(wg);
+  const wp = panner(1.5); wg.connect(wp); ws.start(); AMB.whisper = { wg, am, f1, f2, p: wp, t: 0 };
+  // ronzio delle mosche
+  BUS.buzz = buzzBuf();
 }
+function buzzBuf() {
+  const n = ctx.sampleRate * 2, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); let ph = 0;
+  for (let i = 0; i < n; i++) { const t = i / ctx.sampleRate, f = 190 + Math.sin(t * 3.1) * 25 + Math.sin(t * 11) * 12; ph += f / ctx.sampleRate; const saw = (ph % 1) * 2 - 1; d[i] = saw * .35 * (.6 + .4 * Math.sin(t * 23)) * (.5 + .5 * Math.sin(t * 1.7 + Math.sin(t * 5))); }
+  return b;
+}
+export function buzzAt(x, y, z) {
+  if (!ctx || !BUS.buzz) return null;
+  const p = panner(.6), src = ctx.createBufferSource(); src.buffer = BUS.buzz; src.loop = true; src.playbackRate.value = .9 + Math.random() * .2;
+  const g = ctx.createGain(); g.gain.value = .5; src.connect(g); g.connect(p); src.start(ctx.currentTime, Math.random() * 2);
+  const { pd } = occl(x, y, z); placePanner(p, x, y, z, pd);
+  return { upd() { const { pd } = occl(x, y, z); placePanner(p, x, y, z, pd); } };
+}
+export function outdoors(on) { if (!AMB.crows) return; const t = ctx.currentTime; AMB.crows.g.gain.setTargetAtTime(on ? .5 : 0, t, .8); AMB.freezer && AMB.freezer.g.gain.setTargetAtTime(on ? 0 : .25, t, .8); AMB.hum && AMB.hum.g.gain.setTargetAtTime(on ? 0 : .1, t, .8); }
 export function ambienceOn(on) { if (BUS.amb) BUS.amb.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, .8); }
 
 // --- regia della tensione ---
@@ -156,8 +186,23 @@ export function director(dt, t) {
   AMB.tension.g.gain.setTargetAtTime(T.level === 2 ? .7 : 0, c, T.level === 2 ? .3 : 2.5);
   AMB.hell.g.gain.setTargetAtTime(T.hidden && T.dist < 5 ? .25 : 0, c, .8);
   // battito del cuore: più veloce quando è vicina
-  const bpm = T.level === 2 ? 150 : (T.dist < 6 ? 95 + (6 - T.dist) * 10 : 0);
-  if (bpm && c > hbNext) { heartbeat(T.level === 2 ? .9 : .55 + near * .3); hbNext = c + 60 / bpm; }
+  AMB.sub && AMB.sub.gain.setTargetAtTime(Math.pow(near, 1.6) * .55 + (T.level === 2 ? .15 : 0), c, .6);
+  AMB.machine && AMB.machine.g.gain.setTargetAtTime(T.level >= 1 ? .18 + near * .25 : near * .12, c, 1.5);
+  const W = AMB.whisper;
+  if (W && T.wx !== undefined) {
+    placePanner(W.p, T.wx, T.wy, T.wz, Math.max(1, T.dist));
+    W.t -= dt || .016;
+    if (W.t <= 0) { // una "parola" sussurrata: inviluppo + formanti che scivolano
+      W.t = .25 + Math.random() * .5;
+      const on = T.level <= 1 && T.dist < 9 && Math.random() < .75;
+      const a = on ? .5 + Math.random() * .5 : 0;
+      W.am.gain.setTargetAtTime(a, c, .05); W.am.gain.setTargetAtTime(0, c + W.t * .7, .08);
+      W.f1.frequency.setTargetAtTime(500 + Math.random() * 900, c, .08); W.f2.frequency.setTargetAtTime(1600 + Math.random() * 1500, c, .08);
+    }
+    W.wg.gain.setTargetAtTime(T.level === 2 ? 0 : Math.max(0, 1 - T.dist / 9) * 1.4, c, .4);
+  }
+  const bpm = T.level === 2 ? 150 : (T.dist < 7 ? 90 + (7 - T.dist) * 11 : 0);
+  if (bpm && c > hbNext) { const v = T.level === 2 ? .9 : .55 + near * .3; heartbeat(v); S.onBeat && S.onBeat(v); hbNext = c + 60 / bpm; }
 }
 function heartbeat(v) {
   const t = ctx.currentTime;
@@ -177,8 +222,36 @@ export function noise(x, z, lv, loud, what = '') {
 // --- suoni di gioco ---
 const SURF = { tile: ['step_tile1', 'step_tile2', 'step_tile3', 'step_tile4'], soft: ['step_soft1', 'step_soft2', 'step_soft3', 'step_soft4'], wood: ['step_wood1', 'step_wood2', 'step_wood3', 'step_wood4', 'step_wood5', 'step_wood6'] };
 export function surfaceOf(floor) { return /tiles|marble|concrete/.test(floor) ? 'tile' : /carpet|velour/.test(floor) ? 'soft' : 'wood'; }
-export function stepPlayer(surf, run, crouch) { const k = pick(...SURF[surf]); if (k) play(k, { vol: run ? .55 : crouch ? .12 : .28, rate: run ? 1.05 : .95 }); }
-export function stepMonster(x, y, z, surf, run) { const k = pick(...SURF[surf]); if (k) at(k, x, y, z, { vol: run ? 1.3 : 1, rate: .72, ref: 2.2 }); }
+// passi: campione + colpo sordo sintetico (peso) + fruscio dei vestiti, alternando piede sinistro e destro
+let foot = 0;
+function thump(dest, f, v, dec = .12, t0 = 0) {
+  const t = ctx.currentTime + t0, o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine';
+  o.frequency.setValueAtTime(f * 2.2, t); o.frequency.exponentialRampToValueAtTime(f, t + .05);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.001, t + dec);
+  o.connect(g); g.connect(dest); o.start(t); o.stop(t + dec + .05);
+}
+function swish(dest, v, hp = 3000, dur = .12, t0 = 0) {
+  const t = ctx.currentTime + t0, s = ctx.createBufferSource(); s.buffer = noiseBuf(); const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = hp; f.Q.value = .7;
+  const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + dur * .4); g.gain.linearRampToValueAtTime(0, t + dur);
+  s.connect(f); f.connect(g); g.connect(dest); s.start(t, Math.random()); s.stop(t + dur + .02);
+}
+export function stepPlayer(surf, run, crouch) {
+  if (!ctx) return; foot ^= 1;
+  const k = pick(...SURF[surf]); if (k) play(k, { vol: run ? .5 : crouch ? .1 : .24, rate: (run ? 1.1 : 1) * (foot ? 1 : .93), lp: crouch ? 2500 : 9000 });
+  thump(BUS.sfx, foot ? 62 : 56, run ? .35 : crouch ? .05 : .15, run ? .14 : .1);
+  swish(BUS.sfx, run ? .05 : .02, 2400 + Math.random() * 1500, run ? .1 : .16);
+  if (run && Math.random() < .3) breath(.12);
+}
+// la strega: stivali pesanti, tacco che batte, l'orlo della gonna che striscia sul pavimento
+export function stepMonster(x, y, z, surf, run) {
+  if (!ctx) return;
+  const k = pick(...SURF[surf]); if (!k) return;
+  const { pd, o: oc } = occl(x, y + .1, z); const p = panner(2.4); placePanner(p, x, y + .1, z, pd);
+  voice(k, p, { vol: (run ? 1.5 : 1.15) * (1 - oc * .45), rate: .62 + Math.random() * .06, lp: 20000 * (1 - oc) + 500 * oc });
+  thump(p, run ? 45 : 40, (run ? 1.1 : .8) * (1 - oc * .5), .22);
+  thump(p, 90, .25 * (1 - oc * .5), .06, .09); // tacco
+  if (!run) swish(p, .09 * (1 - oc * .6), 900 + Math.random() * 400, .5, .1); // strascico
+}
 export function doorSnd(x, y, z, open, metal) {
   if (metal) { at(open ? 'metal_open' : 'metal_close', x, y + 1, z, { vol: .9 }); return; }
   const k = open ? pick('door_open1', 'door_open2', 'door_open3', 'door_open4') : pick('door_close1', 'door_close2', 'door_close3', 'door_close4');
@@ -188,7 +261,7 @@ export function doorSnd(x, y, z, open, metal) {
 export function locked(x, y, z) { at(pick('locked', 'lock_rattle'), x, y + 1, z, { vol: .8 }); }
 export function creak(x, y, z, v = .6) { const k = pick('creak1', 'creak2', 'creak3'); if (k) at(k, x, y, z, { vol: v }); }
 export function screech(x, y, z) { const k = pick('screech1', 'screech2', 'screech3'); if (k) at(k, x, y + 1.8, z, { vol: 1.4, ref: 4 }); duck(.4, 1); }
-export function growl(x, y, z, v = .9) { const k = pick('growl1', 'growl2', 'growl3', 'sbreath'); if (k) at(k, x, y + 1.8, z, { vol: v, ref: 2.2 }); }
+export function growl(x, y, z, v = .9) { const k = pick('growl1', 'growl2', 'growl3', 'sbreath', 'wgrowl1', 'wgrowl2', 'wgrowl3'); if (k) at(k, x, y + 1.8, z, { vol: v, ref: 2.2 }); }
 export function sniff(x, y, z) { if (BANK.sbreath) at('sbreath', x, y + 1.7, z, { vol: .9, rate: .8 }); }
 export function jumpscare() { play('jump1', { vol: 1.3, bus: 'ui' }); const k = pick('screech1', 'screech2', 'screech3'); if (k) play(k, { vol: 1.2, bus: 'ui' }); duck(.1, 2.5); }
 export function eat(v = 1) { const k = pick('eat1', 'eat2', 'eat3', 'eat4'); if (k) play(k, { vol: v, bus: 'ui' }); const b = pick('bone1', 'bone2', 'bone3', 'bone4'); if (b) play(b, { vol: v * .8, wait: .25, bus: 'ui' }); }
@@ -208,7 +281,7 @@ export function thunder(onFlash) {
   onFlash && onFlash();
 }
 export function hello() { if (BANK.hello) play('hello', { vol: .8, bus: 'ui' }); }
-export function laugh(x, y, z) { const k = pick('cackle', 'laugh2', 'maniac1', 'maniac2', 'maniac3', 'maniac4', 'maniac5', 'maniac6', 'maniac7', 'maniac8', 'maniac9', 'maniac10', 'laugh'); if (k) at(k, x, y + 1.8, z, { vol: 1.1, ref: 2.5 }); }
+export function laugh(x, y, z) { const k = pick('cackle', 'laugh2', 'laugh3', 'laugh4', 'maniac1', 'maniac2', 'maniac3', 'maniac4', 'maniac5', 'maniac6', 'maniac7', 'maniac8', 'maniac9', 'maniac10', 'laugh'); if (k) at(k, x, y + 1.8, z, { vol: 1.1, ref: 2.5 }); }
 export function gore(v = 1) { for (const [k, w] of [[pick('splatbig', 'squish1'), 0], [pick('squish2', 'squish3', 'splat1', 'splat2'), .25], [pick('bone1', 'bone2', 'bone3'), .4], [pick('eat1', 'eat2', 'eat3'), .6]]) if (k) play(k, { vol: v, wait: w, bus: 'ui' }); }
 export function childScream(female, v = 1) { const k = female ? pick('scr_f1', 'scr_f2', 'scr_f3', 'scr_f4', 'scr_f5') : pick('scr_m1', 'scr_m2', 'scr_m3'); if (k) play(k, { vol: v, rate: 1.35, bus: 'ui' }); }
 
@@ -263,3 +336,25 @@ export function ui(kind = 'tap') {
 }
 export function stinger() { const k = pick('growl3', 'growl2'); if (k) play(k, { vol: .9, rate: .7, bus: 'ui' }); }
 export function crunchSnd(x, y, z) { const k = pick('glass_small', 'glass'); if (k) at(k, x, y + .1, z, { vol: .9, rate: 1.6 }); rustle(); }
+
+// --- v3 ---
+export function sfx(k, o = {}) { return play(k, { bus: 'ui', ...o }); }
+export function sfxAt(k, x, y, z, o = {}) { return at(k, x, y, z, o); }
+export function pickAt(keys, x, y, z, o = {}) { const k = pick(...keys); return k ? at(k, x, y, z, o) : null; }
+export function drawer(x, y, z) { pickAt(['drawer1', 'drawer2', 'drawer3'], x, y, z, { vol: .7 }); }
+export function beep(ok) { if (!ctx) return; const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'square'; o.frequency.value = ok === undefined ? 1200 : ok ? 1600 : 220; g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.001, t + (ok === false ? .4 : .08)); o.connect(g); g.connect(BUS.ui); o.start(t); o.stop(t + .5); }
+// colpo d'orchestra cupo quando ti vede (accordo dissonante)
+export function stab() {
+  if (!ctx) return; const t = ctx.currentTime, g = ctx.createGain(), f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(3000, t); f.frequency.exponentialRampToValueAtTime(300, t + 1.5);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.35, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + 2.2); f.connect(g); g.connect(BUS.ui);
+  for (const fr of [55, 58.3, 82.4, 110, 116.5, 164.8]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = fr; o.detune.value = (Math.random() - .5) * 20; o.connect(f); o.start(t); o.stop(t + 2.3); }
+  thump(BUS.ui, 38, .9, .6);
+}
+// suoni lontani della casa: bambini che piangono, colpi nei muri, la casa che geme
+export function distant(x, y, z) {
+  const r = Math.random();
+  if (r < .3) { const k = pick('scr_f1', 'scr_f2', 'scr_m1'); if (k) at(k, x, y, z, { vol: .25, rate: 1.4, lp: 900 }); }
+  else if (r < .55) { for (let i = 0; i < 3; i++) setTimeout(() => pickAt(['wcrack1', 'hammer1', 'wcrack2'], x, y, z, { vol: .5, lp: 1500 }), i * 380); }
+  else if (r < .8) creak(x, y, z, .9);
+  else { const k = pick('laugh3', 'laugh4', 'cackle'); if (k) at(k, x, y, z, { vol: .3, lp: 700, rate: .7 }); }
+}

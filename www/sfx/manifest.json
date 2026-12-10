@@ -331,5 +331,86 @@
 },
 "freezer": {
 "f": "freezer.mp3"
+},
+"crows": {
+"f": "crows.mp3"
+},
+"machine": {
+"f": "machine.mp3"
+},
+"hell2": {
+"f": "hell2.mp3"
+},
+"wgrowl1": {
+"f": "wgrowl1.mp3"
+},
+"wgrowl2": {
+"f": "wgrowl2.mp3"
+},
+"wgrowl3": {
+"f": "wgrowl3.mp3"
+},
+"laugh3": {
+"f": "laugh3.mp3"
+},
+"laugh4": {
+"f": "laugh4.mp3"
+},
+"win": {
+"f": "win.mp3"
+},
+"lose": {
+"f": "lose.mp3"
+},
+"gate": {
+"f": "gate.mp3"
+},
+"stab1": {
+"f": "stab1.mp3"
+},
+"stab2": {
+"f": "stab2.mp3"
+},
+"stab3": {
+"f": "stab3.mp3"
+},
+"sadbox": {
+"f": "sadbox.mp3"
+},
+"wbreak1": {
+"f": "wbreak1.mp3"
+},
+"wbreak2": {
+"f": "wbreak2.mp3"
+},
+"wcrack1": {
+"f": "wcrack1.mp3"
+},
+"wcrack2": {
+"f": "wcrack2.mp3"
+},
+"snip": {
+"f": "snip.mp3"
+},
+"metalfall": {
+"f": "metalfall.mp3"
+},
+"hammer1": {
+"f": "hammer1.mp3"
+},
+"hammer2": {
+"f": "hammer2.mp3"
+},
+"drawer1": {
+"f": "drawer1.mp3"
+},
+"drawer2": {
+"f": "drawer2.mp3"
+},
+"drawer3": {
+"f": "drawer3.mp3"
+},
+"splash": {
+"f": "splash.mp3"
 }
 }

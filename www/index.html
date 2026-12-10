@@ -12,7 +12,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#e8dcc8;fon
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .ov{position:fixed;inset:0;display:none;z-index:20}
 .show{display:flex!important}
-#vig{position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.75) 100%)}
+#vig{display:none}
 #flash{position:fixed;inset:0;pointer-events:none;z-index:6;background:#600;opacity:0;transition:opacity .25s}
 #black{position:fixed;inset:0;pointer-events:none;z-index:15;background:#000;opacity:0;transition:opacity .6s}
 /* HUD */
@@ -33,7 +33,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #toast{position:absolute;left:50%;top:24vh;transform:translateX(-50%);font-family:Fell;font-size:22px;color:#f0d890;text-shadow:0 0 8px #000;opacity:0;transition:opacity .4s;text-align:center}
 .btn{position:absolute;pointer-events:auto;border-radius:50%;background:rgba(20,16,12,.55);border:2px solid rgba(232,220,200,.35);color:#e8dcc8;display:flex;align-items:center;justify-content:center;font-size:12px;text-align:center}
 .btn.on{background:rgba(200,160,64,.45);border-color:#f0d890}
-#bAct{right:calc(26px + env(safe-area-inset-right));bottom:20px;width:96px;height:96px;font-size:15px}
+#bAct{right:calc(26px + env(safe-area-inset-right));bottom:20px;width:96px;height:96px;font-size:14px;font-weight:bold;letter-spacing:1px;--p:0;background:radial-gradient(circle,rgba(20,16,12,.6) 60%,transparent 61%),conic-gradient(#f0d890 calc(var(--p)*1turn),rgba(20,16,12,.55) 0)}
+#bAct.ready{border-color:#f0d890;box-shadow:0 0 14px rgba(240,216,144,.45);color:#fff3c8}
+#bAct.idle{opacity:.45}
 #bRun{right:calc(132px + env(safe-area-inset-right));bottom:14px;width:62px;height:62px}
 #bCro{right:calc(26px + env(safe-area-inset-right));bottom:126px;width:62px;height:62px}
 #bTor{right:calc(100px + env(safe-area-inset-right));bottom:96px;width:56px;height:56px}
@@ -42,11 +44,32 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #blood{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0;transition:opacity .2s;background:radial-gradient(circle at 30% 40%,rgba(140,0,0,.95) 0 8%,transparent 18%),radial-gradient(circle at 70% 30%,rgba(120,0,0,.9) 0 6%,transparent 14%),radial-gradient(circle at 55% 70%,rgba(150,0,0,.95) 0 10%,transparent 22%),radial-gradient(circle at 20% 80%,rgba(110,0,0,.9) 0 5%,transparent 12%),radial-gradient(ellipse,rgba(80,0,0,.3) 40%,rgba(60,0,0,.85) 100%)}
 #obj .hand{margin-top:4px;color:#f0d890}
 #bPause{right:calc(12px + env(safe-area-inset-right));top:8px;width:46px;height:46px;font-size:18px;border-radius:8px}
-#stick{position:absolute;left:calc(40px + env(safe-area-inset-left));bottom:30px;width:130px;height:130px;border-radius:50%;border:2px solid rgba(232,220,200,.18);background:rgba(0,0,0,.18)}
+#stick{position:absolute;left:calc(40px + env(safe-area-inset-left));bottom:30px;width:130px;height:130px;border-radius:50%;border:2px solid rgba(232,220,200,.18);background:rgba(0,0,0,.18);transition:opacity .2s;opacity:.55}
+#stick.act{opacity:1;transition:none}
 #knob{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(232,220,200,.3)}
 #hideMask{position:fixed;inset:0;z-index:4;pointer-events:none;display:none}
 #hideMask.armadio{display:block;background:repeating-linear-gradient(180deg,rgba(0,0,0,.9) 0 26px,rgba(0,0,0,0) 26px 44px),radial-gradient(ellipse,rgba(0,0,0,0) 30%,#000 90%)}
 #hideMask.letto{display:block;background:linear-gradient(180deg,#000 0 38%,rgba(0,0,0,.6) 46%,rgba(0,0,0,0) 60%,rgba(0,0,0,.4) 100%)}
+/* filmati */
+#lbT,#lbB{position:fixed;left:0;right:0;height:0;background:#000;z-index:30;transition:height .7s ease;pointer-events:none}
+#lbT{top:0}#lbB{bottom:0}
+body.cine #lbT,body.cine #lbB{height:12vh}
+#cineSub{position:fixed;left:50%;bottom:3.5vh;transform:translateX(-50%);z-index:31;font-family:Fell;font-size:min(4.6vh,24px);color:#efe4d0;text-shadow:0 0 8px #000;text-align:center;width:80vw;pointer-events:none}
+#cineSub.voice{color:#e8c070;font-style:italic}
+#cineBlack{position:fixed;inset:0;background:#000;z-index:29;opacity:0;transition:opacity .8s;pointer-events:none}
+#cineSkip{position:fixed;right:calc(18px + env(safe-area-inset-right));top:2.5vh;z-index:32;font-size:13px;color:#999;padding:10px;display:none}
+body.cine #cineSkip{display:block}
+body.cine #hud{display:none!important}
+#keypad{z-index:25;background:rgba(0,0,0,.8);align-items:center;justify-content:center}
+#kpBox{background:#2a2c30;border:3px solid #555a60;border-radius:10px;padding:14px;box-shadow:0 0 40px #000}
+#kpDisp{font-family:VT;font-size:38px;color:#ff4030;background:#100;padding:4px 10px;text-align:center;letter-spacing:12px;margin-bottom:10px;min-width:180px;height:48px}
+#kpGrid{display:grid;grid-template-columns:repeat(3,60px);gap:8px}
+#kpGrid button{height:46px;font-family:VT;font-size:26px;background:#b08a3a;border:2px solid #6a5020;border-radius:6px;color:#1a1008}
+#kpHint{font-size:12px;color:#aaa;text-align:center;margin-top:8px}
+#noteV{z-index:25;background:rgba(0,0,0,.82);align-items:center;justify-content:center;flex-direction:column}
+#noteV canvas{width:min(40vh,240px);height:auto;transform:rotate(-4deg);box-shadow:0 0 30px #000}
+#obj.min div{display:none}
+#obj{pointer-events:auto}
 /* schermate */
 .scr{align-items:center;justify-content:center;flex-direction:column;background:rgba(0,0,0,.86);text-align:center;padding:20px}
 .scr h1{font-family:Fell;font-weight:normal;font-size:min(13vw,74px);margin:0;color:#e8dcc8;letter-spacing:4px}
@@ -54,7 +77,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .scr p{max-width:640px;font-size:16px;line-height:1.55;white-space:pre-line;margin:6px 0}
 .big{pointer-events:auto;margin:8px;padding:12px 26px;font-family:Elite;font-size:17px;background:#1a1410;color:#f0d890;border:1px solid #6a5a3a;border-radius:3px}
 .small{font-size:12px;color:#8a7a60;margin-top:14px}
-#title,#who{background:radial-gradient(ellipse at center,#2a0e1a 0,#000 75%)}
+#who{background:radial-gradient(ellipse at center,#2a0e1a 0,#000 75%)}
+#title{background:linear-gradient(90deg,rgba(0,0,0,.85) 0,rgba(0,0,0,.35) 55%,rgba(0,0,0,0) 100%);align-items:flex-start;padding-left:7vw}
+#title h1{text-shadow:0 0 30px #600,0 4px 0 #300}
 #title .tag{font-size:14px;color:#a89070;margin:6px 0 22px}
 #cams{position:fixed;inset:0;z-index:9;pointer-events:none;display:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 2px,rgba(0,0,0,0) 2px 4px)}
 #cams .rec{position:absolute;left:20px;top:14px;font-family:VT;font-size:26px;color:#e03020}
@@ -70,6 +95,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 </head><body>
 <canvas id="c"></canvas>
 <div id="vig"></div><div id="flash"></div><div id="blood"></div><div id="black"></div><div id="hideMask"></div>
+<div id="lbT"></div><div id="lbB"></div><div id="cineBlack"></div><div id="cineSub"></div><div id="cineSkip">salta ›</div>
+<div class="ov" id="keypad"><div id="kpBox"><div id="kpDisp"></div><div id="kpGrid"></div><div id="kpHint">Cassaforte della strega · 4 cifre</div></div></div>
+<div class="ov" id="noteV"><canvas id="noteC" width="128" height="170"></canvas><p class="small">tocca per chiudere</p></div>
 <div id="cams"><div class="rec">● REC</div><div class="ts" id="camTs"></div><div class="lb" id="camLb"></div><div class="sk" id="camSkip">salta ›</div></div>
 <div id="hud">
   <div id="obj"></div>
@@ -82,14 +110,17 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="btn" id="bAct">AZIONE</div><div class="btn" id="bRun">CORRI</div><div class="btn" id="bCro">GIÙ</div><div class="btn" id="bTor">LUCE</div><div class="btn" id="bPause">II</div><div class="btn" id="bDrop">LASCIA</div><div class="btn" id="bBreath">FIATO</div>
 </div>
 <div class="ov scr" id="title"><h1>Casa di Zucchero</h1><div class="tag">Scappa dalla strega</div>
-  <button class="big" id="bNew">Nuova partita</button><div class="small" id="ends"></div>
+  <button class="big" id="bNew">Nuova partita</button><button class="big" id="bSkipIntro" style="display:none">Gioca senza filmato</button><div class="small" id="ends"></div>
   <div class="small">Cuffie consigliate · Creato da AgonyApp</div></div>
 <div class="ov scr" id="who"><h2>Chi sei?</h2><div><button class="big" id="bGretel">Gretel</button><button class="big" id="bHansel">Hansel</button></div><p class="small">L’altro è chiuso nella gabbia.</p></div>
 <div class="ov scr" id="card"><h2 id="cardT"></h2><p id="cardS"></p><button class="big" id="cardB">Avanti</button></div>
-<div class="ov scr" id="pause"><h2>Pausa</h2>
+<div class="ov scr" id="pause" style="flex-wrap:wrap;flex-direction:row;align-content:center"><h2 style="width:100%">Pausa</h2>
   <button class="big" id="pRes">Riprendi</button>
   <button class="big" id="pQual">Qualità: media</button>
   <button class="big" id="pSens">Sensibilità: 1.0</button>
+  <button class="big" id="pGyro">Giroscopio: no</button>
+  <button class="big" id="pVib">Vibrazione: sì</button>
+  <button class="big" id="pVol">Volume: 90%</button>
   <button class="big" id="pQuit">Menu principale</button>
   <div class="small">Creato da AgonyApp · Personaggi: Quaternius (CC0) · Mobili: Poly Haven (CC0) · Suoni: OpenGameArt (CC0), Little Robot Sound Factory e congusbongus (CC-BY 3.0)</div></div>
 <div class="ov scr" id="rotate">Ruota il telefono in orizzontale</div>

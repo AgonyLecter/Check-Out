@@ -5,11 +5,20 @@ Horror da telefono in stile Granny, a tema Hansel e Gretel. Sei Gretel (o Hansel
 **Scarica l’APK:** https://github.com/AgonyLecter/Check-Out/releases/latest/download/CasaDiZucchero.apk
 
 ## Tre vie di fuga
-- **La porta di pan di zenzero:** trova le 3 chiavi di zucchero e apri i 3 lucchetti.
-- **Il camino:** spegni il forno con un secchio d’acqua, lega la corda di liquirizia e risali.
-- **La finestra:** spacca il lucchetto della gabbia con il martello, appoggia la scaletta e scappa con tuo fratello.
+- **La porta di pan di zenzero:** 3 chiavi di zucchero per 3 lucchetti. Una è nella cassaforte del laboratorio (il codice è su un biglietto insanguinato nascosto da qualche parte), una nella camera chiusa della strega (serve la chiave d’osso), una in un mobile qualsiasi.
+- **Il camino:** spegni il forno con un secchio pieno, taglia il lucchetto della grata con le tenaglie, lega la corda di liquirizia e risali.
+- **La finestra:** schioda le assi con il piede di porco (rumoroso!), appoggia la scaletta, spacca il lucchetto della gabbia col martello e scappa con tuo fratello.
+
+Ogni partita è diversa: oggetti e chiavi vengono rimescolati, quasi tutto è dentro cassetti, bauli e mobili da frugare (tieni premuto AZIONE: fa rumore). La strega diventa più cattiva a ogni passo verso la fuga, impara i tuoi nascondigli, mette tagliole, riaccende il forno e toglie la scaletta. Ogni volta che ti prende perdi un dito.
+
+## Comandi
+- Joystick flottante a sinistra, trascina a destra per guardare (con accelerazione), doppio tocco per accovacciarti.
+- AZIONE cambia nome in base a cosa guardi (PRENDI, APRI, FRUGA, CODICE, USA, FORZA, FUGGI, LANCIA); quelle con l’anello vanno tenute premute.
+- FIATO per non respirare quando sei nascosto e lei è vicina.
+- Nel menu di pausa: qualità, sensibilità, giroscopio, vibrazione, volume.
+- Da PC: WASD, mouse, E azione, F luce, C accovacciati, Q lascia, Spazio fiato, Shift corri.
 
 ## Crediti
 Creato da AgonyApp.
-Personaggi e animazioni: Quaternius (CC0). Mobili: Poly Haven (CC0).
+Personaggi e animazioni: Quaternius (CC0). Mobili: Poly Haven (CC0). Mani in prima persona: WebXR Input Profiles (MIT).
 Suoni: OpenGameArt (CC0); “Horror Sound Library” di Little Robot Sound Factory (CC-BY 3.0); passi di congusbongus (CC-BY 3.0).
