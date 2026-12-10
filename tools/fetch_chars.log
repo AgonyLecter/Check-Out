@@ -1,8 +1,14 @@
-universal-base-characters download page https://quaternius.itch.io/universal-base-characters/download/eyJpZCI6MzgyMjI1OSwiZXhwaXJlcyI6MTc5Njg4NDQwOH0%3D.bNkRxuPCkDqhph6HktsAmPzjB%2Bk%3D
-page len 22477 ['upload_id="15861669" class="button download_btn" href="javascript:void(0);"']
+universal-base-characters download page https://quaternius.itch.io/universal-base-characters/download/eyJpZCI6MzgyMjI1OSwiZXhwaXJlcyI6MTc5Njg4NDYyMH0%3D.Xb4y6iOciUNcGZvZaY9%2F%2FZlYvQ8%3D
+page len 22481 ['upload_id="15861669" href="javascript:void(0);" class="button download_btn"']
 uploads [('15861669', 'Universal Base Characters[Standard].zip')]
-file resp {'errors': ['invalid key']}
-modular-character-outfits-fantasy download page https://quaternius.itch.io/modular-character-outfits-fantasy/download/eyJpZCI6NDA0MDM3OCwiZXhwaXJlcyI6MTc5Njg4NDQwOH0%3D.M0xsLeOX8temjWErN5dXi%2FbsWdg%3D
-page len 21429 ['upload_id="16289385" class="button download_btn" href="javascript:void(0);"']
+KEYS [' Characters by Quaternius - itch.io</title><meta name="csrf_token" value="WyJoSFkzIiwxNzk2ODg0NjEwLCIwS0FmWnJjMlZpTW5OckMiXQ==.bQX/dKqC1VZBaMXxuIkwJdqdybs=" /><meta content="Download Un']
+SCRIPTS ["new I.FilterPickers('#game_download_header_9691709')"]
+try eyJpZCI6MzgyMjI1OSwi {'errors': ['invalid key']}
+try eyJpZCI6MzgyMjI1OSwi {'errors': ['invalid key']}
+modular-character-outfits-fantasy download page https://quaternius.itch.io/modular-character-outfits-fantasy/download/eyJpZCI6NDA0MDM3OCwiZXhwaXJlcyI6MTc5Njg4NDYyMX0%3D.UTAinwHorgzEiB4xU14Sxrw9NEw%3D
+page len 21427 ['upload_id="16289385" href="javascript:void(0);"']
 uploads [('16289385', 'Modular Character Outfits - Fantasy[Standard].zip')]
-file resp {'errors': ['invalid key']}
+KEYS ['s - Fantasy by Quaternius - itch.io</title><meta name="csrf_token" value="WyJoSFkzIiwxNzk2ODg0NjEwLCIwS0FmWnJjMlZpTW5OckMiXQ==.bQX/dKqC1VZBaMXxuIkwJdqdybs=" /><meta content="Download Mo']
+SCRIPTS ["new I.FilterPickers('#game_download_header_6685608')"]
+try eyJpZCI6NDA0MDM3OCwi {'errors': ['invalid key']}
+try eyJpZCI6NDA0MDM3OCwi {'errors': ['invalid key']}
