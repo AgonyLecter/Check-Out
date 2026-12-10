@@ -59,6 +59,7 @@ export const H = { rooms:{}, doors:{}, boxes:[[],[]], hides:[], its:[], grids:[]
 // visibilità per piano e distanza (il telefono non deve disegnare tutta la casa)
 export function cullAdd(o, lv, x, z, r = 0) { H.cull.push({ o, lv, x, z, r }); }
 export function cullUpdate(px, pz, plv, onStair) {
+  if (px > STAIR.x0 - 5.5 && px < STAIR.x1 + .2 && pz > -.1 && pz < 16.1) onStair = true; // dal vano scala si vede l'altro piano
   const R2 = 13 * 13;
   for (const c of H.cull) { const d2 = (c.x - px) ** 2 + (c.z - pz) ** 2; c.o.visible = (c.lv === plv || onStair) && d2 < R2 + c.r * c.r * 4; }
   for (let l = 0; l < 2; l++) for (const m of H.lvMeshes[l]) m.visible = l === plv || onStair;
@@ -89,7 +90,7 @@ function wallQuad(ax, c, a0, a1, y0, h, normalSign, push) {
   for (let i = 0; i < rows.length - 1; i++) {
     const b = i * 2;
     // orientamento: la normale deve puntare verso normalSign sull'asse
-    const flip = (ax === 'x') ? normalSign < 0 : normalSign > 0;
+    const flip = (ax === 'x') ? normalSign > 0 : normalSign < 0;
     if (!flip) idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); else idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3);
   }
   const g = new THREE.BufferGeometry();
@@ -309,6 +310,7 @@ export function build(scene) {
     const add = (w, d, x, z) => { const g = new THREE.BoxGeometry(w, hh, d); g.translate(x, yA + hh / 2, z); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(.8), 3)); gs.push(g); };
     add(.04, STAIR.zBot - STAIR.zTop, STAIR.x0, (STAIR.zBot + STAIR.zTop) / 2);
     add(STAIR.x1 - STAIR.x0, .04, (STAIR.x0 + STAIR.x1) / 2, STAIR.zBot);
+    add(STAIR.x1 - STAIR.x0 + .1, .3, (STAIR.x0 + STAIR.x1) / 2, STAIR.zTop - .05);
     push('w:candy_ginger:16777215')(mergeGeometries(gs));
   }
   // gradini
@@ -364,6 +366,12 @@ function buildDoors() {
     pivot.rotation.y = d.a === 'x' ? -Math.PI / 2 : 0;
     d.base = pivot.rotation.y; d.leaf = leaf; d.pivot = pivot; leaf.userData.it = { kind: 'door', door: d };
     H.group.add(pivot); H.its.push(leaf); cullAdd(pivot, d.lv, hx, hz, 1);
+    if (d.ext) { // fuori: notte nel bosco (niente vuoto dagli spiragli)
+      const bk = new THREE.Mesh(new THREE.PlaneGeometry(DOOR_W + .4, DOOR_H + .3), new THREE.MeshBasicMaterial({ color: 0x05040a }));
+      const out = d.rooms[0] && H.rooms[d.rooms[0]] ? (d.a === 'x' ? Math.sign(d.c - (H.rooms[d.rooms[0]].r[0] + H.rooms[d.rooms[0]].r[2]) / 2) : Math.sign(d.c - (H.rooms[d.rooms[0]].r[1] + H.rooms[d.rooms[0]].r[3]) / 2)) : 1;
+      if (d.a === 'x') { bk.rotation.y = -out * Math.PI / 2; bk.position.set(d.c + out * .2, y0 + DOOR_H / 2, d.p); } else { bk.rotation.y = out > 0 ? Math.PI : 0; bk.position.set(d.p, y0 + DOOR_H / 2, d.c + out * .2); }
+      H.group.add(bk);
+    }
     // stipiti
     for (const s of [-1, 1]) {
       const j = new THREE.Mesh(new THREE.BoxGeometry(.08, DOOR_H + .08, .3), frameM);

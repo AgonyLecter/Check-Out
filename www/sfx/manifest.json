@@ -274,5 +274,62 @@
 },
 "keys": {
 "f": "keys.mp3"
+},
+"cackle": {
+"f": "cackle.mp3"
+},
+"laugh2": {
+"f": "laugh2.mp3"
+},
+"maniac1": {
+"f": "maniac1.mp3"
+},
+"maniac2": {
+"f": "maniac2.mp3"
+},
+"maniac3": {
+"f": "maniac3.mp3"
+},
+"maniac4": {
+"f": "maniac4.mp3"
+},
+"maniac5": {
+"f": "maniac5.mp3"
+},
+"maniac6": {
+"f": "maniac6.mp3"
+},
+"maniac7": {
+"f": "maniac7.mp3"
+},
+"maniac8": {
+"f": "maniac8.mp3"
+},
+"maniac9": {
+"f": "maniac9.mp3"
+},
+"maniac10": {
+"f": "maniac10.mp3"
+},
+"squish1": {
+"f": "squish1.mp3"
+},
+"squish2": {
+"f": "squish2.mp3"
+},
+"squish3": {
+"f": "squish3.mp3"
+},
+"splatbig": {
+"f": "splatbig.mp3"
+},
+"chase": {
+"f": "chase.mp3"
+},
+"creepy": {
+"f": "creepy.mp3"
+},
+"freezer": {
+"f": "freezer.mp3"
 }
 }

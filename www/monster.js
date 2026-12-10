@@ -11,11 +11,18 @@ export const M = {
   stepT: 0, voiceT: 3, hum: null, night: 1, script: null, seesPlayer: false, frozen: false, waitT: 0, searchList: [], debug: ''
 };
 const R = .38;
+// --- MEMORIA: la strega impara ---
+export const MEM = (() => { try { return Object.assign({ rooms: {}, hides: {}, lures: 0, caught: 0, games: 0 }, JSON.parse(localStorage.getItem('cdz_mem') || '{}')); } catch (e) { return { rooms: {}, hides: {}, lures: 0, caught: 0, games: 0 }; } })();
+export function memSave() { try { localStorage.setItem('cdz_mem', JSON.stringify(MEM)); } catch (e) { } }
+export function learnRoom(id, w = 1) { if (!id) return; MEM.rooms[id] = Math.min(30, (MEM.rooms[id] || 0) + w); }
+export function learnHide(h, w = 1) { const i = H.hides.indexOf(h); if (i < 0) return; MEM.hides[i] = Math.min(10, (MEM.hides[i] || 0) + w); memSave(); }
+const hideFav = h => MEM.hides[H.hides.indexOf(h)] || 0;
+export let CB = {};
 // parametri per notte
 const TUNE = [null,
-  { walk: 1.05, inv: 1.45, chase: 2.85, sight: 11, hear: 1.0, react: 1.0 },
-  { walk: 1.15, inv: 1.6, chase: 3.05, sight: 13, hear: 1.2, react: 1.25 },
-  { walk: 1.25, inv: 1.75, chase: 3.25, sight: 15, hear: 1.45, react: 1.5 }];
+  { walk: 1.15, inv: 1.6, chase: 3.1, sight: 12, hear: 1.1, react: 1.1 },
+  { walk: 1.25, inv: 1.75, chase: 3.3, sight: 14, hear: 1.3, react: 1.35 },
+  { walk: 1.35, inv: 1.9, chase: 3.5, sight: 16, hear: 1.5, react: 1.6 }];
 const T = () => TUNE[Math.min(3, M.night)];
 
 export function monsterInit(char, night) {
@@ -35,7 +42,9 @@ function hearNoise(x, z, lv, loud, what) {
   if (SND.now() < SND.S.maskUntil) loud *= .35; // il tuono copre i rumori
   const d = pathDist(M.x, M.z, M.lv, x, z, lv);
   let heard = loud * T().hear / (1 + d / 6);
-  if (what === 'fire' && d < 40) heard = Math.max(heard, .6);
+  if ((what === 'fire' || what === 'oven' || what === 'cage') && d < 40) heard = Math.max(heard, .6);
+  // ha imparato il trucco dei biscotti: va a cercare chi l'ha lanciato
+  if (what === 'cookie') { MEM.lures++; memSave(); if (MEM.lures > 3 && Math.random() < .65 && CB.thrower) { const t = CB.thrower(); x = t.x + (Math.random() - .5) * 3; z = t.z + (Math.random() - .5) * 3; lv = t.lv; CB.say && CB.say('learn_lure'); } }
   if (heard < .18) return;
   M.lastHeard = { x, z, lv, t: performance.now() };
   if (M.state === 'chase') return;
@@ -134,6 +143,7 @@ export function updMonster(dt, P, cb) {
   else if (vis > 0 && M.state !== 'grab') {
     M.sus = Math.min(1.5, M.sus + vis * dt * 2.2 * tu.react);
     M.lastSeen = { x: P.x, z: P.z, lv: P.lv, t: performance.now() };
+    M.learnT = (M.learnT || 0) + dt; if (M.learnT > 1) { M.learnT = 0; learnRoom((roomAt(P.x, P.z, P.lv) || {}).id); }
     if (M.sus > 1 && M.state !== 'chase') startChase(P);
     else if (M.sus > .35 && M.state !== 'chase' && M.state !== 'investigate') goInvestigate(P.x, P.z, P.lv, false);
   } else if (M.state !== 'chase') M.sus = Math.max(0, M.sus - dt * .12);
@@ -184,7 +194,7 @@ export function updMonster(dt, P, cb) {
         }
         moving = M.waitT <= 0 && M.state === 'search'; speed = tu.inv * .85;
       }
-      if (M.state === 'search' && !M.cur && !M.searchList.length) { M.state = 'patrol'; M.tgt = null; M.sus = .2; }
+      if (M.state === 'search' && !M.cur && !M.searchList.length) { if (M.lastSeen && CB.trap) CB.trap(M.x, M.z, M.lv); M.state = 'patrol'; M.tgt = null; M.sus = .2; }
       if (M.timer > 30) { M.state = 'patrol'; M.tgt = null; M.searchList.length = 0; M.cur = null; }
       break;
     }
@@ -192,14 +202,16 @@ export function updMonster(dt, P, cb) {
       // apre/annusa il nascondiglio
       if (M.timer > 1.3) {
         const h = M.checking;
-        if (P.hide === h && (M.seenHide === h || Math.random() < .12 * M.night)) { cb.caughtInHide(h); M.state = 'grab'; M.timer = 0; }
-        else { M.state = 'search'; M.timer = 0; if (M.seenHide === h) M.seenHide = null; }
+        const chance = Math.min(.75, .1 * M.night + hideFav(h) * .12 + (P.breathing ? .5 : 0));
+        if (P.hide === h && (M.seenHide === h || Math.random() < chance)) { learnHide(h, 2); MEM.caught++; memSave(); cb.caughtInHide(h); M.state = 'grab'; M.timer = 0; }
+        else { M.state = 'search'; M.timer = 0; if (M.seenHide === h) M.seenHide = null; if (P.hide === h) { learnHide(h, 1); CB.say && CB.say('close_call'); } }
       }
       break;
     }
     case 'grab': break;
   }
 
+  if (!M.script && M.state !== 'chase' && M.state !== 'grab' && CB.guard) { M.guardT = (M.guardT || 0) - dt; if (M.guardT <= 0) { M.guardT = .5; CB.guard(M); } }
   // collisione con muri e porte chiuse (niente attraversamenti)
   const p = { x: M.x, z: M.z };
   if (!inStair(M.x, M.z)) collide(p, M.lv, R * .8);
@@ -244,7 +256,7 @@ export function updMonster(dt, P, cb) {
   M.hum.vol(M.state === 'patrol' || M.state === 'idle' ? .85 : M.state === 'investigate' ? .4 : 0);
   if (M.voiceT <= 0) {
     M.voiceT = 4 + Math.random() * 6;
-    if (M.state === 'search' || M.state === 'investigate') SND.growl(M.x, M.y, M.z, .8);
+    if (M.state === 'search' || M.state === 'investigate') (Math.random() < .5 ? SND.laugh(M.x, M.y, M.z) : SND.growl(M.x, M.y, M.z, .8));
     else if (M.state === 'patrol' && Math.random() < .35) (Math.random() < .5 ? SND.laugh(M.x, M.y, M.z) : SND.sniff(M.x, M.y, M.z));
   }
 }
@@ -252,13 +264,16 @@ function playerLooksAt(P, x, z) { const dx = x - P.x, dz = z - P.z; let a = Math
 
 function startChase(P) {
   M.state = 'chase'; M.timer = 0; M.lostT = 0; M.sus = 1.5;
-  SND.screech(M.x, M.y, M.z); setGoal(P.x, P.z, P.lv); M.debug = 'caccia';
+  SND.screech(M.x, M.y, M.z); setTimeout(() => SND.laugh(M.x, M.y, M.z), 500); setGoal(P.x, P.z, P.lv); M.debug = 'caccia';
 }
 // ronda: preferisce le stanze vicine al giocatore ma non sempre (pressione senza trucchi)
 function pickPatrol(P) {
   const rooms = ROOMS.filter(r => r.id !== (roomAt(M.x, M.z, M.lv) || {}).id);
   let r;
-  if (Math.random() < .4 + .1 * M.night) {
+  // stanze dove ti ha già visto o preso: ci torna più spesso
+  const tot = rooms.reduce((a, r) => a + (MEM.rooms[r.id] || 0), 0);
+  if (tot > 3 && Math.random() < .45) { let k = Math.random() * tot; r = rooms.find(rr => (k -= (MEM.rooms[rr.id] || 0)) <= 0) || rooms[0]; }
+  else if (Math.random() < .4 + .1 * M.night) {
     rooms.sort((a, b) => Math.hypot((a.r[0] + a.r[2]) / 2 - P.x, (a.r[1] + a.r[3]) / 2 - P.z) + Math.abs(a.lv - P.lv) * 8 - Math.hypot((b.r[0] + b.r[2]) / 2 - P.x, (b.r[1] + b.r[3]) / 2 - P.z) - Math.abs(b.lv - P.lv) * 8);
     r = rooms[Math.floor(Math.random() * 3)];
   } else r = rooms[Math.floor(Math.random() * rooms.length)];
@@ -269,9 +284,10 @@ function buildSearch(P) {
   const c = M.lastSeen && performance.now() - M.lastSeen.t < 15000 ? M.lastSeen : (M.lastHeard || { x: M.x, z: M.z, lv: M.lv });
   const list = [];
   // nascondigli vicini al punto: quello visto per primo
-  const hides = H.hides.filter(h => h.lv === c.lv).map(h => ({ h, d: Math.hypot(h.x - c.x, h.z - c.z) })).filter(o => o.d < 7).sort((a, b) => a.d - b.d);
+  // i nascondigli preferiti dal bambino vengono controllati per primi (ha imparato)
+  const hides = H.hides.filter(h => h.lv === c.lv).map(h => ({ h, d: Math.hypot(h.x - c.x, h.z - c.z) - hideFav(h) * 2.5 })).filter(o => o.d < 9).sort((a, b) => a.d - b.d);
   if (M.seenHide) list.push({ x: M.seenHide.out.x, z: M.seenHide.out.z, lv: M.seenHide.lv, hide: M.seenHide });
-  for (const o of hides.slice(0, 1 + Math.min(2, M.night - 1))) if (o.h !== M.seenHide) list.push({ x: o.h.out.x, z: o.h.out.z, lv: o.h.lv, hide: o.h });
+  for (const o of hides.slice(0, 1 + Math.min(2, M.night - 1) + (MEM.caught > 2 ? 1 : 0))) if (o.h !== M.seenHide) list.push({ x: o.h.out.x, z: o.h.out.z, lv: o.h.lv, hide: o.h });
   const rm = roomAt(c.x, c.z, c.lv);
   if (rm) { const p = randomPointIn(rm.id, .45); list.push(p); }
   M.searchList = list; M.cur = null;

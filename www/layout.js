@@ -1,7 +1,9 @@
 // CASA DI ZUCCHERO — arredi, dolci, oggetti, vie di fuga.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { H, LV_Y, WALL_H, place, lamp, addHide, texMat, cullAdd } from './house.js';
+import { H, LV_Y, WALL_H, place, lamp, addHide, texMat, cullAdd, roomAt } from './house.js';
+import * as GORE from './gore.js';
+const top = o => o ? o.userData.box.max.y - LV_Y[o.userData.lv] : .78;
 
 const PI = Math.PI;
 export const PROP_IDS = ['ArmChair_01', 'Chandelier_02', 'ClassicConsole_01', 'ClassicNightstand_01', 'GothicBed_01', 'GothicCabinet_01', 'GothicCommode_01', 'Rockingchair_01', 'Sofa_01',
@@ -84,16 +86,18 @@ export function furnish() {
   const P = place;
   // --- cucina: il forno enorme sul muro ovest ---
   OBJ.oven = oven(.85, 3.5, 0);
-  spotOn(P('WoodenTable_01', 4.8, 3.2, 0, 0), 'tavolo della cucina');
-  for (let i = 0; i < 3; i++) jar(0, 4.4 + i * .3, .78, 3.0);
+  const kt = P('WoodenTable_01', 4.8, 3.2, 0, 0); spotOn(kt, 'tavolo della cucina'); OBJ.kt = kt;
+  for (let i = 0; i < 2; i++) jar(0, 4.3 + i * .3, top(kt), 2.95);
+  cookieJar(5.3, top(kt), 3.5, 0);
   const kc = P('painted_wooden_cabinet', 6.4, .4, 0, 0, { coll: 2 }); kc && addHide('armadio', kc, 0, 6.4, .4, PI, 'credenza');
-  cupcake(0, 5.3, .78, 3.4); spotFloor(6.8, 5.8, 0, 'angolo della cucina');
+  spotFloor(6.8, 5.8, 0, 'angolo della cucina');
   lamp(4, 3.5, 0); crunch(0, 3.2, 5.6);
   // --- sala da pranzo ---
-  P('dining_table', 3.6, 11.5, 0, PI / 2);
+  const dt = P('dining_table', 3.6, 11.5, 0, PI / 2); OBJ.dt = dt;
   for (const [x, z, r] of [[2.7, 11.5, PI / 2], [4.5, 11.5, -PI / 2]]) P('dining_chair_02', x, z, 0, r, { coll: 0 });
-  for (let i = 0; i < 4; i++) { cupcake(0, 3.4 + (i % 2) * .4, .78, 10.4 + i * .45); donut(0, 3.8 - (i % 2) * .5, .78, 10.7 + i * .4, 1, i); }
-  OBJ.spots.push({ x: 3.6, z: 12.7, y: .79, lv: 0, name: 'tavola apparecchiata', top: true });
+  const dty = top(dt);
+  for (let i = 0; i < 3; i++) { cupcake(0, 3.25 + (i % 2) * .7, dty, 10.5 + i * .25, .8); donut(0, 3.95 - (i % 2) * .7, dty, 12.4 + i * .2, .8, i); }
+  OBJ.spots.push({ x: 3.6, z: 12.9, y: dty, lv: 0, name: 'tavola apparecchiata', top: true });
   P('Chandelier_02', 3.6, 11.5, 0, 0, { y: WALL_H[0] - .9, coll: 0 });
   spotOn(P('GothicCommode_01', .45, 8.6, 0, PI / 2), 'cassettone');
   P('wooden_bookshelf_worn', 6.8, 15.7, 0, PI, { coll: 2 });
@@ -119,13 +123,14 @@ export function furnish() {
   P('steel_frame_shelves_01', 14.45, 4.6, 0, PI / 2, { s: .1, coll: 2 });
   for (let i = 0; i < 4; i++) jar(0, 14.45, .55 + Math.floor(i / 2) * .62, 4.1 + (i % 2) * .5);
   P('wooden_bucket_01', 18.4, 1.0, 0, 0, { coll: 3 });
+  cookieJar(14.45, 1.17, 4.4, 0);
   dispensaWindow();
   lamp(16.5, 3, 0);
   // --- laboratorio della strega ---
-  spotOn(P('WoodenTable_01', 21.5, 3.5, 0, PI / 2), 'tavolo delle pozioni');
+  const lt = P('WoodenTable_01', 21.5, 3.5, 0, PI / 2); spotOn(lt, 'tavolo delle pozioni'); OBJ.lt = lt;
   cauldron(22.9, 1.1, 0);
   const lk = P('painted_wooden_cabinet', 23.6, 6.6, 0, -PI / 2, { coll: 2 }); lk && addHide('armadio', lk, 0, 23.6, 6.6, PI / 2, 'armadietto');
-  for (let i = 0; i < 3; i++) jar(0, 21.3, .78, 3.0 + i * .3);
+  for (let i = 0; i < 2; i++) jar(0, 21.3, top(lt), 2.9 + i * .3);
   spotFloor(20, 7.2, 0, 'angolo del laboratorio'); crunch(0, 20.6, 5.4);
   lamp(21.5, 4, 0);
 
@@ -160,7 +165,6 @@ export function furnish() {
   P('Rockingchair_01', 16, 9.2, 1, PI * .8);
   spotOn(P('GothicCommode_01', 18, 15.55, 1, PI), 'cassettone della strega');
   spotFloor(23, 10, 1, 'camera della strega');
-  for (let i = 0; i < 5; i++) cupcake(1, 15 + i * .35, 0, 15.5, 1.3);
   lamp(19, 12, 1);
   flushCandy();
 }
@@ -219,7 +223,7 @@ function tub(lv) {
   const t = new THREE.Group(); t.position.set(16.6, y, 7.45);
   const box = (w, h, d, x, yy, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), white); b.position.set(x, yy, z); t.add(b); };
   box(2.6, .55, .08, 0, .275, -.38); box(2.6, .55, .08, 0, .275, .38); box(.08, .55, .84, -1.26, .275, 0); box(.08, .55, .84, 1.26, .275, 0); box(2.5, .06, .7, 0, .1, 0);
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(2.45, .68), new THREE.MeshLambertMaterial({ color: 0xc87090, transparent: true, opacity: .85 })); water.rotation.x = -PI / 2; water.position.y = .42; t.add(water);
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(2.45, .68), new THREE.MeshLambertMaterial({ color: 0x5a0606, emissive: 0x1a0000 })); water.rotation.x = -PI / 2; water.position.y = .42; t.add(water);
   H.group.add(t); coll(lv, 15.3, 7.0, 17.9, 7.9); it(t, { kind: 'tub' }); cullAdd(t, lv, 16.6, 7.45, 1.4);
   const s = new THREE.Mesh(new THREE.BoxGeometry(.6, .15, .45), white); s.position.set(15.2, y + .85, .35); H.group.add(s); cullAdd(s, lv, 15.2, .35);
   coll(lv, 14.85, .1, 15.55, .6);
@@ -255,6 +259,8 @@ export const ITEM_DEF = {
   bucket: { name: 'secchio', make: () => bucketMesh(false) },
   rope: { name: 'corda di liquirizia', make: ropeMesh },
   ladder: { name: 'scaletta', make: ladderMesh, floor: true },
+  k_bone: { name: 'chiave d’osso', make: boneKeyMesh, notRoom: 'tana' },
+  cookie: { name: 'biscotto', make: cookieMesh, extra: true },
 };
 function keyMesh(c) {
   const g = new THREE.Group(), m = new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: .45 });
@@ -262,6 +268,28 @@ function keyMesh(c) {
   const sh = new THREE.Mesh(new THREE.BoxGeometry(.16, .025, .025), m); sh.position.x = .05; g.add(sh);
   const t1 = new THREE.Mesh(new THREE.BoxGeometry(.025, .05, .025), m); t1.position.set(.11, -.03, 0); g.add(t1);
   const k = new THREE.Group(); g.rotation.x = PI / 2; g.position.y = .02; k.add(g); return k;
+}
+function boneKeyMesh() {
+  const g = new THREE.Group(), m = new THREE.MeshLambertMaterial({ color: 0xe8dcc0, emissive: 0x302818 });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.045, .015, 6, 12), m); ring.rotation.x = PI / 2; ring.position.set(-.08, .02, 0); g.add(ring);
+  const sh = new THREE.Mesh(new THREE.CylinderGeometry(.012, .014, .17, 6), m); sh.rotation.z = PI / 2; sh.position.set(.04, .02, 0); g.add(sh);
+  for (const sx of [.09, .12]) { const t = new THREE.Mesh(new THREE.BoxGeometry(.012, .012, .04), m); t.position.set(sx, .02, .02); g.add(t); }
+  return g;
+}
+function cookieMesh() {
+  const g = new THREE.Group();
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .015, 14), new THREE.MeshLambertMaterial({ color: 0xc88a48 })); c.position.y = .01; g.add(c);
+  for (let i = 0; i < 4; i++) { const ch = new THREE.Mesh(new THREE.SphereGeometry(.008, 5, 4), new THREE.MeshLambertMaterial({ color: 0x3a1a0a })); ch.position.set((Math.random() - .5) * .06, .018, (Math.random() - .5) * .06); g.add(ch); }
+  return g;
+}
+export function cookieJar(x, y, z, lv) {
+  const g = new THREE.Group();
+  const glass = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, .24, 14, 1, true), new THREE.MeshLambertMaterial({ color: 0xc8d8e0, transparent: true, opacity: .35, side: THREE.DoubleSide, depthWrite: false })); glass.position.y = .12; g.add(glass);
+  for (let i = 0; i < 6; i++) { const c = cookieMesh(); c.position.set((Math.random() - .5) * .1, .01 + i * .03, (Math.random() - .5) * .1); c.rotation.set(Math.random() * .5, Math.random() * 6, 0); g.add(c); }
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(.125, .125, .03, 14), new THREE.MeshLambertMaterial({ color: 0xd04060 })); lid.position.y = .25; g.add(lid);
+  g.position.set(x, LV_Y[lv] + y, z); H.group.add(g); cullAdd(g, lv, x, z, .3);
+  const hb = new THREE.Mesh(new THREE.BoxGeometry(.4, .4, .4), new THREE.MeshBasicMaterial({ visible: false })); hb.position.y = .15; g.add(hb);
+  it(g, { kind: 'cookiejar' });
 }
 function hammerMesh() {
   const g = new THREE.Group();
@@ -288,10 +316,16 @@ function ladderMesh() {
   for (let i = 0; i < 6; i++) { const r = new THREE.Mesh(new THREE.BoxGeometry(.4, .04, .04), wood); r.position.set(0, .03, -.75 + i * .3); g.add(r); }
   return g;
 }
+let _gt;
+function glowTex() {
+  if (_gt) return _gt; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,240,200,.9)'); g.addColorStop(.35, 'rgba(255,220,150,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64); return _gt = new THREE.CanvasTexture(c);
+}
 export function spawnItem(id, x, y, z, lv, rot = Math.random() * PI, full = false) {
   const m = id === 'bucket' ? bucketMesh(full) : ITEM_DEF[id].make(); m.position.set(x, y + .01, z); m.rotation.y += rot;
-  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0xfff0b0, transparent: true, opacity: .22, depthWrite: false, blending: THREE.AdditiveBlending }));
-  glow.scale.setScalar(id === 'ladder' ? 1 : .4); glow.position.y = .1; m.add(glow);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: 0xfff0b0, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending }));
+  glow.scale.setScalar(id === 'ladder' ? .9 : .32); glow.position.y = .08; m.add(glow); m.userData.glow = glow;
   const hb = new THREE.Mesh(new THREE.BoxGeometry(id === 'ladder' ? 1 : .5, .4, id === 'ladder' ? 1.9 : .5), new THREE.MeshBasicMaterial({ visible: false })); hb.position.y = .12; m.add(hb);
   H.group.add(m);
   const item = { id, mesh: m, x, z, lv, full };
@@ -308,8 +342,10 @@ export function scatterItems(rnd = Math.random) {
   const order = OBJ.spots.map((s, i) => i).sort(() => rnd() - .5);
   const used = new Set();
   const take = floorOnly => { const k = order.find(i => !used.has(i) && (!floorOnly || OBJ.spots[i].floor)); if (k === undefined) return null; used.add(k); return OBJ.spots[k]; };
-  for (const id of ['ladder', 'k_r', 'k_g', 'k_b', 'hammer', 'bucket', 'rope']) {
-    const s = take(!!ITEM_DEF[id].floor); if (!s) continue;
+  for (const id of ['k_bone', 'ladder', 'k_r', 'k_g', 'k_b', 'hammer', 'bucket', 'rope']) {
+    const def = ITEM_DEF[id];
+    const k = order.find(i => !used.has(i) && (!def.floor || OBJ.spots[i].floor) && (!def.notRoom || (roomAt(OBJ.spots[i].x, OBJ.spots[i].z, OBJ.spots[i].lv) || {}).id !== def.notRoom));
+    if (k === undefined) continue; used.add(k); const s = OBJ.spots[k];
     spawnItem(id, s.x + (rnd() - .5) * (s.floor ? .4 : .2), s.y, s.z + (rnd() - .5) * (s.floor ? .4 : .2), s.lv);
   }
 }
@@ -318,4 +354,61 @@ export function resetEscapes() {
   const o = OBJ.oven; o.on = true; o.fire.visible = true; o.light.intensity = 3; o.rope = false;
   const c = OBJ.cage; c.open = false; c.doorG.rotation.y = 0; c.lock.visible = true;
   OBJ.win.placed = false; OBJ.win.ladder.visible = false;
+}
+
+// ---------- GORE: la casa racconta cosa succede ai bambini ----------
+export async function goreDress() {
+  const G = GORE, PI2 = PI * 2;
+  const tt = o => o ? o.userData.box.max.y - LV_Y[o.userData.lv] : .78;
+  // cucina: bambino carbonizzato trascinato fuori dal forno, ossa, scia di sangue
+  await G.kidCorpse(0, { x: 2.3, z: 3.5, lv: 0, yaw: PI / 2, center: true, cloth: 0x2a1c18, skin: 0x3a2a22, miss: ['hand_l'] });
+  G.bonePile(1.9, 1.3, 0, 14, .6); G.decal(2.6, 3.5, 0, 1.8, 'pool', 0);
+  for (let i = 0; i < 4; i++) G.decal(3.6 + i * 1.1, 3.5 + Math.sin(i) * .2, 0, 1.0, 'smear', i, 0, 1.6);
+  G.wallText(0, 'z', 0, 2.6, 1.8, 1, 'IL FORNO È CALDO', 2.2); G.wallDecal(0, 'z', 0, 4.3, 1.4, 1, 1.2, 'drip', 1);
+  if (OBJ.kt) { G.meatPile(4.8, tt(OBJ.kt), 3.2, 0, 7, .5); const b = G.bone(.3); b.rotation.set(PI / 2, 0, .4); b.position.set(5.2, LV_Y[0] + tt(OBJ.kt) + .02, 3.5); H.group.add(b); }
+  // sala da pranzo: il banchetto
+  const ty = tt(OBJ.dt);
+  await G.kidCorpse(1, { x: 3.6, z: 11.5, lv: 0, y: ty + .02, yaw: 0, center: true, miss: ['lowerarm_l', 'calf_r'] });
+  G.meatPile(3.6, ty, 11.3, 0, 10, .35);
+  for (const [x, z] of [[3.05, 10.3], [4.15, 10.3], [3.05, 12.7], [4.15, 12.7]]) G.candle(x, ty, z, 0);
+  G.fingerPlate(3.2, ty, 12.3, 0); G.fingerPlate(4.0, ty, 10.7, 0); G.eyeJar(3.95, ty, 12.0, 0);
+  G.decal(3.6, 11.5, 0, 2.6, 'pool', 1);
+  G.wallText(0, 'x', 0, 10.2, 1.9, 1, 'BUON APPETITO', 2.4);
+  // ingresso: manine insanguinate sulla porta, AIUTO
+  for (let i = 0; i < 7; i++) G.wallDecal(0, 'z', 16, 9.3 + i * .55 + (i > 2 ? 1.2 : 0), .7 + (i % 3) * .25, -1, .3, 'hand', i);
+  G.wallText(0, 'x', 8, 5.2, 1.3, 1, 'AIUTO', 1.6); G.wallText(0, 'x', 14, 6.5, 1.5, -1, 'SCAPPA', 1.8);
+  for (let i = 0; i < 5; i++) G.decal(11 - i * .3, 14.5 - i * 1.6, 0, 1.0, 'smear', i + 2, PI / 2 + (Math.random() - .5) * .4, 1.5);
+  // salotto: bambino appeso a testa in giù
+  G.hook(20.6, 13.9, 0, .55);
+  await G.kidCorpse(2, { x: 20.6, z: 13.9, lv: 0, y: WALL_H[0] - .62, hang: true, pose: 'Idle_Loop', t: .4, yaw: .6, miss: ['upperarm_r'] });
+  G.decal(20.6, 13.9, 0, 1.4, 'pool', 2); G.decal(20.9, 13.6, 0, .8, 'splat', 4);
+  G.bonePile(22.6, 10.4, 0, 8, .5); G.web(23.9, 2.6, 8.1, 0, -PI / 4); G.web(14.1, 2.6, 15.9, 0, PI * .75);
+  // dispensa: ganci con carne, barattoli di occhi, conto dei giorni
+  for (const [x, z] of [[15.4, 1.3], [15.4, 2.5], [18.3, 2.6]]) { G.hook(x, z, 0, 1.0); G.meatPile(x, WALL_H[0] - 1.25, z, 0, 5, .12); G.decal(x, z, 0, .7, 'splat', 3); }
+  G.eyeJar(14.45, 1.17, 5.0, 0); G.eyeJar(14.45, .55, 3.9, 0);
+  G.wallText(0, 'x', 19, 2.5, 1.2, -1, 'IIII IIII III', 1.6); G.decal(16.6, 5.6, 0, 1.6, 'pool', 0);
+  // laboratorio: occhi nel calderone, teschi, carne sul tavolo
+  for (let i = 0; i < 6; i++) { const e = G.eyeball(.035); e.position.set(22.9 + (Math.random() - .5) * .5, LV_Y[0] + .84, 1.1 + (Math.random() - .5) * .5); e.rotation.set(-PI / 2 + Math.random(), Math.random() * 6, 0); H.group.add(e); cullAdd(e, 0, 22.9, 1.1); }
+  if (OBJ.lt) { const y = tt(OBJ.lt); for (let i = 0; i < 3; i++) { const s = G.skull(1); s.position.set(21.3 + (i - 1) * .02, LV_Y[0] + y + .09, 3.0 + i * .35); s.rotation.y = -PI / 2 + (Math.random() - .5) * .5; H.group.add(s); cullAdd(s, 0, 21.3, 3.5); } G.meatPile(21.6, y, 4.2, 0, 6, .3); }
+  G.hook(20.2, 1.0, 0, .9); G.meatPile(20.2, WALL_H[0] - 1.15, 1.0, 0, 6, .14); G.decal(21.5, 3.5, 0, 2, 'pool', 2);
+  G.wallDecal(0, 'z', 0, 21, 1.6, 1, 1.3, 'drip', 2);
+  // cameretta: chi c'era prima di te
+  G.wallText(1, 'z', 8, 2.6, 1.5, -1, 'NON MANGIARE I DOLCI', 2.6);
+  for (let i = 0; i < 5; i++) G.wallDecal(1, 'z', 0, 1 + i * .45, .5 + (i % 2) * .3, 1, .28, 'hand', i);
+  // stanza dei giocattoli: bambino decapitato seduto, la testa sul cassettone
+  await G.kidCorpse(3, { x: 5.6, z: 15.3, lv: 1, yaw: PI, pose: 'Sitting_Idle_Loop', t: .5, y: .02, miss: ['Head'] });
+  G.wallDecal(1, 'z', 16, 5.6, 1.1, -1, 1.4, 'drip', 0); G.decal(5.6, 15.1, 1, 1.2, 'pool', 1);
+  G.wallText(1, 'x', 8, 14.2, 1.6, -1, 'GIOCA CON ME', 1.8);
+  { const s = G.skull(1.25); s.position.set(.5, LV_Y[1] + .95, 10.4); s.rotation.y = PI / 2; H.group.add(s); cullAdd(s, 1, .5, 10.4); }
+  // bagno: vasca di sangue con un corpo dentro
+  await G.kidCorpse(0, { x: 16.6, z: 7.45, lv: 1, y: .22, yaw: PI / 2, center: true, miss: ['calf_l'] });
+  G.wallDecal(1, 'z', 8, 16.6, 1.5, -1, 1.4, 'drip', 1); G.decal(15.5, 6.6, 1, 1.0, 'smear', 1, 0, 1.6); G.decal(14.8, 2.8, 1, .9, 'splat', 2);
+  // ripostiglio e camera della strega
+  G.bonePile(21, 7, 1, 10, .6); G.web(23.9, 2.5, .1, 1, -PI / 4); G.web(19.1, 2.5, .1, 1, PI / 4);
+  G.bonePile(16.5, 14.6, 1, 18, .9); G.decal(21, 13.4, 1, 2.4, 'pool', 0);
+  G.wallText(1, 'x', 24, 14.6, 1.7, -1, 'MIEI', 1.4);
+  for (let i = 0; i < 4; i++) { const s = G.skull(.9); s.position.set(17.6 + i * .28, LV_Y[1] + 1.33, 15.55); s.rotation.y = PI + (Math.random() - .5) * .6; H.group.add(s); cullAdd(s, 1, 18, 15.5); }
+  // schizzi sparsi
+  const R = [[0, 2, 1, 7, 6], [0, 9, 9, 13, 15], [0, 15, 9, 23, 15], [1, 9, 1, 13, 15], [1, 15, 9, 23, 15], [1, 1, 9, 7, 15]];
+  for (const [lv, x0, z0, x1, z1] of R) for (let i = 0; i < 2; i++) G.decal(x0 + Math.random() * (x1 - x0), z0 + Math.random() * (z1 - z0), lv, .5 + Math.random() * .6, 'splat', i + lv);
 }

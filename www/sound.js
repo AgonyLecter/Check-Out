@@ -137,8 +137,9 @@ function startAmbience() {
   AMB.rain = voice('rain', BUS.amb, { loop: true, vol: .2, lp: 2600, rnd: false });
   AMB.win = voice('window_rain', BUS.amb, { loop: true, vol: 0, rnd: false });
   AMB.hum = voice('amb_hum', BUS.amb, { loop: true, vol: .1, rnd: false });
-  AMB.drone = voice('drone', BUS.mus, { loop: true, vol: 0, rnd: false });
-  AMB.tension = voice('tension', BUS.mus, { loop: true, vol: 0, rnd: false });
+  AMB.drone = voice('creepy', BUS.mus, { loop: true, vol: 0, rnd: false }) || voice('drone', BUS.mus, { loop: true, vol: 0, rnd: false });
+  AMB.tension = voice('chase', BUS.mus, { loop: true, vol: 0, rnd: false }) || voice('tension', BUS.mus, { loop: true, vol: 0, rnd: false });
+  AMB.freezer = voice('freezer', BUS.amb, { loop: true, vol: .25, rnd: false });
   AMB.hell = voice('hell', BUS.mus, { loop: true, vol: 0, rnd: false, lp: 1200 });
 }
 export function ambienceOn(on) { if (BUS.amb) BUS.amb.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, .8); }
@@ -207,7 +208,9 @@ export function thunder(onFlash) {
   onFlash && onFlash();
 }
 export function hello() { if (BANK.hello) play('hello', { vol: .8, bus: 'ui' }); }
-export function laugh(x, y, z) { if (BANK.laugh) at('laugh', x, y + 1.8, z, { vol: .7, rate: .8 }); }
+export function laugh(x, y, z) { const k = pick('cackle', 'laugh2', 'maniac1', 'maniac2', 'maniac3', 'maniac4', 'maniac5', 'maniac6', 'maniac7', 'maniac8', 'maniac9', 'maniac10', 'laugh'); if (k) at(k, x, y + 1.8, z, { vol: 1.1, ref: 2.5 }); }
+export function gore(v = 1) { for (const [k, w] of [[pick('splatbig', 'squish1'), 0], [pick('squish2', 'squish3', 'splat1', 'splat2'), .25], [pick('bone1', 'bone2', 'bone3'), .4], [pick('eat1', 'eat2', 'eat3'), .6]]) if (k) play(k, { vol: v, wait: w, bus: 'ui' }); }
+export function childScream(female, v = 1) { const k = female ? pick('scr_f1', 'scr_f2', 'scr_f3', 'scr_f4', 'scr_f5') : pick('scr_m1', 'scr_m2', 'scr_m3'); if (k) play(k, { vol: v, rate: 1.35, bus: 'ui' }); }
 
 // --- sintetizzati (niente campione adatto) ---
 function noiseBuf() { if (BUS.nb) return BUS.nb; const n = ctx.sampleRate * 2, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return BUS.nb = b; }

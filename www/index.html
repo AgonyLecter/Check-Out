@@ -38,6 +38,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #bCro{right:calc(26px + env(safe-area-inset-right));bottom:126px;width:62px;height:62px}
 #bTor{right:calc(100px + env(safe-area-inset-right));bottom:96px;width:56px;height:56px}
 #bDrop{right:calc(200px + env(safe-area-inset-right));bottom:20px;width:58px;height:58px;display:none}
+#bBreath{left:50%;bottom:90px;transform:translateX(-50%);width:84px;height:84px;display:none;font-size:14px;background:rgba(120,10,10,.55)}
+#blood{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0;transition:opacity .2s;background:radial-gradient(circle at 30% 40%,rgba(140,0,0,.95) 0 8%,transparent 18%),radial-gradient(circle at 70% 30%,rgba(120,0,0,.9) 0 6%,transparent 14%),radial-gradient(circle at 55% 70%,rgba(150,0,0,.95) 0 10%,transparent 22%),radial-gradient(circle at 20% 80%,rgba(110,0,0,.9) 0 5%,transparent 12%),radial-gradient(ellipse,rgba(80,0,0,.3) 40%,rgba(60,0,0,.85) 100%)}
 #obj .hand{margin-top:4px;color:#f0d890}
 #bPause{right:calc(12px + env(safe-area-inset-right));top:8px;width:46px;height:46px;font-size:18px;border-radius:8px}
 #stick{position:absolute;left:calc(40px + env(safe-area-inset-left));bottom:30px;width:130px;height:130px;border-radius:50%;border:2px solid rgba(232,220,200,.18);background:rgba(0,0,0,.18)}
@@ -67,7 +69,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <script type="importmap">{ "imports": { "three": "./lib/three/build/three.module.js", "three/addons/": "./lib/three/examples/jsm/" } }</script>
 </head><body>
 <canvas id="c"></canvas>
-<div id="vig"></div><div id="flash"></div><div id="black"></div><div id="hideMask"></div>
+<div id="vig"></div><div id="flash"></div><div id="blood"></div><div id="black"></div><div id="hideMask"></div>
 <div id="cams"><div class="rec">● REC</div><div class="ts" id="camTs"></div><div class="lb" id="camLb"></div><div class="sk" id="camSkip">salta ›</div></div>
 <div id="hud">
   <div id="obj"></div>
@@ -77,7 +79,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <svg id="ring" viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" stroke="rgba(255,255,255,.2)" stroke-width="4" fill="none"/><circle id="ringP" cx="23" cy="23" r="19" stroke="#f0d890" stroke-width="4" fill="none" stroke-dasharray="119.4" stroke-dashoffset="119.4" transform="rotate(-90 23 23)"/></svg>
   <div id="prompt"></div><div id="toast"></div><div id="stam"><i></i></div>
   <div id="stick"><div id="knob"></div></div>
-  <div class="btn" id="bAct">AZIONE</div><div class="btn" id="bRun">CORRI</div><div class="btn" id="bCro">GIÙ</div><div class="btn" id="bTor">LUCE</div><div class="btn" id="bPause">II</div><div class="btn" id="bDrop">LASCIA</div>
+  <div class="btn" id="bAct">AZIONE</div><div class="btn" id="bRun">CORRI</div><div class="btn" id="bCro">GIÙ</div><div class="btn" id="bTor">LUCE</div><div class="btn" id="bPause">II</div><div class="btn" id="bDrop">LASCIA</div><div class="btn" id="bBreath">FIATO</div>
 </div>
 <div class="ov scr" id="title"><h1>Casa di Zucchero</h1><div class="tag">Scappa dalla strega</div>
   <button class="big" id="bNew">Nuova partita</button><div class="small" id="ends"></div>
