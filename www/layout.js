@@ -1,269 +1,321 @@
-// CHECK-OUT — arredamento, oggetti interattivi e "regista" del disordine notturno (sangue, corpi, chiavi).
+// CASA DI ZUCCHERO — arredi, dolci, oggetti, vie di fuga.
 import * as THREE from 'three';
-import { H, LV_Y, WALL_H, place, lamp, addHide, randomPointIn, texMat, freeAt, roomAt } from './house.js';
-import { makeChar } from './chars.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { H, LV_Y, WALL_H, place, lamp, addHide, texMat, cullAdd } from './house.js';
 
 const PI = Math.PI;
-export const PROP_IDS = ['ArmChair_01', 'Chandelier_02', 'ClassicConsole_01', 'ClassicNightstand_01', 'GothicBed_01', 'GothicCabinet_01', 'GothicCommode_01', 'Rockingchair_01', 'Sofa_01', 'Television_01', 'WoodenTable_01',
-  'antique_ceramic_vase_01', 'bleach_bottle', 'dining_chair_02', 'dining_table', 'electric_stove', 'fancy_picture_frame_01', 'hanging_picture_frame_02', 'multi_cleaner_bottle',
-  'painted_wooden_cabinet', 'plastic_crate_02', 'rubber_duck_toy', 'standing_picture_frame_01', 'steel_frame_shelves_01', 'trashbag', 'vintage_day_bed', 'vintage_grandfather_clock_01', 'vintage_oil_lamp',
-  'vintage_suitcase', 'vintage_wooden_drawer_01', 'wall_clock', 'wine_bottles_01', 'wooden_bookshelf_worn', 'wooden_broom', 'wooden_bucket_01'];
+export const PROP_IDS = ['ArmChair_01', 'Chandelier_02', 'ClassicConsole_01', 'ClassicNightstand_01', 'GothicBed_01', 'GothicCabinet_01', 'GothicCommode_01', 'Rockingchair_01', 'Sofa_01',
+  'WoodenTable_01', 'dining_chair_02', 'dining_table', 'painted_wooden_cabinet', 'vintage_day_bed', 'vintage_grandfather_clock_01', 'vintage_oil_lamp', 'vintage_wooden_drawer_01', 'wooden_bookshelf_worn',
+  'wooden_bucket_01', 'steel_frame_shelves_01', 'wall_clock', 'vintage_suitcase'];
 
-export const OBJ = { cart: null, furnace: null, phone: null, clock: null, drawers: {}, stains: [], bodies: [], key: null, decor: [] };
+export const OBJ = { spots: [], items: [], oven: null, cage: null, tub: null, win: null, locks: [], crunch: [], clock: null, drip: null };
 const lam = (c, e = 0) => new THREE.MeshLambertMaterial({ color: c, emissive: e });
-function box(w, h, d, m, x, y, z, parent) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); (parent || H.group).add(b); return b; }
+const C = h => new THREE.Color(h);
 function it(obj, data) { obj.traverse(c => { if (c.isMesh) { c.userData.it = data; H.its.push(c); } }); }
 function coll(lv, x0, z0, x1, z1) { H.boxes[lv].push([x0, z0, x1, z1]); }
 
+// ---------- DOLCI PROCEDURALI (colori per vertice, una sola mesh per piano) ----------
+const CANDY = [[], []];
+function paint(g, f) {
+  g = g.index ? g.toNonIndexed() : g; const p = g.attributes.position, c = new Float32Array(p.count * 3), v = new THREE.Vector3(), out = new THREE.Color();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); f(v, out, i); c[i * 3] = out.r; c[i * 3 + 1] = out.g; c[i * 3 + 2] = out.b; }
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3)); if (g.attributes.uv) g.deleteAttribute('uv'); return g;
+}
+function addCandy(lv, g, x, y, z, ry = 0, s = 1) { g.scale(s, s, s); g.rotateY(ry); g.translate(x, y, z); CANDY[lv].push(g); }
+function lollipop(lv, x, z, h = 1.4, r = .35, col = 0xe03050, ry = 0) {
+  const y = LV_Y[lv];
+  addCandy(lv, paint(new THREE.CylinderGeometry(.03, .03, h, 6), (v, o) => o.set(0xf4eee4)), x, y + h / 2, z);
+  const disc = new THREE.CylinderGeometry(r, r, .1, 28, 1); disc.rotateX(PI / 2);
+  const a = C(col), b = C(0xfff4ec);
+  addCandy(lv, paint(disc, (v, o) => { const ang = Math.atan2(v.y, v.x), rr = Math.hypot(v.x, v.y) / r; o.copy(Math.sin(ang + rr * 14) > 0 ? a : b); }), x, y + h + r * .8, z, ry);
+}
+function cane(lv, x, z, h = 2.2, ry = 0) {
+  const pts = [new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, h * .75, 0), new THREE.Vector3(0, h * .95, 0), new THREE.Vector3(.2, h * 1.02, 0), new THREE.Vector3(.38, h * .92, 0), new THREE.Vector3(.4, h * .8, 0)];
+  const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, .07, 8).toNonIndexed(); const uu = g.attributes.uv;
+  const red = C(0xd02030), wh = C(0xf8f2ea);
+  paint(g, (v, o, i) => o.copy(Math.floor(uu.getX(i) * 30 + uu.getY(i)) % 2 ? red : wh));
+  addCandy(lv, g, x, LV_Y[lv], z, ry);
+}
+function gumdrop(lv, x, z, s = .3, col = 0x40c070) {
+  const g = new THREE.SphereGeometry(1, 14, 8, 0, PI * 2, 0, PI / 2); g.scale(1, 1.1, 1);
+  const c = C(col); addCandy(lv, paint(g, (v, o) => o.copy(c).multiplyScalar(.8 + v.y * .3)), x, LV_Y[lv], z, 0, s);
+}
+function cupcake(lv, x, y, z, s = 1) {
+  const base = new THREE.CylinderGeometry(.12, .09, .14, 14); base.translate(0, .07, 0);
+  const top = new THREE.SphereGeometry(.14, 14, 8); top.scale(1, .8, 1); top.translate(0, .18, 0);
+  const cher = new THREE.SphereGeometry(.035, 8, 6); cher.translate(0, .3, 0);
+  const g = mergeGeometries([paint(base, (v, o) => o.set(Math.sin(Math.atan2(v.x, v.z) * 12) > 0 ? 0xc89060 : 0xa87040)), paint(top, (v, o) => o.set(0xf2b8c8)), paint(cher, (v, o) => o.set(0xb01020))]);
+  addCandy(lv, g, x, LV_Y[lv] + y, z, 0, s);
+}
+function donut(lv, x, y, z, s = 1, ry = 0) {
+  const g = new THREE.TorusGeometry(.16, .07, 10, 20); g.rotateX(PI / 2);
+  addCandy(lv, paint(g, (v, o) => o.set(v.y > .01 ? ((Math.floor(v.x * 60) + Math.floor(v.z * 60)) % 7 === 0 ? 0xffffff : 0xe880a8) : 0xc89050)), x, LV_Y[lv] + y + .07 * s, z, ry, s);
+}
+function cookieWall(lv, ax, c, p, y, ns, r = .5) {
+  const g = new THREE.CylinderGeometry(r, r, .06, 24); g.rotateX(PI / 2);
+  const chips = []; for (let i = 0; i < 9; i++) chips.push([(Math.random() - .5) * r * 1.4, (Math.random() - .5) * r * 1.4]);
+  const pg = paint(g, (v, o) => { const ch = chips.some(([a, b]) => (v.x - a) ** 2 + (v.y - b) ** 2 < (r * .09) ** 2); o.set(ch ? 0x3a2010 : (Math.hypot(v.x, v.y) > r * .92 ? 0xa86a30 : 0xd09050)); });
+  if (ax === 'x') { pg.rotateY(PI / 2); pg.translate(c + ns * .14, LV_Y[lv] + y, p); } else pg.translate(p, LV_Y[lv] + y, c + ns * .14);
+  CANDY[lv].push(pg);
+}
+function jar(lv, x, y, z) {
+  const g = new THREE.CylinderGeometry(.09, .09, .22, 12); g.translate(0, .11, 0);
+  const cols = [0xe03050, 0x40b0e0, 0xf0d040, 0x60d060];
+  addCandy(lv, paint(g, (v, o) => o.set(cols[(Math.floor(v.y * 40) + Math.floor(Math.atan2(v.x, v.z) * 3) + 8) & 3]).multiplyScalar(.85)), x, LV_Y[lv] + y, z);
+}
+function crunch(lv, x, z) { // caramelle croccanti per terra: fanno rumore se non vai piano
+  const gs = [];
+  for (let i = 0; i < 16; i++) { const g = new THREE.OctahedronGeometry(.04, 0); g.translate((Math.random() - .5) * 1.0, .025, (Math.random() - .5) * 1.0); gs.push(paint(g, (v, o) => o.set([0xff6080, 0xfff070, 0x80e0ff, 0xffffff][i & 3]))); }
+  const g = mergeGeometries(gs); g.translate(x, LV_Y[lv], z); CANDY[lv].push(g); OBJ.crunch.push({ x, z, lv, t: 0 });
+}
+function flushCandy() {
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  for (let lv = 0; lv < 2; lv++) if (CANDY[lv].length) {
+    const m = new THREE.Mesh(mergeGeometries(CANDY[lv].map(g => { g.computeVertexNormals(); return g; })), mat);
+    m.matrixAutoUpdate = false; H.group.add(m); H.lvMeshes[lv].push(m);
+  }
+}
+
+// ---------- ARREDO ----------
+function spotOn(obj, name = '') { if (!obj) return; const b = obj.userData.box; OBJ.spots.push({ x: (b.min.x + b.max.x) / 2, z: (b.min.z + b.max.z) / 2, y: b.max.y, lv: obj.userData.lv, name, top: true }); }
+const spotFloor = (x, z, lv, name = '') => OBJ.spots.push({ x, z, y: LV_Y[lv], lv, name, floor: true });
+
 export function furnish() {
   const P = place;
-  // ---------- PIANO TERRA ----------
-  // cucina
-  P('electric_stove', 6, .42, 0, 0);
-  const kc = P('painted_wooden_cabinet', .4, 1.4, 0, PI / 2, { coll: 2 }); kc && addHide('armadio', kc, 0, .4, 1.4, PI / 2 + PI, 'credenza');
-  P('WoodenTable_01', 3.6, 3.4, 0, 0);
-  OBJ.drawers.cucina = P('vintage_wooden_drawer_01', 1.5, 6.5, 0, PI);
-  P('wine_bottles_01', 7.3, 6.5, 0, 0, { coll: 0 });
-  lamp(4, 3.5, 0);
-  // sala da pranzo
+  // --- cucina: il forno enorme sul muro ovest ---
+  OBJ.oven = oven(.85, 3.5, 0);
+  spotOn(P('WoodenTable_01', 4.8, 3.2, 0, 0), 'tavolo della cucina');
+  for (let i = 0; i < 3; i++) jar(0, 4.4 + i * .3, .78, 3.0);
+  const kc = P('painted_wooden_cabinet', 6.4, .4, 0, 0, { coll: 2 }); kc && addHide('armadio', kc, 0, 6.4, .4, PI, 'credenza');
+  cupcake(0, 5.3, .78, 3.4); spotFloor(6.8, 5.8, 0, 'angolo della cucina');
+  lamp(4, 3.5, 0); crunch(0, 3.2, 5.6);
+  // --- sala da pranzo ---
   P('dining_table', 3.6, 11.5, 0, PI / 2);
   for (const [x, z, r] of [[2.7, 11.5, PI / 2], [4.5, 11.5, -PI / 2]]) P('dining_chair_02', x, z, 0, r, { coll: 0 });
+  for (let i = 0; i < 4; i++) { cupcake(0, 3.4 + (i % 2) * .4, .78, 10.4 + i * .45); donut(0, 3.8 - (i % 2) * .5, .78, 10.7 + i * .4, 1, i); }
+  OBJ.spots.push({ x: 3.6, z: 12.7, y: .79, lv: 0, name: 'tavola apparecchiata', top: true });
   P('Chandelier_02', 3.6, 11.5, 0, 0, { y: WALL_H[0] - .9, coll: 0 });
-  P('GothicCommode_01', .45, 8.6, 0, PI / 2); P('antique_ceramic_vase_01', .45, 8.6, 0, 0, { y: 1.2, coll: 0 });
+  spotOn(P('GothicCommode_01', .45, 8.6, 0, PI / 2), 'cassettone');
   P('wooden_bookshelf_worn', 6.8, 15.7, 0, PI, { coll: 2 });
-  P('fancy_picture_frame_01', .12, 14, 0, PI / 2, { y: 1.5, coll: 0 });
+  cookieWall(0, 'x', 0, 13, 1.6, 1, .55); lollipop(0, .5, 15.4, 1.4, .35, 0x8040c0);
   lamp(7.2, 9, 0, 'wall');
-  // atrio
-  const con = P('ClassicConsole_01', 8.35, 7.6, 0, PI / 2);
-  phone(8.4, 7.6 + .3, 0);
+  // --- ingresso ---
+  spotOn(P('ClassicConsole_01', 8.35, 7.6, 0, PI / 2), 'consolle dell’ingresso');
   OBJ.clock = P('vintage_grandfather_clock_01', 8.3, 10, 0, PI / 2, { coll: 2 });
-  P('hanging_picture_frame_02', 8.12, 5.6, 0, PI / 2, { y: 1.6, coll: 0 });
+  cane(0, 9.6, 15.6, 2.2, 0); cane(0, 12.4, 15.6, 2.2, PI);
+  gumdrop(0, 8.6, 14.8, .35, 0xe04040); gumdrop(0, 13.4, 14.8, .3, 0x40a0e0);
   lamp(11, 4, 0); lamp(11, 12.5, 0);
-  // salotto
-  P('Sofa_01', 18.5, 11.2, 0, 0); P('WoodenTable_01', 18.5, 12.9, 0, 0, { coll: 3, s: .8 }); P('Television_01', 18.5, 15.65, 0, PI);
-  P('ArmChair_01', 21.6, 13, 0, -PI / 2); P('Rockingchair_01', 23.1, 9.1, 0, -PI * .75);
+  frontLocks();
+  // --- salotto ---
+  P('Sofa_01', 18.5, 11.2, 0, 0); P('ArmChair_01', 21.6, 13, 0, -PI / 2); P('Rockingchair_01', 23.1, 9.1, 0, -PI * .75);
   const db = P('vintage_day_bed', 16.3, 8.55, 0, 0, { coll: 3 }); db && addHide('letto', db, 0, 16.3, 8.55, PI, 'divanetto');
   P('wooden_bookshelf_worn', 23.65, 14.6, 0, -PI / 2, { coll: 2 });
+  spotFloor(19, 14.5, 0, 'tappeto del salotto'); spotFloor(15.2, 15.2, 0, 'angolo del salotto');
+  for (let i = 0; i < 3; i++) lollipop(0, 16.5 + i * .6, 15.6, 1.1 + i * .2, .25 + i * .05, [0xe03050, 0x30a0e0, 0xf0b020][i]);
+  cookieWall(0, 'z', 16, 21.5, 1.7, -1, .5); crunch(0, 17, 13.6);
   lamp(19, 12, 0);
-  // bagno
-  bathroom(0); lamp(16.5, 4, 0, 'ceil');
-  // ripostiglio / caldaia
-  OBJ.cart = cart(20.1, 1.1, 0);
-  OBJ.furnace = furnace(23.2, 1.0, 0);
-  P('steel_frame_shelves_01', 19.4, 2.3, 0, PI / 2, { s: .1, coll: 2 });
-  P('bleach_bottle', 19.4, 2.0, 0, 0, { y: .55, coll: 0 }); P('multi_cleaner_bottle', 19.4, 2.4, 0, 0, { y: 1.15, coll: 0 });
-  P('plastic_crate_02', 20.0, 7.5, 0, .2); P('trashbag', 19.6, 6.9, 0, 1, { coll: 0 });
-  const lk = P('painted_wooden_cabinet', 23.6, 6.6, 0, -PI / 2, { coll: 2 }); lk && addHide('armadio', lk, 0, 23.6, 6.6, -PI / 2 + PI, 'armadietto');
+  // --- dispensa: la gabbia ---
+  OBJ.cage = cage(16.6, 5.6, 0);
+  P('steel_frame_shelves_01', 14.45, 4.6, 0, PI / 2, { s: .1, coll: 2 });
+  for (let i = 0; i < 4; i++) jar(0, 14.45, .55 + Math.floor(i / 2) * .62, 4.1 + (i % 2) * .5);
+  P('wooden_bucket_01', 18.4, 1.0, 0, 0, { coll: 3 });
+  dispensaWindow();
+  lamp(16.5, 3, 0);
+  // --- laboratorio della strega ---
+  spotOn(P('WoodenTable_01', 21.5, 3.5, 0, PI / 2), 'tavolo delle pozioni');
+  cauldron(22.9, 1.1, 0);
+  const lk = P('painted_wooden_cabinet', 23.6, 6.6, 0, -PI / 2, { coll: 2 }); lk && addHide('armadio', lk, 0, 23.6, 6.6, PI / 2, 'armadietto');
+  for (let i = 0; i < 3; i++) jar(0, 21.3, .78, 3.0 + i * .3);
+  spotFloor(20, 7.2, 0, 'angolo del laboratorio'); crunch(0, 20.6, 5.4);
   lamp(21.5, 4, 0);
 
   // ---------- PRIMO PIANO ----------
-  // corridoio
-  P('ClassicNightstand_01', 8.32, 8, 1, PI / 2); P('vintage_oil_lamp', 8.32, 8, 1, 0, { y: .7, coll: 0 });
-  P('hanging_picture_frame_02', 8.12, 14, 1, PI / 2, { y: 1.5, coll: 0 }); P('wall_clock', 13.88, 15, 1, -PI / 2, { y: 1.9, coll: 0 });
-  lamp(11, 6, 1); lamp(11, 13, 1);
-  // camera 1
+  P('ClassicNightstand_01', 8.32, 8, 1, PI / 2); P('vintage_oil_lamp', 8.32, 7.8, 1, 0, { y: .7, coll: 0 });
+  OBJ.spots.push({ x: 8.32, z: 8.3, y: LV_Y[1] + .7, lv: 1, name: 'comodino del corridoio', top: true });
+  P('wall_clock', 13.88, 15, 1, -PI / 2, { y: 1.9, coll: 0 });
+  lamp(11, 6, 1); lamp(11, 13, 1); crunch(1, 10, 11);
+  // cameretta (si parte qui)
   const b1 = P('GothicBed_01', 3, 1.15, 1, 0, { coll: 3 }); b1 && addHide('letto', b1, 1, 3, 1.15, -PI / 2, 'letto');
-  P('ClassicNightstand_01', 4.3, .3, 1, 0); P('vintage_suitcase', 5.2, 2.3, 1, .4, { coll: 0 });
-  const c1 = P('GothicCabinet_01', 7.45, 6.6, 1, -PI / 2, { coll: 2 }); c1 && addHide('armadio', c1, 1, 7.45, 6.6, -PI / 2 + PI, 'armadio');
-  OBJ.drawers.cam1 = P('GothicCommode_01', .45, 6.8, 1, PI / 2);
+  spotOn(P('ClassicNightstand_01', 4.3, .3, 1, 0), 'comodino');
+  const c1 = P('GothicCabinet_01', 7.45, 6.6, 1, -PI / 2, { coll: 2 }); c1 && addHide('armadio', c1, 1, 7.45, 6.6, PI / 2, 'armadio');
+  lollipop(1, .5, 7.4, 1.2, .3, 0x30b0a0); gumdrop(1, 1.2, 7.4, .25, 0xf08030);
   lamp(4, 4, 1);
-  // camera 2
+  // stanza dei giocattoli
   const b2 = P('GothicBed_01', 2.2, 14.85, 1, PI, { coll: 3 }); b2 && addHide('letto', b2, 1, 2.2, 14.85, -PI / 2, 'letto');
-  const c2 = P('GothicCabinet_01', 7.45, 9.6, 1, -PI / 2, { coll: 2 }); c2 && addHide('armadio', c2, 1, 7.45, 9.6, -PI / 2 + PI, 'armadio');
-  P('vintage_wooden_drawer_01', .5, 10, 1, PI / 2); P('ClassicNightstand_01', 3.5, 15.7, 1, PI);
+  const c2 = P('GothicCabinet_01', 7.45, 9.6, 1, -PI / 2, { coll: 2 }); c2 && addHide('armadio', c2, 1, 7.45, 9.6, PI / 2, 'armadio');
+  spotOn(P('vintage_wooden_drawer_01', .5, 10, 1, PI / 2), 'cassettiera dei giocattoli');
+  spotFloor(4.5, 12.5, 1, 'pavimento dei giocattoli');
+  for (let i = 0; i < 4; i++) gumdrop(1, 3 + i * .5, 9.3, .15 + i * .03, [0xe04040, 0x40c040, 0x4060e0, 0xe0c040][i]);
+  cane(1, .5, 15.5, 1.8, PI / 4);
   lamp(4, 12, 1);
-  // bagno di sopra
-  bathroom(1); lamp(16.5, 4, 1);
-  // camera 3
-  const b3 = P('GothicBed_01', 22.6, 1.15, 1, 0, { coll: 3 }); b3 && addHide('letto', b3, 1, 22.6, 1.15, PI / 2, 'letto');
-  const c3 = P('painted_wooden_cabinet', 23.6, 5.8, 1, -PI / 2, { coll: 2 }); c3 && addHide('armadio', c3, 1, 23.6, 5.8, -PI / 2 + PI, 'armadio');
-  P('standing_picture_frame_01', 21, .3, 1, 0, { y: .7, coll: 0 });
+  // bagno (acqua per il forno)
+  OBJ.tub = tub(1); lamp(16.5, 4, 1); spotFloor(15.4, 3.5, 1, 'pavimento del bagno');
+  // ripostiglio
+  const b3 = P('GothicBed_01', 22.6, 1.15, 1, 0, { coll: 3 }); b3 && addHide('letto', b3, 1, 22.6, 1.15, PI / 2, 'brandina');
+  P('vintage_suitcase', 20, 7.3, 1, .4);
+  spotFloor(21.5, 5.5, 1, 'ripostiglio'); crunch(1, 21, 3.6);
   lamp(21.5, 4, 1);
-  // camera della Signora
-  const b4 = P('GothicBed_01', 21, 14.85, 1, PI, { coll: 3 }); b4 && addHide('letto', b4, 1, 21, 14.85, -PI / 2, 'letto');
+  // camera della strega
+  const b4 = P('GothicBed_01', 21, 14.85, 1, PI, { coll: 3 }); b4 && addHide('letto', b4, 1, 21, 14.85, -PI / 2, 'letto della strega');
   P('Rockingchair_01', 16, 9.2, 1, PI * .8);
-  for (let i = 0; i < 2; i++) P('vintage_suitcase', 14.6 + (i % 2) * .5, 15.4 - Math.floor(i / 2) * .05, 1, i * .7, { y: Math.floor(i / 2) * .32, coll: i ? 0 : 3 });
-  P('GothicCommode_01', 18, 15.55, 1, PI); P('vintage_oil_lamp', 18, 15.55, 1, 0, { y: 1.34, coll: 0 });
+  spotOn(P('GothicCommode_01', 18, 15.55, 1, PI), 'cassettone della strega');
+  spotFloor(23, 10, 1, 'camera della strega');
+  for (let i = 0; i < 5; i++) cupcake(1, 15 + i * .35, 0, 15.5, 1.3);
   lamp(19, 12, 1);
+  flushCandy();
 }
 
-// ---------- oggetti procedurali ----------
-function phone(x, z, lv) {
-  const g = new THREE.Group(); g.position.set(x, LV_Y[lv] + .95, z);
-  const blk = lam(0x141414), cre = lam(0x2a2420);
-  box(.22, .09, .18, blk, 0, .045, 0, g); box(.24, .05, .06, cre, 0, .12, 0, g);
-  const dial = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .01, 14), lam(0xc8b890)); dial.position.set(0, .095, .03); g.add(dial);
-  H.group.add(g); OBJ.phone = { g, x, z, lv };
-}
-function cart(x, z, lv) {
+// ---------- VIE DI FUGA ----------
+function oven(x, z, lv) {
   const g = new THREE.Group(); g.position.set(x, LV_Y[lv], z);
-  const yel = lam(0xd8b020), gr = lam(0x303030), blue = lam(0x2050a0);
-  box(.9, .05, .55, yel, 0, .35, 0, g); box(.9, .05, .55, yel, 0, .85, 0, g);
-  for (const [a, b] of [[-.42, -.25], [.42, -.25], [-.42, .25], [.42, .25]]) { box(.04, .85, .04, gr, a, .42, b, g); const w = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .04, 10), gr); w.rotation.z = PI / 2; w.position.set(a, .06, b); g.add(w); }
-  const bucket = new THREE.Mesh(new THREE.CylinderGeometry(.18, .15, .3, 14), blue); bucket.position.set(-.2, .53, 0); g.add(bucket);
-  const water = new THREE.Mesh(new THREE.CircleGeometry(.16, 14), lam(0x6a3428)); water.rotation.x = -PI / 2; water.position.set(-.2, .64, 0); g.add(water);
-  // mocio
-  const mop = new THREE.Group(); mop.position.set(-.2, .55, 0); mop.rotation.z = .25;
-  box(.03, 1.3, .03, lam(0x9a8a70), 0, .65, 0, mop); const head = new THREE.Mesh(new THREE.CylinderGeometry(.09, .12, .14, 10), lam(0xd8d0c0)); mop.add(head);
-  g.add(mop);
-  // sacchi neri arrotolati
-  for (let i = 0; i < 3; i++) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .3, 10), lam(0x111111)); r.rotation.z = PI / 2; r.position.set(.2, .93 + i * .1, -.05); g.add(r); }
-  H.group.add(g); coll(lv, x - .5, z - .32, x + .5, z + .32);
-  it(g, { kind: 'cart' }); g.userData.mop = mop;
-  return g;
+  const brick = texMat('candy_ginger', 1, 0xc08060), icing = lam(0xf4ece0), black = lam(0x140c0a);
+  const fireM = new THREE.MeshBasicMaterial({ color: 0xff7020 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.6, 2.6), brick); body.position.y = 1.3; g.add(body);
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(.04, 1.0, 1.3), black); mouth.position.set(.76, .95, 0); g.add(mouth);
+  const fire = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .75), fireM); fire.rotation.y = PI / 2; fire.position.set(.785, .8, 0); g.add(fire);
+  for (let i = 0; i < 9; i++) { const d = new THREE.Mesh(new THREE.CapsuleGeometry(.05, .1 + Math.random() * .3, 3, 6), icing); d.position.set(.77, 1.45 - Math.random() * .1, -.6 + i * .15); g.add(d); }
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.6, .12, 2.7), icing); top.position.y = 2.62; g.add(top);
+  const chim = new THREE.Mesh(new THREE.BoxGeometry(.8, WALL_H[lv] - 2.6, .8), brick); chim.position.set(-.3, 2.6 + (WALL_H[lv] - 2.6) / 2, 0); g.add(chim);
+  const light = new THREE.PointLight(0xff6a20, 3, 6, 1.6); light.position.set(1.4, 1, 0); g.add(light);
+  H.group.add(g); coll(lv, x - .75, z - 1.3, x + .75, z + 1.3);
+  it(g, { kind: 'oven' }); cullAdd(g, lv, x, z, 1.5);
+  return { g, fire, fireM, light, on: true, rope: false, x: x + 1.4, z, lv };
 }
-function furnace(x, z, lv) {
+function cage(x, z, lv) {
   const g = new THREE.Group(); g.position.set(x, LV_Y[lv], z);
-  const iron = lam(0x2a2826), rust = lam(0x4a2a1a), glowM = new THREE.MeshBasicMaterial({ color: 0x220800 });
-  box(1.3, 1.5, 1.1, iron, 0, .75, 0, g);
-  box(1.36, .1, 1.16, rust, 0, 1.5, 0, g); box(1.36, .1, 1.16, rust, 0, .05, 0, g);
-  const pipe = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, 1.6, 10), iron); pipe.position.set(.3, 2.3, .2); g.add(pipe);
-  // portello
-  const hatch = new THREE.Group(); hatch.position.set(-.35, .8, .56); g.add(hatch);
-  const door = box(.7, .55, .05, rust, .35, 0, 0, hatch);
-  const glow = box(.6, .45, .02, glowM, 0, .8, .545, g);
-  for (let i = 0; i < 4; i++) box(.06, .3, .02, lam(0x111111), -.2 + i * .13, .8, .575, g);
-  H.group.add(g); coll(lv, x - .7, z - .6, x + .7, z + .6);
-  it(g, { kind: 'furnace' }); g.userData = { ...g.userData, hatch, glow, glowM, door };
-  const fl = new THREE.PointLight(0xff6a20, 0, 5, 2); fl.position.set(0, .9, 1); g.add(fl); g.userData.fl = fl;
-  return g;
+  const red = C(0xd02030), wh = C(0xf8f2ea), bars = [];
+  const W = 1.8, D = 1.4, Hh = 1.7;
+  const bar = (bx, bz) => { const b = new THREE.CylinderGeometry(.03, .03, Hh, 6); b.translate(bx, Hh / 2, bz); bars.push(paint(b, (v, o) => o.copy(Math.floor(v.y * 10) % 2 ? red : wh))); };
+  for (let i = 0; i <= 8; i++) { bar(-W / 2 + i / 8 * W, D / 2); if (i < 1 || i > 6) bar(-W / 2 + i / 8 * W, -D / 2); }
+  for (let i = 1; i < 6; i++) for (const side of [-1, 1]) bar(side * W / 2, -D / 2 + i / 6 * D);
+  for (const yy of [0.02, Hh]) { const f = new THREE.BoxGeometry(W + .1, .06, D + .1); f.translate(0, yy, 0); bars.push(paint(f, (v, o) => o.set(0x5a3018))); }
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  g.add(new THREE.Mesh(mergeGeometries(bars), mat));
+  // porta (lato -z) con lucchetto
+  const doorG = new THREE.Group(); doorG.position.set(-W / 2 + 1 / 8 * W + .02, 0, -D / 2); g.add(doorG);
+  const db = [];
+  for (let i = 0; i < 6; i++) { const b = new THREE.CylinderGeometry(.032, .032, Hh - .1, 6); b.translate(i * W / 8 * .95, Hh / 2, 0); db.push(paint(b, (v, o) => o.copy(Math.floor(v.y * 10) % 2 ? red : wh))); }
+  for (const yy of [.3, 1.4]) { const b = new THREE.BoxGeometry(W * 5 / 8, .04, .04); b.translate(W * 5 / 16 * .95, yy, 0); db.push(paint(b, (v, o) => o.set(0x5a3018))); }
+  doorG.add(new THREE.Mesh(mergeGeometries(db), mat));
+  const lock = new THREE.Group(); lock.position.set(W * 5 / 8 * .95, .9, -.06); doorG.add(lock);
+  lock.add(new THREE.Mesh(new THREE.BoxGeometry(.16, .14, .06), lam(0x8a6a20, 0x201000)));
+  const sh = new THREE.Mesh(new THREE.TorusGeometry(.05, .012, 6, 10, PI), lam(0x9a9a9a)); sh.position.y = .07; lock.add(sh);
+  H.group.add(g); const box = [x - W / 2 - .06, z - D / 2 - .06, x + W / 2 + .06, z + D / 2 + .06]; coll(lv, ...box);
+  it(g, { kind: 'cage' }); cullAdd(g, lv, x, z, 1.2);
+  return { g, doorG, lock, open: false, x, z: z - D / 2 - .8, lv, cx: x, cz: z, box };
 }
-function bathroom(lv) {
-  const y = LV_Y[lv], white = lam(0xd8d4c8), steel = lam(0x8a8a88);
-  // vasca lungo il muro sud
+function dispensaWindow() {
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.6, .5), new THREE.MeshBasicMaterial({ visible: false }));
+  hit.position.set(16.5, 1.55, .3); H.group.add(hit); hit.userData.it = { kind: 'window' }; H.its.push(hit);
+  const ladder = new THREE.Group(); ladder.visible = false; ladder.position.set(16.5, 0, .55); ladder.rotation.x = .22;
+  const wood = lam(0x9a7040);
+  for (const sx of [-.25, .25]) { const r = new THREE.Mesh(new THREE.BoxGeometry(.06, 2.1, .06), wood); r.position.set(sx, 1.05, 0); ladder.add(r); }
+  for (let i = 0; i < 6; i++) { const r = new THREE.Mesh(new THREE.BoxGeometry(.5, .05, .05), wood); r.position.set(0, .25 + i * .33, 0); ladder.add(r); }
+  H.group.add(ladder);
+  OBJ.win = { hit, ladder, placed: false, x: 16.5, z: 1.2, lv: 0 };
+}
+function tub(lv) {
+  const y = LV_Y[lv], white = lam(0xf4e8e8);
   const t = new THREE.Group(); t.position.set(16.6, y, 7.45);
-  box(2.6, .55, .08, white, 0, .275, -.38, t); box(2.6, .55, .08, white, 0, .275, .38, t); box(.08, .55, .84, white, -1.26, .275, 0, t); box(.08, .55, .84, white, 1.26, .275, 0, t); box(2.5, .06, .7, white, 0, .1, 0, t);
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(2.45, .68), new THREE.MeshLambertMaterial({ color: lv ? 0x4a0806 : 0x6a7a78, transparent: true, opacity: .85 })); water.rotation.x = -PI / 2; water.position.y = .42; t.add(water);
-  H.group.add(t); coll(lv, 15.3, 7.0, 17.9, 7.9);
-  const tc = { x: 16.6, z: 7.45 }; OBJ['tub' + lv] = tc;
-  // lavandino + specchio
-  box(.6, .15, .45, white, 15.2, y + .85, .35); box(.12, .8, .12, white, 15.2, y + .4, .3);
-  const mir = new THREE.Mesh(new THREE.PlaneGeometry(.55, .7), new THREE.MeshLambertMaterial({ color: 0x5a6468, emissive: 0x0a0c0e })); mir.position.set(15.2, y + 1.55, .11); H.group.add(mir);
+  const box = (w, h, d, x, yy, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), white); b.position.set(x, yy, z); t.add(b); };
+  box(2.6, .55, .08, 0, .275, -.38); box(2.6, .55, .08, 0, .275, .38); box(.08, .55, .84, -1.26, .275, 0); box(.08, .55, .84, 1.26, .275, 0); box(2.5, .06, .7, 0, .1, 0);
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(2.45, .68), new THREE.MeshLambertMaterial({ color: 0xc87090, transparent: true, opacity: .85 })); water.rotation.x = -PI / 2; water.position.y = .42; t.add(water);
+  H.group.add(t); coll(lv, 15.3, 7.0, 17.9, 7.9); it(t, { kind: 'tub' }); cullAdd(t, lv, 16.6, 7.45, 1.4);
+  const s = new THREE.Mesh(new THREE.BoxGeometry(.6, .15, .45), white); s.position.set(15.2, y + .85, .35); H.group.add(s); cullAdd(s, lv, 15.2, .35);
   coll(lv, 14.85, .1, 15.55, .6);
-  // wc
-  box(.4, .4, .55, white, 17.2, y + .2, .4); box(.42, .5, .18, white, 17.2, y + .65, .15); coll(lv, 16.95, .1, 17.45, .7);
-  // rubinetto che gocciola
-  OBJ['drip' + lv] = { x: 15.2, y: y + .9, z: .35, lv };
-  if (!lv) place('rubber_duck_toy', 16.2, 7.45, lv, .6, { y: .43, coll: 0 });
+  OBJ.drip = { x: 15.2, y: y + .9, z: .35, lv };
+  return { x: 16.6, z: 6.6, lv };
+}
+function cauldron(x, z, lv) {
+  const g = new THREE.Group(); g.position.set(x, LV_Y[lv], z);
+  const pot = new THREE.Mesh(new THREE.SphereGeometry(.55, 16, 10, 0, PI * 2, PI * .3, PI * .7), lam(0x1a1a1a)); pot.position.y = .55; g.add(pot);
+  const goo = new THREE.Mesh(new THREE.CircleGeometry(.45, 16), new THREE.MeshBasicMaterial({ color: 0x60e040 })); goo.rotation.x = -PI / 2; goo.position.y = .82; g.add(goo);
+  H.group.add(g); coll(lv, x - .6, z - .6, x + .6, z + .6); cullAdd(g, lv, x, z, .6);
+}
+const DOOR_HC = 2.15 / 2;
+function frontLocks() {
+  const d = H.doors.d_front, cols = [0xe02030, 0x30c040, 0x3050e0];
+  OBJ.locks = cols.map((c, i) => {
+    const l = new THREE.Group();
+    l.add(new THREE.Mesh(new THREE.BoxGeometry(.16, .16, .08), new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: .3 })));
+    const sh = new THREE.Mesh(new THREE.TorusGeometry(.055, .014, 6, 10, PI), lam(0xdddddd)); sh.position.y = .08; l.add(sh);
+    const l2 = l.clone();
+    l.position.set(.3, .45 - i * .4, .07); l2.position.set(.3, .45 - i * .4, -.07);
+    d.leaf.add(l); d.leaf.add(l2);
+    return { mesh: l, mesh2: l2, color: ['rossa', 'verde', 'blu'][i], key: ['k_r', 'k_g', 'k_b'][i], done: false };
+  });
 }
 
-// ---------- SANGUE ----------
-const BT = [];
-function bloodTex(seed, kind) {
-  let s = seed * 9301 + 49297; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-  const c = document.createElement('canvas'), N = 256; c.width = c.height = N; const x = c.getContext('2d');
-  const col = (a) => `rgba(${70 + rnd() * 40 | 0},${rnd() * 6 | 0},${rnd() * 6 | 0},${a})`;
-  x.globalCompositeOperation = 'source-over';
-  if (kind === 'pool') {
-    for (let i = 0; i < 26; i++) { const a = rnd() * PI * 2, r = rnd() * 60; x.fillStyle = col(.9); x.beginPath(); x.arc(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 25 + rnd() * 40, 0, PI * 2); x.fill(); }
-    x.fillStyle = 'rgba(30,0,0,.45)'; for (let i = 0; i < 10; i++) { x.beginPath(); x.arc(128 + (rnd() - .5) * 80, 128 + (rnd() - .5) * 80, 10 + rnd() * 20, 0, PI * 2); x.fill(); }
-  } else if (kind === 'smear') {
-    x.lineCap = 'round';
-    for (let i = 0; i < 7; i++) { x.strokeStyle = col(.55 + rnd() * .3); x.lineWidth = 12 + rnd() * 26; x.beginPath(); x.moveTo(30 + rnd() * 30, 60 + rnd() * 140); x.bezierCurveTo(100, 40 + rnd() * 170, 160, 40 + rnd() * 170, 230 - rnd() * 20, 70 + rnd() * 120); x.stroke(); }
-  } else { // schizzi
-    x.fillStyle = col(.95); x.beginPath(); x.arc(128, 128, 30 + rnd() * 20, 0, PI * 2); x.fill();
-    for (let i = 0; i < 70; i++) { const a = rnd() * PI * 2, r = 30 + rnd() * 95, rr = 1 + rnd() * 7 * (1 - r / 130); x.fillStyle = col(.9); x.beginPath(); x.arc(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, rr, 0, PI * 2); x.fill(); }
-    for (let i = 0; i < 9; i++) { const a = rnd() * PI * 2; x.strokeStyle = col(.8); x.lineWidth = 3 + rnd() * 6; x.beginPath(); x.moveTo(128, 128); x.lineTo(128 + Math.cos(a) * (60 + rnd() * 60), 128 + Math.sin(a) * (60 + rnd() * 60)); x.stroke(); }
-  }
-  // lucidità: bordo più scuro
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+// ---------- OGGETTI ----------
+export const ITEM_DEF = {
+  k_r: { name: 'chiave rossa', make: () => keyMesh(0xe02030) },
+  k_g: { name: 'chiave verde', make: () => keyMesh(0x30c040) },
+  k_b: { name: 'chiave blu', make: () => keyMesh(0x3050e0) },
+  hammer: { name: 'martello', make: hammerMesh },
+  bucket: { name: 'secchio', make: () => bucketMesh(false) },
+  rope: { name: 'corda di liquirizia', make: ropeMesh },
+  ladder: { name: 'scaletta', make: ladderMesh, floor: true },
+};
+function keyMesh(c) {
+  const g = new THREE.Group(), m = new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: .45 });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.05, .016, 6, 12), m); ring.position.x = -.08; g.add(ring);
+  const sh = new THREE.Mesh(new THREE.BoxGeometry(.16, .025, .025), m); sh.position.x = .05; g.add(sh);
+  const t1 = new THREE.Mesh(new THREE.BoxGeometry(.025, .05, .025), m); t1.position.set(.11, -.03, 0); g.add(t1);
+  const k = new THREE.Group(); g.rotation.x = PI / 2; g.position.y = .02; k.add(g); return k;
 }
-function bloodMat(kind, i) {
-  const k = kind + (i % 3); if (!BT[k]) BT[k] = bloodTex(i * 17 + kind.length, kind);
-  return new THREE.MeshLambertMaterial({ map: BT[k], transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+function hammerMesh() {
+  const g = new THREE.Group();
+  const h = new THREE.Mesh(new THREE.CylinderGeometry(.018, .02, .38, 6), lam(0x8a5a30)); h.rotation.z = PI / 2; h.position.y = .03; g.add(h);
+  const hd = new THREE.Mesh(new THREE.BoxGeometry(.06, .06, .14), lam(0x707478)); hd.position.set(.19, .03, 0); g.add(hd);
+  return g;
 }
-export function decal(x, z, lv, size, kind = 'splat', i = 0, wall = null) {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), bloodMat(kind, i));
-  if (wall) { m.position.set(x, LV_Y[lv] + wall.y, z); m.rotation.y = wall.yaw; }
-  else { m.rotation.x = -PI / 2; m.rotation.z = Math.random() * PI * 2; m.position.set(x, LV_Y[lv] + .012 + Math.random() * .004, z); }
-  m.renderOrder = 2; H.group.add(m); return m;
+function bucketMesh(full) {
+  const g = new THREE.Group();
+  const b = new THREE.Mesh(new THREE.CylinderGeometry(.13, .1, .22, 12, 1, true), new THREE.MeshLambertMaterial({ color: 0x4080c0, side: THREE.DoubleSide })); b.position.y = .11; g.add(b);
+  const bt = new THREE.Mesh(new THREE.CircleGeometry(.1, 12), lam(0x305f90)); bt.rotation.x = -PI / 2; bt.position.y = .005; g.add(bt);
+  const w = new THREE.Mesh(new THREE.CircleGeometry(.12, 12), new THREE.MeshLambertMaterial({ color: 0xd080a0 })); w.rotation.x = -PI / 2; w.position.y = .17; w.visible = !!full; g.add(w); g.userData.water = w;
+  const hd = new THREE.Mesh(new THREE.TorusGeometry(.12, .008, 4, 12, PI), lam(0x888888)); hd.position.y = .22; g.add(hd);
+  return g;
 }
+function ropeMesh() {
+  const g = new THREE.Group(), m = texMat('candy_licorice', 1, 0xffffff);
+  for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(.11 - i * .005, .018, 6, 16), m); t.rotation.x = PI / 2; t.position.y = .02 + i * .03; g.add(t); }
+  return g;
+}
+function ladderMesh() {
+  const g = new THREE.Group(), wood = lam(0x9a7040);
+  for (const sx of [-.2, .2]) { const r = new THREE.Mesh(new THREE.BoxGeometry(.05, .05, 1.8), wood); r.position.set(sx, .03, 0); g.add(r); }
+  for (let i = 0; i < 6; i++) { const r = new THREE.Mesh(new THREE.BoxGeometry(.4, .04, .04), wood); r.position.set(0, .03, -.75 + i * .3); g.add(r); }
+  return g;
+}
+export function spawnItem(id, x, y, z, lv, rot = Math.random() * PI, full = false) {
+  const m = id === 'bucket' ? bucketMesh(full) : ITEM_DEF[id].make(); m.position.set(x, y + .01, z); m.rotation.y += rot;
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0xfff0b0, transparent: true, opacity: .22, depthWrite: false, blending: THREE.AdditiveBlending }));
+  glow.scale.setScalar(id === 'ladder' ? 1 : .4); glow.position.y = .1; m.add(glow);
+  const hb = new THREE.Mesh(new THREE.BoxGeometry(id === 'ladder' ? 1 : .5, .4, id === 'ladder' ? 1.9 : .5), new THREE.MeshBasicMaterial({ visible: false })); hb.position.y = .12; m.add(hb);
+  H.group.add(m);
+  const item = { id, mesh: m, x, z, lv, full };
+  it(m, { kind: 'item', item }); OBJ.items.push(item);
+  return item;
+}
+export function removeItem(item) {
+  H.group.remove(item.mesh); H.its = H.its.filter(mm => mm.userData.it?.item !== item); OBJ.items = OBJ.items.filter(i => i !== item);
+}
+export function viewMesh(id, full) { return id === 'bucket' ? bucketMesh(full) : ITEM_DEF[id].make(); }
 
-// ---------- CORPI (squartati) ----------
-const flesh = new THREE.MeshLambertMaterial({ color: 0x7a1010, emissive: 0x1a0000 });
-const boneM = new THREE.MeshLambertMaterial({ color: 0xd8ccb0 });
-function chunk(r) {
-  const g = new THREE.IcosahedronGeometry(r, 1), p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) { const k = .7 + Math.random() * .5; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * .6, p.getZ(i) * k); }
-  g.computeVertexNormals(); return new THREE.Mesh(g, flesh);
+export function scatterItems(rnd = Math.random) {
+  for (const i of [...OBJ.items]) removeItem(i);
+  const order = OBJ.spots.map((s, i) => i).sort(() => rnd() - .5);
+  const used = new Set();
+  const take = floorOnly => { const k = order.find(i => !used.has(i) && (!floorOnly || OBJ.spots[i].floor)); if (k === undefined) return null; used.add(k); return OBJ.spots[k]; };
+  for (const id of ['ladder', 'k_r', 'k_g', 'k_b', 'hammer', 'bucket', 'rope']) {
+    const s = take(!!ITEM_DEF[id].floor); if (!s) continue;
+    spawnItem(id, s.x + (rnd() - .5) * (s.floor ? .4 : .2), s.y, s.z + (rnd() - .5) * (s.floor ? .4 : .2), s.lv);
+  }
 }
-export async function spawnBody(v, x, z, lv, yaw) {
-  const ch = await makeChar({ ...v, cloth: 0xb08080, skin: 0xd0b0a8 });
-  ch.pose('Death01', 2.3);
-  // arti strappati: ossa a scala zero + moncherini
-  const miss = v.body === 'F' ? ['lowerarm_r', 'calf_l'] : ['lowerarm_l', 'calf_r'];
-  for (const b of miss) {
-    const bone = ch.bones[b]; if (!bone) continue;
-    bone.scale.setScalar(.001);
-    const st = chunk(.07); bone.parent.add(st); st.position.copy(bone.position).multiplyScalar(1); st.scale.setScalar(1 / Math.max(.001, bone.parent.getWorldScale(new THREE.Vector3()).x));
-  }
-  ch.mixer.update(0);
-  ch.grp.position.set(x, LV_Y[lv] + .02, z); ch.grp.rotation.y = yaw;
-  H.group.add(ch.grp);
-  // pozza e pezzi
-  const pool = decal(x, z, lv, 2.4, 'pool', Math.floor(Math.random() * 3));
-  const bits = new THREE.Group(); bits.position.set(x, LV_Y[lv], z);
-  for (let i = 0; i < 7; i++) { const c = chunk(.05 + Math.random() * .06); c.position.set((Math.random() - .5) * 1.6, .03, (Math.random() - .5) * 1.6); c.rotation.y = Math.random() * 6; bits.add(c); }
-  for (let i = 0; i < 2; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(.015, .02, .3, 6), boneM); b.rotation.set(PI / 2, 0, Math.random() * 6); b.position.set((Math.random() - .5) * 1.2, .03, (Math.random() - .5) * 1.2); bits.add(b); }
-  H.group.add(bits);
-  const body = { ch, x, z, lv, pool, bits, done: false, v };
-  bits.traverse(c => { if (c.isMesh) { c.userData.it = { kind: 'body', body }; H.its.push(c); } });
-  // area cliccabile più grande (il corpo è basso)
-  const hit = new THREE.Mesh(new THREE.BoxGeometry(1.6, .5, 1.6), new THREE.MeshBasicMaterial({ visible: false }));
-  hit.position.set(x, LV_Y[lv] + .25, z); H.group.add(hit); hit.userData.it = { kind: 'body', body }; H.its.push(hit); body.hit = hit;
-  OBJ.bodies.push(body);
-  return body;
-}
-export function removeBody(b) {
-  b.done = true; for (const o of [b.ch.grp, b.bits, b.hit]) { H.group.remove(o); }
-  H.its = H.its.filter(m => !(m.userData.it && m.userData.it.body === b));
-  b.pool.material.opacity = .35; // resta un alone: va pulito come macchia
-}
-
-// ---------- REGISTA DELLA NOTTE ----------
-export async function setupNight(N, rnd = Math.random) {
-  // pulizia precedente
-  for (const s of OBJ.stains) H.group.remove(s.mesh);
-  for (const b of OBJ.bodies) { if (!b.done) removeBody(b); H.group.remove(b.pool); }
-  for (const d of OBJ.decor) H.group.remove(d);
-  if (OBJ.key) H.group.remove(OBJ.key.mesh);
-  H.its = H.its.filter(m => { const t = m.userData.it; return !(t && (t.kind === 'stain' || t.kind === 'body' || t.kind === 'key')); });
-  OBJ.stains = []; OBJ.bodies = []; OBJ.decor = []; OBJ.key = null;
-  // corpi
-  for (const v of N.victims) {
-    let p;
-    if (v.room === 'bagno1' && OBJ.tub1) p = { x: OBJ.tub1.x - 1.5, z: OBJ.tub1.z - 1.2, lv: 1 };
-    else p = randomPointIn(v.room, .9, 60, rnd);
-    await spawnBody(v, p.x, p.z, p.lv, rnd() * PI * 2);
-  }
-  // macchie da pulire: nelle stanze del delitto e la scia
-  const where = [...N.rooms, ...N.rooms, ...N.trail];
-  for (let i = 0; i < N.stains; i++) {
-    const room = where[i % where.length], p = randomPointIn(room, .35, 40, rnd);
-    const kind = i % 3 === 0 ? 'smear' : 'splat';
-    const mesh = decal(p.x, p.z, p.lv, kind === 'smear' ? 1.5 : 1.1, kind, i);
-    const st = { mesh, x: p.x, z: p.z, lv: p.lv, amt: 1, room };
-    mesh.userData.it = { kind: 'stain', stain: st }; H.its.push(mesh);
-    OBJ.stains.push(st);
-  }
-  // decorazioni macabre (non obbligatorie): sangue secco nella tana, impronte sulle pareti
-  for (let i = 0; i < 6; i++) { const p = randomPointIn('tana', .3, 30, rnd); OBJ.decor.push(decal(p.x, p.z, 1, .8 + rnd() * .8, 'splat', i + 5)); }
-  OBJ.decor.push(decal(14.11, 12, 1, 1.2, 'smear', 2, { y: 1.1, yaw: -PI / 2 }));
-  // chiave
-  if (N.locked) {
-    const d = H.doors[N.locked.door]; d.locked = true;
-    const dr = OBJ.drawers[N.locked.key];
-    let x, z, y, lv;
-    if (dr) { const b = dr.userData.box; x = (b.min.x + b.max.x) / 2; z = (b.min.z + b.max.z) / 2; y = b.max.y + .02; lv = dr.userData.lv; }
-    else { const p = randomPointIn(N.locked.key, .3); x = p.x; z = p.z; lv = p.lv; y = LV_Y[lv] + .02; }
-    const g = new THREE.Group(); g.position.set(x, y, z);
-    const gold = new THREE.MeshLambertMaterial({ color: 0xd0a040, emissive: 0x302008 });
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(.04, .01, 6, 12), gold); ring.rotation.x = PI / 2; g.add(ring);
-    const shaft = new THREE.Mesh(new THREE.BoxGeometry(.14, .012, .02), gold); shaft.position.x = .1; g.add(shaft);
-    const tag = new THREE.Mesh(new THREE.BoxGeometry(.06, .005, .09), new THREE.MeshLambertMaterial({ color: 0xd8c8a0 })); tag.position.set(-.07, 0, .03); g.add(tag);
-    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0xffd080, transparent: true, opacity: .25, depthWrite: false, blending: THREE.AdditiveBlending })); halo.scale.setScalar(.25); g.add(halo);
-    const hb = new THREE.Mesh(new THREE.BoxGeometry(.4, .3, .4), new THREE.MeshBasicMaterial({ visible: false })); g.add(hb);
-    H.group.add(g); OBJ.key = { mesh: g, door: d, name: N.locked.keyName };
-    it(g, { kind: 'key', key: OBJ.key });
-  }
+export function resetEscapes() {
+  for (const l of OBJ.locks) { l.done = false; l.mesh.visible = l.mesh2.visible = true; }
+  const o = OBJ.oven; o.on = true; o.fire.visible = true; o.light.intensity = 3; o.rope = false;
+  const c = OBJ.cage; c.open = false; c.doorG.rotation.y = 0; c.lock.visible = true;
+  OBJ.win.placed = false; OBJ.win.ladder.visible = false;
 }

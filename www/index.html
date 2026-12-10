@@ -2,7 +2,7 @@
 <html lang="it"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>CHECK-OUT</title>
+<title>Casa di Zucchero</title>
 <style>
 @font-face{font-family:Fell;src:url(fonts/IMFeENrm28P.ttf)}
 @font-face{font-family:Elite;src:url(fonts/SpecialElite-Regular.ttf)}
@@ -37,6 +37,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #bRun{right:calc(132px + env(safe-area-inset-right));bottom:14px;width:62px;height:62px}
 #bCro{right:calc(26px + env(safe-area-inset-right));bottom:126px;width:62px;height:62px}
 #bTor{right:calc(100px + env(safe-area-inset-right));bottom:96px;width:56px;height:56px}
+#bDrop{right:calc(200px + env(safe-area-inset-right));bottom:20px;width:58px;height:58px;display:none}
+#obj .hand{margin-top:4px;color:#f0d890}
 #bPause{right:calc(12px + env(safe-area-inset-right));top:8px;width:46px;height:46px;font-size:18px;border-radius:8px}
 #stick{position:absolute;left:calc(40px + env(safe-area-inset-left));bottom:30px;width:130px;height:130px;border-radius:50%;border:2px solid rgba(232,220,200,.18);background:rgba(0,0,0,.18)}
 #knob{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(232,220,200,.3)}
@@ -50,7 +52,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .scr p{max-width:640px;font-size:16px;line-height:1.55;white-space:pre-line;margin:6px 0}
 .big{pointer-events:auto;margin:8px;padding:12px 26px;font-family:Elite;font-size:17px;background:#1a1410;color:#f0d890;border:1px solid #6a5a3a;border-radius:3px}
 .small{font-size:12px;color:#8a7a60;margin-top:14px}
-#title{background:radial-gradient(ellipse at center,#1a0e0a 0,#000 75%)}
+#title,#who{background:radial-gradient(ellipse at center,#2a0e1a 0,#000 75%)}
 #title .tag{font-size:14px;color:#a89070;margin:6px 0 22px}
 #cams{position:fixed;inset:0;z-index:9;pointer-events:none;display:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 2px,rgba(0,0,0,0) 2px 4px)}
 #cams .rec{position:absolute;left:20px;top:14px;font-family:VT;font-size:26px;color:#e03020}
@@ -69,24 +71,26 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="cams"><div class="rec">● REC</div><div class="ts" id="camTs"></div><div class="lb" id="camLb"></div><div class="sk" id="camSkip">salta ›</div></div>
 <div id="hud">
   <div id="obj"></div>
-  <div id="compass"><svg id="arrow" viewBox="0 0 40 40"><path d="M20 3 L31 30 L20 23 L9 30 Z" fill="#f0d890" stroke="#000" stroke-width="2"/></svg><div id="cdist"></div></div>
+  <div id="compass" style="display:none"><svg id="arrow" viewBox="0 0 40 40"><path d="M20 3 L31 30 L20 23 L9 30 Z" fill="#f0d890" stroke="#000" stroke-width="2"/></svg><div id="cdist"></div></div>
   <div id="clock">00:00</div><div id="strikes"></div>
   <div id="hint"></div><div id="dot"></div>
   <svg id="ring" viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" stroke="rgba(255,255,255,.2)" stroke-width="4" fill="none"/><circle id="ringP" cx="23" cy="23" r="19" stroke="#f0d890" stroke-width="4" fill="none" stroke-dasharray="119.4" stroke-dashoffset="119.4" transform="rotate(-90 23 23)"/></svg>
   <div id="prompt"></div><div id="toast"></div><div id="stam"><i></i></div>
   <div id="stick"><div id="knob"></div></div>
-  <div class="btn" id="bAct">AZIONE</div><div class="btn" id="bRun">CORRI</div><div class="btn" id="bCro">GIÙ</div><div class="btn" id="bTor">LUCE</div><div class="btn" id="bPause">II</div>
+  <div class="btn" id="bAct">AZIONE</div><div class="btn" id="bRun">CORRI</div><div class="btn" id="bCro">GIÙ</div><div class="btn" id="bTor">LUCE</div><div class="btn" id="bPause">II</div><div class="btn" id="bDrop">LASCIA</div>
 </div>
-<div class="ov scr" id="title"><h1>CHECK-OUT</h1><div class="tag">Villa Serena · pulizie notturne</div>
-  <button class="big" id="bNew">Nuova partita</button><button class="big" id="bCont" style="display:none">Continua</button>
+<div class="ov scr" id="title"><h1>Casa di Zucchero</h1><div class="tag">Scappa dalla strega</div>
+  <button class="big" id="bNew">Nuova partita</button><div class="small" id="ends"></div>
   <div class="small">Cuffie consigliate · Creato da AgonyApp</div></div>
+<div class="ov scr" id="who"><h2>Chi sei?</h2><div><button class="big" id="bGretel">Gretel</button><button class="big" id="bHansel">Hansel</button></div><p class="small">L’altro è chiuso nella gabbia.</p></div>
 <div class="ov scr" id="card"><h2 id="cardT"></h2><p id="cardS"></p><button class="big" id="cardB">Avanti</button></div>
 <div class="ov scr" id="pause"><h2>Pausa</h2>
   <button class="big" id="pRes">Riprendi</button>
   <button class="big" id="pQual">Qualità: media</button>
   <button class="big" id="pSens">Sensibilità: 1.0</button>
-  <button class="big" id="pQuit">Menu principale</button></div>
+  <button class="big" id="pQuit">Menu principale</button>
+  <div class="small">Creato da AgonyApp · Personaggi: Quaternius (CC0) · Mobili: Poly Haven (CC0) · Suoni: OpenGameArt (CC0), Little Robot Sound Factory e congusbongus (CC-BY 3.0)</div></div>
 <div class="ov scr" id="rotate">Ruota il telefono in orizzontale</div>
-<div class="ov scr show" id="loading"><h1 style="font-size:40px">CHECK-OUT</h1><div id="bar"><i></i></div><div class="small" id="loadT">Preparo la villa…</div></div>
+<div class="ov scr show" id="loading"><h1 style="font-size:40px">Casa di Zucchero</h1><div id="bar"><i></i></div><div class="small" id="loadT">Preparo la villa…</div></div>
 <script type="module" src="main.js"></script>
 </body></html>

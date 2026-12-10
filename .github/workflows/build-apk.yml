@@ -37,20 +37,20 @@ jobs:
         working-directory: android
         run: gradle assembleRelease -PversionCode=${{ github.run_number }} --no-daemon --stacktrace
       - name: Prepara file
-        run: cp android/app/build/outputs/apk/release/app-release.apk CheckOut.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk CasaDiZucchero.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: CheckOut-apk
-          path: CheckOut.apk
+          name: CasaDiZucchero-apk
+          path: CasaDiZucchero.apk
       - name: Pubblica release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: CHECK-OUT v1.0.${{ github.run_number }}
+          tag_name: v2.0.${{ github.run_number }}
+          name: Casa di Zucchero v2.0.${{ github.run_number }}
           make_latest: true
-          files: CheckOut.apk
+          files: CasaDiZucchero.apk
           body: |
-            Scarica **CheckOut.apk** qui sotto e aprilo sul telefono per installarlo.
+            Scarica **CasaDiZucchero.apk** qui sotto e aprilo sul telefono per installarlo.
             Se Android lo chiede, consenti l'installazione da questa fonte.
             Le versioni nuove si installano sopra la vecchia senza perdere i progressi.
 

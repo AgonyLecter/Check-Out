@@ -10,37 +10,35 @@ export const STAIR = { x0: 12.5, x1: 14, zBot: 10, zTop: 3 };   // sale verso no
 
 // ---------- PIANTA ----------
 export const ROOMS = [
-  { id:'cucina',  name:'Cucina',               lv:0, r:[0,0,8,7],    floor:'interior_tiles',        wall:'plastered_wall_04',      tint:0xd8d0c0 },
-  { id:'pranzo',  name:'Sala da pranzo',       lv:0, r:[0,7,8,16],   floor:'herringbone_parquet',   wall:'patterned_plaster_wall', tint:0xc8b8a0 },
-  { id:'atrio',   name:'Atrio',                lv:0, r:[8,0,14,16],  floor:'marble_01',             wall:'wooden_panels',          tint:0xb8a890 },
-  { id:'salotto', name:'Salotto',              lv:0, r:[14,8,24,16], floor:'old_wooden_floor_02',   wall:'decrepit_wallpaper',     tint:0xc0b098 },
-  { id:'bagno0',  name:'Bagno',                lv:0, r:[14,0,19,8],  floor:'dirty_tiles',           wall:'interior_tiles',         tint:0xd0d4cc },
-  { id:'caldaia', name:'Ripostiglio',          lv:0, r:[19,0,24,8],  floor:'concrete_floor_worn_001', wall:'concrete_wall_006',    tint:0xb0aca4 },
-  { id:'corr',    name:'Corridoio',            lv:1, r:[8,0,14,16],  floor:'old_planks_02',         wall:'peeling_painted_wall',   tint:0xb8b0a0 },
-  { id:'cam1',    name:'Camera 1',             lv:1, r:[0,0,8,8],    floor:'dirty_carpet',          wall:'decrepit_wallpaper',     tint:0xc8b8a8 },
-  { id:'cam2',    name:'Camera 2',             lv:1, r:[0,8,8,16],   floor:'old_wooden_floor_02',   wall:'patterned_plaster_wall', tint:0xb8c0b0 },
-  { id:'bagno1',  name:'Bagno di sopra',       lv:1, r:[14,0,19,8],  floor:'dirty_tiles',           wall:'interior_tiles',         tint:0xc8ccc4 },
-  { id:'cam3',    name:'Camera 3',             lv:1, r:[19,0,24,8],  floor:'herringbone_parquet',   wall:'worn_plaster_wall',      tint:0xc0b8a8 },
-  { id:'tana',    name:'Camera della Signora', lv:1, r:[14,8,24,16], floor:'dark_paneled_wood',     wall:'decrepit_wallpaper',     tint:0x806860 },
+  { id:'cucina',  name:'Cucina',               lv:0, r:[0,0,8,7],    floor:'candy_choco',   wall:'candy_ginger',    tint:0xffffff },
+  { id:'pranzo',  name:'Sala da pranzo',       lv:0, r:[0,7,8,16],   floor:'candy_biscuit', wall:'candy_wallpaper', tint:0xffffff },
+  { id:'atrio',   name:'Ingresso',             lv:0, r:[8,0,14,16],  floor:'candy_choco',   wall:'candy_ginger',    tint:0xf0e0d0 },
+  { id:'salotto', name:'Salotto',              lv:0, r:[14,8,24,16], floor:'candy_biscuit', wall:'candy_mint',      tint:0xffffff },
+  { id:'dispensa',name:'Dispensa',             lv:0, r:[14,0,19,8],  floor:'candy_tiles',   wall:'candy_ginger',    tint:0xd8c8b8 },
+  { id:'lab',     name:'Laboratorio',          lv:0, r:[19,0,24,8],  floor:'candy_choco',   wall:'candy_mint',      tint:0xb8c0b0 },
+  { id:'corr',    name:'Corridoio',            lv:1, r:[8,0,14,16],  floor:'candy_biscuit', wall:'candy_wallpaper', tint:0xe8d8d0 },
+  { id:'cameretta',name:'Cameretta',           lv:1, r:[0,0,8,8],    floor:'candy_biscuit', wall:'candy_mint',      tint:0xffffff },
+  { id:'giochi',  name:'Stanza dei giocattoli',lv:1, r:[0,8,8,16],   floor:'candy_biscuit', wall:'candy_wallpaper', tint:0xffffff },
+  { id:'bagno',   name:'Bagno',                lv:1, r:[14,0,19,8],  floor:'candy_tiles',   wall:'candy_tiles',     tint:0xffffff },
+  { id:'soffitta',name:'Ripostiglio',          lv:1, r:[19,0,24,8],  floor:'candy_biscuit', wall:'candy_ginger',    tint:0xc8b8a8 },
+  { id:'tana',    name:'Camera della strega',  lv:1, r:[14,8,24,16], floor:'candy_choco',   wall:'candy_wallpaper', tint:0x9a7a8a },
 ];
-// porta: a = asse del muro ('x' = muro a x costante), c = coordinata del muro, p = centro lungo il muro
 export const DOORS = [
   { id:'d_cuc',   lv:0, a:'x', c:8,  p:3.5,  rooms:['cucina','atrio'] },
   { id:'d_pra',   lv:0, a:'x', c:8,  p:12,   rooms:['pranzo','atrio'] },
   { id:'d_cucpra',lv:0, a:'z', c:7,  p:4,    rooms:['cucina','pranzo'] },
   { id:'d_sal',   lv:0, a:'x', c:14, p:13,   rooms:['salotto','atrio'] },
-  { id:'d_bag0',  lv:0, a:'x', c:14, p:1.5,  rooms:['bagno0','atrio'] },
-  { id:'d_cal',   lv:0, a:'z', c:8,  p:21.5, rooms:['caldaia','salotto'] },
-  { id:'d_calbag',lv:0, a:'x', c:19, p:5,    rooms:['caldaia','bagno0'] },
-  { id:'d_front', lv:0, a:'z', c:16, p:11,   rooms:['atrio',null], locked:true, ext:true, name:'Porta d’ingresso' },
-  { id:'d_serv',  lv:0, a:'x', c:24, p:4,    rooms:['caldaia',null], locked:true, ext:true, metal:true, name:'Porta di servizio' },
-  { id:'d_c1',    lv:1, a:'x', c:8,  p:4,    rooms:['cam1','corr'] },
-  { id:'d_c2',    lv:1, a:'x', c:8,  p:12,   rooms:['cam2','corr'] },
-  { id:'d_c1c2',  lv:1, a:'z', c:8,  p:5.5,  rooms:['cam1','cam2'] },
-  { id:'d_b1',    lv:1, a:'x', c:14, p:1.5,  rooms:['bagno1','corr'] },
+  { id:'d_disp',  lv:0, a:'x', c:14, p:1.5,  rooms:['dispensa','atrio'] },
+  { id:'d_lab',   lv:0, a:'z', c:8,  p:21.5, rooms:['lab','salotto'] },
+  { id:'d_labdis',lv:0, a:'x', c:19, p:5,    rooms:['lab','dispensa'] },
+  { id:'d_front', lv:0, a:'z', c:16, p:11,   rooms:['atrio',null], locked:true, ext:true, name:'Porta di pan di zenzero', big:true },
+  { id:'d_c1',    lv:1, a:'x', c:8,  p:4,    rooms:['cameretta','corr'] },
+  { id:'d_c2',    lv:1, a:'x', c:8,  p:12,   rooms:['giochi','corr'] },
+  { id:'d_c1c2',  lv:1, a:'z', c:8,  p:5.5,  rooms:['cameretta','giochi'] },
+  { id:'d_b1',    lv:1, a:'x', c:14, p:1.5,  rooms:['bagno','corr'] },
   { id:'d_tana',  lv:1, a:'x', c:14, p:13,   rooms:['tana','corr'] },
-  { id:'d_c3',    lv:1, a:'x', c:19, p:5,    rooms:['cam3','bagno1'] },
-  { id:'d_tanac3',lv:1, a:'z', c:8,  p:21.5, rooms:['tana','cam3'] },
+  { id:'d_c3',    lv:1, a:'x', c:19, p:5,    rooms:['soffitta','bagno'] },
+  { id:'d_tanac3',lv:1, a:'z', c:8,  p:21.5, rooms:['tana','soffitta'] },
 ];
 // muri extra (scale): [lv, a, c, from, to, basso]
 const EXTRA = [
@@ -49,7 +47,7 @@ const EXTRA = [
 ];
 // finestre: [lv, a, c, p, lato verso cui guarda la stanza(+1/-1)]
 const WINDOWS = [
-  [0,'x',0,3.5,1],[0,'x',0,11.5,1],[0,'z',0,4,1],[0,'z',16,4,-1],[0,'z',16,19,-1],[0,'x',24,12,-1],[0,'z',0,16.5,1],
+  [0,'x',0,11.5,1],[0,'z',0,4,1],[0,'z',16,4,-1],[0,'z',16,19,-1],[0,'x',24,12,-1],[0,'z',0,16.5,1],
   [1,'x',0,4,1],[1,'x',0,12,1],[1,'z',0,21.5,1],[1,'z',16,19,-1],[1,'x',24,12,-1],[1,'z',16,3.5,-1],[1,'z',0,11,1],
 ];
 
@@ -259,14 +257,14 @@ export function build(scene) {
         if (r.id !== 'corr' || true) push(`f:${r.floor}`)(flatQuad(a, b, c, d, y0, true, 2));
       }
       const cparts = (r.id === 'atrio') ? parts : [[x0, z0, x1, z1]];
-      for (const [a, b, c, d] of cparts) if (c - a > .01 && d - b > .01) push('c:ceiling_interior')(flatQuad(a, b, c, d, y0 + h, false, 2.5));
+      for (const [a, b, c, d] of cparts) if (c - a > .01 && d - b > .01) push('c:candy_cream')(flatQuad(a, b, c, d, y0 + h, false, 2.5));
       // battiscopa
       for (const [ax, c, a0, a1, ns] of sides) {
         const holes = doorsLv.filter(d => d.a === ax && Math.abs(d.c - c) < .01).map(d => [d.p - DOOR_W / 2 - .06, d.p + DOOR_W / 2 + .06]);
         for (const [s0, s1] of subtract([a0 + .1, a1 - .1], holes)) {
           const g = new THREE.BoxGeometry(ax === 'x' ? .03 : s1 - s0, .14, ax === 'x' ? s1 - s0 : .03);
           if (ax === 'x') g.translate(c + ns * .115, y0 + .07, (s0 + s1) / 2); else g.translate((s0 + s1) / 2, y0 + .07, c + ns * .115);
-          g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(.8), 3)); push('t:dark_paneled_wood')(g);
+          g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(.8), 3)); push('t:candy_darkwood')(g);
         }
       }
     }
@@ -295,7 +293,7 @@ export function build(scene) {
       if (ax === 'x') g.translate(c, y0 + hh / 2, (a0 + a1) / 2); else g.translate((a0 + a1) / 2, y0 + hh / 2, c);
       const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.max(a1 - a0, 1) / 1.6, uv.getY(i) * hh / 1.6);
       g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(.85), 3));
-      push(low ? 't:dark_paneled_wood' : 'w:wooden_panels:12099728')(g);
+      push(low ? 't:candy_stripe' : 'w:candy_ginger:16777215')(g);
     }
     // porte nella griglia
     for (const d of doorsLv) {
@@ -303,6 +301,15 @@ export function build(scene) {
       gridMarkBox(H.grids[lv], ...bx, 0, d.i);
       const b = [...bx]; b.door = d; H.boxes[lv].push(b); d.box = b;
     }
+  }
+  // vano scala: chiude il bordo del solaio (niente buchi)
+  LVK = 1;
+  {
+    const yA = LV_Y[0] + WALL_H[0] - .02, yB = LV_Y[1] + .02, hh = yB - yA, gs = [];
+    const add = (w, d, x, z) => { const g = new THREE.BoxGeometry(w, hh, d); g.translate(x, yA + hh / 2, z); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(.8), 3)); gs.push(g); };
+    add(.04, STAIR.zBot - STAIR.zTop, STAIR.x0, (STAIR.zBot + STAIR.zTop) / 2);
+    add(STAIR.x1 - STAIR.x0, .04, (STAIR.x0 + STAIR.x1) / 2, STAIR.zBot);
+    push('w:candy_ginger:16777215')(mergeGeometries(gs));
   }
   // gradini
   LVK = 0;
@@ -314,31 +321,31 @@ export function build(scene) {
       g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(i % 2 ? .85 : .75), 3));
       gs.push(g);
     }
-    push('t:dark_paneled_wood')(mergeGeometries(gs));
+    push('s:candy_biscuit')(mergeGeometries(gs));
     // corrimano
     const rail = new THREE.CylinderGeometry(.03, .03, Math.hypot(STAIR.zBot - STAIR.zTop, LV_Y[1]), 6);
     rail.rotateX(Math.atan2(STAIR.zBot - STAIR.zTop, LV_Y[1])); rail.translate(STAIR.x1 - .14, LV_Y[1] / 2 + .9, (STAIR.zBot + STAIR.zTop) / 2);
     rail.setAttribute('color', new THREE.BufferAttribute(new Float32Array(rail.attributes.position.count * 3).fill(.6), 3));
-    push('t:dark_paneled_wood')(rail);
+    push('s:candy_biscuit')(rail);
   }
   // unisci per materiale
   for (const kk in geo) {
     const [lvs, k] = kk.split('|'); const lvk = +lvs;
     const [kind, name, tint] = k.split(':');
     const rep = 1;
-    const mat = texMat(name, rep, kind === 'w' ? +tint : kind === 'c' ? 0xa09a90 : kind === 't' ? 0x8a6a50 : 0xd0c8bc, { vc: true });
+    const mat = texMat(name, rep, kind === 'w' ? +tint : kind === 'c' ? 0xe0d8c8 : kind === 't' ? 0xffffff : 0xffffff, { vc: true });
     const mesh = new THREE.Mesh(mergeGeometries(geo[kk]), mat);
     mesh.matrixAutoUpdate = false; H.group.add(mesh);
-    if (!(k.startsWith('t:') && lvk === 0 && kk.includes('dark_paneled'))) H.lvMeshes[lvk].push(mesh);
+    if (!k.startsWith('s:')) H.lvMeshes[lvk].push(mesh);
   }
   buildDoors(); buildWindows();
 }
 
 // ---------- PORTE ----------
 function buildDoors() {
-  const wood = texMat('dark_paneled_wood', 1, 0x9a7458), metal = new THREE.MeshLambertMaterial({ color: 0x5a5e60 });
+  const wood = texMat('candy_ginger', 1, 0xd8a070), metal = new THREE.MeshLambertMaterial({ color: 0x5a5e60 });
   const brass = new THREE.MeshLambertMaterial({ color: 0xb08a3a, emissive: 0x2a1e08 });
-  const frameM = texMat('dark_paneled_wood', 1, 0x5a4232);
+  const frameM = texMat('candy_stripe', 1, 0xffffff);
   for (const d of DOORS) {
     const y0 = LV_Y[d.lv];
     const pivot = new THREE.Group();
@@ -410,8 +417,8 @@ const winMat = new THREE.ShaderMaterial({
 });
 export const WIN = winMat;
 function buildWindows() {
-  const frameM = texMat('dark_paneled_wood', 1, 0x4a3a2c);
-  const curtM = new THREE.MeshLambertMaterial({ color: 0x4a1418, side: THREE.DoubleSide });
+  const frameM = texMat('candy_cream', 1, 0xffffff);
+  const curtM = new THREE.MeshLambertMaterial({ color: 0x8a2a4a, side: THREE.DoubleSide });
   for (const [lv, ax, c, p, ns] of WINDOWS) {
     const y = LV_Y[lv] + 1.55, w = 1.2, hh = 1.4, off = c + ns * .105;
     const g = new THREE.Group();

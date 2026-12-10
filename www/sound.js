@@ -259,3 +259,4 @@ export function ui(kind = 'tap') {
   o.connect(g); g.connect(BUS.ui); o.start(t); o.stop(t + .3);
 }
 export function stinger() { const k = pick('growl3', 'growl2'); if (k) play(k, { vol: .9, rate: .7, bus: 'ui' }); }
+export function crunchSnd(x, y, z) { const k = pick('glass_small', 'glass'); if (k) at(k, x, y + .1, z, { vol: .9, rate: 1.6 }); rustle(); }

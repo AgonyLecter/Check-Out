@@ -1,20 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <!-- cordino della chiave -->
-    <path android:strokeColor="#8A6A2A" android:strokeWidth="1.6" android:pathData="M54,26C50,30 50,34 54,37"/>
-    <!-- chiave d'ottone -->
-    <path android:fillColor="#C9A24A" android:pathData="M51,22a5,5 0,1 1,6 0l-1,1h-4z"/>
-    <path android:fillColor="#0A0808" android:pathData="M54,19.5m-1.6,0a1.6,1.6 0,1 1,3.2 0a1.6,1.6 0,1 1,-3.2 0"/>
-    <!-- targhetta della stanza -->
-    <path android:fillColor="#E9DFC8" android:pathData="M54,36L72,54L54,82L36,54Z"/>
-    <path android:strokeColor="#7A0A08" android:strokeWidth="1.4" android:pathData="M54,40L68,54L54,77L40,54Z"/>
-    <!-- numero 7 -->
-    <path android:fillColor="#7A0A08" android:pathData="M48,50h12v3l-6,14h-3.5l5.6,-13h-8.1z"/>
-    <!-- impronta di guanto giallo insanguinato -->
-    <path android:fillColor="#D9AC22" android:fillAlpha="0.9" android:pathData="M61,60c3,-1 6,1 6,4c0,4 -3,7 -6,7c-3,0 -5,-3 -4,-6c0.5,-3 2,-4.5 4,-5z"/>
-    <path android:fillColor="#D9AC22" android:fillAlpha="0.9" android:pathData="M58,58l-1.2,-6l2,-0.3l1.4,6zM61,57.5l0.2,-7l2,0.1l-0.1,7zM64,58l1.6,-6.2l1.9,0.6l-1.7,6.1zM66.6,60.4l3.2,-4.6l1.6,1.1l-3.1,4.6z"/>
-    <!-- gocce di sangue -->
-    <path android:fillColor="#A5130F" android:pathData="M54,82c-1.5,3 -1.5,5 0,6c1.5,-1 1.5,-3 0,-6z"/>
-    <path android:fillColor="#A5130F" android:pathData="M44,66c-1.2,2.4 -1.2,4.2 0,5c1.2,-0.8 1.2,-2.6 0,-5z"/>
+    <!-- casa di pan di zenzero -->
+    <path android:fillColor="#B8743A" android:pathData="M34,56h40v24h-40z"/>
+    <!-- tetto glassato -->
+    <path android:fillColor="#7A4420" android:pathData="M28,58L54,32L80,58Z"/>
+    <path android:fillColor="#FFF4EC" android:pathData="M28,58L54,32L80,58L76,58C74,62 72,58 70,61C68,64 66,58 63,61C61,63 59,58 56,61C54,63 52,58 49,61C47,63 45,58 42,61C40,63 38,58 35,61C33,62 32,58 28,58Z"/>
+    <!-- caramelle sul tetto -->
+    <path android:fillColor="#E03050" android:pathData="M54,44m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0"/>
+    <path android:fillColor="#40B0E0" android:pathData="M45,51m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0"/>
+    <path android:fillColor="#F0D040" android:pathData="M63,51m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0"/>
+    <!-- porta e finestra illuminata -->
+    <path android:fillColor="#4A2410" android:pathData="M49,80v-12a5,5 0,0 1,10 0v12z"/>
+    <path android:fillColor="#FF9A30" android:pathData="M38,62h8v8h-8z"/>
+    <path android:fillColor="#FF9A30" android:pathData="M62,62h8v8h-8z"/>
+    <!-- occhi nella finestra -->
+    <path android:fillColor="#1A0D24" android:pathData="M64,65.5h1.5v1.5h-1.5zM67,65.5h1.5v1.5h-1.5z"/>
+    <!-- bastoncini di zucchero -->
+    <path android:strokeColor="#E8E0D8" android:strokeWidth="2.4" android:pathData="M31,80V64C31,60 35,60 35,64"/>
+    <path android:strokeColor="#D02030" android:strokeWidth="2.4" android:strokeLineCap="butt" android:pathData="M31,78v-2M31,74v-2M31,70v-2M31,66v-2"/>
 </vector>

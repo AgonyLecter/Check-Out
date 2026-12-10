@@ -5,6 +5,7 @@ import { H, LV_Y, levelOf, inStair, stairY, collide, losClear, nearestNode, find
 import * as SND from './sound.js';
 
 export const M = {
+  anim: { walk: 'Walk_Loop', chase: 'Zombie_Walk_Fwd_Loop', idle: 'Idle_Loop', check: 'Zombie_Scratch' },
   x: 21, z: 12, y: LV_Y[1], lv: 1, yaw: 0, state: 'idle', sus: 0, speed: 0, path: null, pi: 0, tgt: null,
   lastSeen: null, lastHeard: null, seenHide: null, timer: 0, char: null, active: false, stuckT: 0, lastPos: { x: 0, z: 0 },
   stepT: 0, voiceT: 3, hum: null, night: 1, script: null, seesPlayer: false, frozen: false, waitT: 0, searchList: [], debug: ''
@@ -108,7 +109,7 @@ function seePlayer(P) {
   if (Math.abs(P.y - M.y) > 1.8) return 0;
   if (!losClear(plv === M.lv ? M.lv : plv, M.x, M.z, P.x, P.z, true)) return 0;
   let v = 1 - d / T().sight;
-  v *= P.torch ? 1.15 : .55;
+  v *= P.torch ? 1.15 : .85;
   v *= P.crouch ? .55 : 1;
   v *= P.moving ? 1 : .7;
   if (d < 2.2) v = Math.max(v, .9);
@@ -178,7 +179,7 @@ export function updMonster(dt, P, cb) {
       if (!M.cur && M.searchList.length) { M.cur = M.searchList.shift(); setGoal(M.cur.x, M.cur.z, M.cur.lv); }
       if (M.cur) {
         if (M.waitT <= 0 && moveAlong(dt, tu.inv * .85)) {
-          if (M.cur.hide) { M.state = 'checkHide'; M.timer = 0; M.checking = M.cur.hide; M.yaw = M.cur.hide.yaw; ch.play('Zombie_Scratch', .3, false); SND.sniff(M.x, M.y, M.z); }
+          if (M.cur.hide) { M.state = 'checkHide'; M.timer = 0; M.checking = M.cur.hide; M.yaw = M.cur.hide.yaw; ch.play(M.anim.check, .3, false); SND.sniff(M.x, M.y, M.z); }
           M.cur = null;
         }
         moving = M.waitT <= 0 && M.state === 'search'; speed = tu.inv * .85;
@@ -227,8 +228,8 @@ export function updMonster(dt, P, cb) {
 
   // animazioni
   if (!M.script && M.state !== 'grab' && M.state !== 'checkHide') {
-    if (moving && M.speed > .1) ch.play(M.state === 'chase' ? 'Zombie_Walk_Fwd_Loop' : 'Zombie_Walk_Fwd_Loop', .25, true, M.speed / 1.0 * .95);
-    else ch.play(M.state === 'idle' ? 'Zombie_Idle_Loop' : 'Zombie_Idle_Loop', .35);
+    if (moving && M.speed > .1) ch.play(M.state === 'chase' ? M.anim.chase : M.anim.walk, .25, true, M.state === 'chase' ? M.speed * .8 : M.speed * .85);
+    else ch.play(M.anim.idle, .35);
   }
   ch.mixer.update(dt);
   ch.grp.position.set(M.x, M.y, M.z); ch.grp.rotation.y = M.yaw;
@@ -244,7 +245,7 @@ export function updMonster(dt, P, cb) {
   if (M.voiceT <= 0) {
     M.voiceT = 4 + Math.random() * 6;
     if (M.state === 'search' || M.state === 'investigate') SND.growl(M.x, M.y, M.z, .8);
-    else if (M.state === 'patrol' && Math.random() < .3) SND.sniff(M.x, M.y, M.z);
+    else if (M.state === 'patrol' && Math.random() < .35) (Math.random() < .5 ? SND.laugh(M.x, M.y, M.z) : SND.sniff(M.x, M.y, M.z));
   }
 }
 function playerLooksAt(P, x, z) { const dx = x - P.x, dz = z - P.z; let a = Math.atan2(-dx, -dz) - P.yaw; while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return Math.abs(a) < .8 && Math.hypot(dx, dz) < 15; }
@@ -286,12 +287,12 @@ function runScript(dt, P, cb) {
   const s = M.script; const ch = M.char;
   const v = seePlayer(P);
   if (v > .35 && Math.hypot(P.x - M.x, P.z - M.z) < 7) { M.script = null; M.lastSeen = { x: P.x, z: P.z, lv: P.lv, t: performance.now() }; startChase(P); return; }
-  if (M.waitT > 0) { ch.play('Zombie_Idle_Loop', .3); return; }
+  if (M.waitT > 0) { ch.play(M.anim.idle, .3); return; }
   if (moveAlong(dt, s.speed)) {
     if (s.pts.length) { const p = s.pts.shift(); if (p.wait) { M.waitT = p.wait; } setGoal(p.x, p.z, p.lv); }
     else { const f = s.onEnd; M.script = null; M.state = 'patrol'; M.tgt = null; f && f(); }
   }
-  ch.play('Zombie_Walk_Fwd_Loop', .25, true, s.speed * .95);
+  ch.play(M.anim.walk, .25, true, s.speed * .85);
   M.speed = s.speed;
 }
 export function monsterForget() { M.sus = 0; M.lastSeen = null; M.seenHide = null; M.searchList.length = 0; M.cur = null; if (M.state !== 'script') { M.state = 'patrol'; M.tgt = null; } }
