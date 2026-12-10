@@ -20,10 +20,13 @@ def itch(game, want):
         uid,name=(u if isinstance(u,tuple) else (u,''))
         if want and want not in name: continue
         jj={}
-        for k in keys:
-          for enc in (k, requests.utils.quote(k,safe='')):
-            u=f'{base}/file/{uid}?source=game_download&key={enc}'
-            jj=S.post(u,data={'csrf_token':csrf},headers={'X-Requested-With':'XMLHttpRequest','Referer':j['url']},timeout=60).json(); print('try',enc[:20],jj)
+        c2=re.search(r'name="csrf_token" value="([^"]+)"',dp); c2=c2.group(1) if c2 else csrf
+        variants=[f'?source=game_download&key={key}', f'?source=game_download&key={requests.utils.quote(key,safe="")}', '?source=view_game&as_props=1&after_download_lightbox=true', f'?source=game_download&key={key}&as_props=1']
+        for v in variants:
+          for c in (c2,csrf):
+            try: jj=S.post(f'{base}/file/{uid}'+v,data={'csrf_token':c},headers={'X-Requested-With':'XMLHttpRequest','Referer':j['url']},timeout=60).json()
+            except Exception as e: jj={'err':str(e)}
+            print('try',v[:40],jj)
             if 'url' in jj: break
           if 'url' in jj: break
         if 'url' not in jj: continue
