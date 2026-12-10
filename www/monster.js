@@ -1,0 +1,297 @@
+// CHECK-OUT — "cervello della Signora": sensi (vista con luce, udito lungo la casa, fiuto), sospetto,
+// stati (ronda, indagine, caccia, ricerca, controllo nascondiglio), porte, anti-incastro, animazioni vere.
+import * as THREE from 'three';
+import { H, LV_Y, levelOf, inStair, stairY, collide, losClear, nearestNode, findPath, pathDist, openDoor, roomAt, randomPointIn, ROOMS } from './house.js';
+import * as SND from './sound.js';
+
+export const M = {
+  x: 21, z: 12, y: LV_Y[1], lv: 1, yaw: 0, state: 'idle', sus: 0, speed: 0, path: null, pi: 0, tgt: null,
+  lastSeen: null, lastHeard: null, seenHide: null, timer: 0, char: null, active: false, stuckT: 0, lastPos: { x: 0, z: 0 },
+  stepT: 0, voiceT: 3, hum: null, night: 1, script: null, seesPlayer: false, frozen: false, waitT: 0, searchList: [], debug: ''
+};
+const R = .38;
+// parametri per notte
+const TUNE = [null,
+  { walk: 1.05, inv: 1.45, chase: 2.85, sight: 11, hear: 1.0, react: 1.0 },
+  { walk: 1.15, inv: 1.6, chase: 3.05, sight: 13, hear: 1.2, react: 1.25 },
+  { walk: 1.25, inv: 1.75, chase: 3.25, sight: 15, hear: 1.45, react: 1.5 }];
+const T = () => TUNE[Math.min(3, M.night)];
+
+export function monsterInit(char, night) {
+  M.char = char; M.night = night;
+  char.grp.scale.setScalar(1.1);
+  M.hum = { upd() { }, vol() { }, stop() { } };
+  SND.S.listeners.length = 0;
+  SND.S.listeners.push(hearNoise);
+}
+export function monsterPlace(x, z, lv, state = 'patrol') {
+  M.x = x; M.z = z; M.lv = lv; M.y = LV_Y[lv]; M.state = state; M.sus = 0; M.path = null; M.tgt = null; M.timer = 0; M.lastSeen = null; M.seenHide = null; M.active = true; M.script = null; M.frozen = false; M.waitT = 0;
+}
+
+// --- udito ---
+function hearNoise(x, z, lv, loud, what) {
+  if (!M.active || M.frozen || M.script) return;
+  if (SND.now() < SND.S.maskUntil) loud *= .35; // il tuono copre i rumori
+  const d = pathDist(M.x, M.z, M.lv, x, z, lv);
+  let heard = loud * T().hear / (1 + d / 6);
+  if (what === 'fire' && d < 40) heard = Math.max(heard, .6);
+  if (heard < .18) return;
+  M.lastHeard = { x, z, lv, t: performance.now() };
+  if (M.state === 'chase') return;
+  if (heard > .45 || M.state === 'investigate' || M.state === 'search') goInvestigate(x, z, lv, heard > .55);
+  else { M.sus = Math.min(1, M.sus + heard * .8); if (M.sus > .5) goInvestigate(x, z, lv, false); else SND.growl(M.x, M.y, M.z, .5); }
+}
+function goInvestigate(x, z, lv, fast) {
+  if (M.state !== 'investigate') { SND.growl(M.x, M.y, M.z, .9); M.debug = 'sente'; }
+  M.state = 'investigate'; M.timer = 0; M.fast = fast; setGoal(x, z, lv);
+}
+
+// --- percorso ---
+function setGoal(x, z, lv) {
+  M.tgt = { x, z, lv };
+  const a = nearestNode(M.x, M.z, M.lv), b = nearestNode(x, z, lv);
+  M.path = findPath(a, b); M.pi = 0;
+  // salta il primo nodo se è già alle spalle
+  if (M.path && M.path.length > 1) {
+    const n0 = H.nav[M.path[0]], n1 = H.nav[M.path[1]];
+    if (n0.lv === M.lv && Math.hypot(n1.x - M.x, n1.z - M.z) < Math.hypot(n1.x - n0.x, n1.z - n0.z)) M.pi = 1;
+  }
+  M.stuckT = 0;
+}
+function curWaypoint() {
+  if (!M.tgt) return null;
+  // se il bersaglio è visibile e libero, vai dritto
+  if (M.tgt.lv === M.lv && losClear(M.lv, M.x, M.z, M.tgt.x, M.tgt.z, false) && Math.hypot(M.tgt.x - M.x, M.tgt.z - M.z) < 9 && !inStair(M.x, M.z)) return M.tgt;
+  if (!M.path || M.pi >= M.path.length) return M.tgt;
+  return H.nav[M.path[M.pi]];
+}
+// muovi verso il waypoint; true se arrivata al bersaglio finale
+function moveAlong(dt, speed) {
+  const w = curWaypoint(); if (!w) return true;
+  const dx = w.x - M.x, dz = w.z - M.z, d = Math.hypot(dx, dz);
+  const final = w === M.tgt;
+  if (d < (final ? .45 : .35)) {
+    if (final) return true;
+    // attraversa una porta: aprila se chiusa
+    M.pi++; return false;
+  }
+  // porte sul tragitto
+  for (const door of Object.values(H.doors)) {
+    if (door.lv !== M.lv || door.locked) continue;
+    const cx = door.a === 'x' ? door.c : door.p, cz = door.a === 'x' ? door.p : door.c;
+    if (Math.hypot(cx - M.x, cz - M.z) < 1.3 && door.target < 1) {
+      openDoor(door, M.x, M.z, 1); door.speed = M.state === 'chase' ? 4 : 2;
+      SND.doorSnd(cx, LV_Y[M.lv], cz, true, door.metal);
+      M.waitT = M.state === 'chase' ? .1 : .45; return false;
+    }
+  }
+  const ty = Math.atan2(dx, dz);
+  let dy = ty - M.yaw; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
+  M.yaw += dy * Math.min(1, dt * (M.state === 'chase' ? 8 : 4));
+  const s = speed * dt * (Math.abs(dy) > 1.6 ? .3 : 1);
+  M.x += dx / d * s; M.z += dz / d * s;
+  M.speed = speed;
+  return false;
+}
+
+// --- vista ---
+const _v = new THREE.Vector3();
+function seePlayer(P) {
+  if (P.hide || P.dead) return 0;
+  const plv = P.lv;
+  if (plv !== M.lv && !(inStair(P.x, P.z) || inStair(M.x, M.z))) return 0;
+  const dx = P.x - M.x, dz = P.z - M.z, d = Math.hypot(dx, dz);
+  if (d > T().sight) return 0;
+  // campo visivo 120° (alle spalle sente solo se vicinissimo)
+  let a = Math.atan2(dx, dz) - M.yaw; while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2;
+  if (Math.abs(a) > 1.05 && d > 1.6) return 0;
+  if (Math.abs(P.y - M.y) > 1.8) return 0;
+  if (!losClear(plv === M.lv ? M.lv : plv, M.x, M.z, P.x, P.z, true)) return 0;
+  let v = 1 - d / T().sight;
+  v *= P.torch ? 1.15 : .55;
+  v *= P.crouch ? .55 : 1;
+  v *= P.moving ? 1 : .7;
+  if (d < 2.2) v = Math.max(v, .9);
+  return v;
+}
+
+// --- aggiornamento ---
+export function updMonster(dt, P, cb) {
+  const ch = M.char; if (!ch) return;
+  if (!M.active) { ch.grp.visible = false; M.hum.vol(0); return; }
+  ch.grp.visible = true;
+  if (!M.humReal && SND.S.loaded) { M.hum = SND.loopAt('musicbox', { vol: .9, ref: 1.4, rate: .82 }); M.humReal = true; }
+  if (M.frozen) { ch.mixer.update(dt); return; }
+  const tu = T();
+  M.timer += dt; M.voiceT -= dt;
+  if (M.waitT > 0) M.waitT -= dt;
+
+  // sensi
+  const vis = seePlayer(P); M.seesPlayer = vis > 0;
+  let moving = false, speed = 0;
+  if (M.script) { runScript(dt, P, cb); moving = !!M.script && M.waitT <= 0; }
+  else if (vis > 0 && M.state !== 'grab') {
+    M.sus = Math.min(1.5, M.sus + vis * dt * 2.2 * tu.react);
+    M.lastSeen = { x: P.x, z: P.z, lv: P.lv, t: performance.now() };
+    if (M.sus > 1 && M.state !== 'chase') startChase(P);
+    else if (M.sus > .35 && M.state !== 'chase' && M.state !== 'investigate') goInvestigate(P.x, P.z, P.lv, false);
+  } else if (M.state !== 'chase') M.sus = Math.max(0, M.sus - dt * .12);
+
+  // ha visto dove ti sei nascosto?
+  if (P.hide && P.hideT < .1 && (M.seesPlayerPrev || M.state === 'chase') && Math.hypot(P.hide.x - M.x, P.hide.z - M.z) < 14 && M.seenHide !== P.hide) {
+    M.seenHide = P.hide; M.lastSeen = { x: P.hide.out.x, z: P.hide.out.z, lv: P.hide.lv, t: performance.now() };
+    if (!M.script) { M.state = 'search'; M.timer = 0; buildSearch(P); SND.growl(M.x, M.y, M.z, 1); }
+  }
+  M.seesPlayerPrev = vis > 0;
+
+  if (!M.script) switch (M.state) {
+    case 'patrol': {
+      if (!M.tgt || M.timer > 40) pickPatrol(P);
+      if (M.waitT <= 0 && moveAlong(dt, tu.walk)) { M.state = 'idle'; M.timer = 0; M.idleFor = 2 + Math.random() * 4; }
+      moving = M.waitT <= 0; speed = tu.walk; break;
+    }
+    case 'idle': {
+      if (M.timer > M.idleFor) { M.state = 'patrol'; M.tgt = null; }
+      break;
+    }
+    case 'investigate': {
+      const sp = M.fast ? tu.inv * 1.15 : tu.inv;
+      if (M.waitT <= 0 && moveAlong(dt, sp)) { M.state = 'search'; M.timer = 0; buildSearch(P); SND.sniff(M.x, M.y, M.z); }
+      moving = M.waitT <= 0; speed = sp; if (M.timer > 25) { M.state = 'patrol'; M.tgt = null; }
+      break;
+    }
+    case 'chase': {
+      if (vis > 0) { M.lostT = 0; if (M.timer % .3 < dt || !M.path) setGoal(P.x, P.z, P.lv); }
+      else {
+        M.lostT = (M.lostT || 0) + dt;
+        if (M.lastSeen && (!M.tgt || M.tgt.x !== M.lastSeen.x)) setGoal(M.lastSeen.x, M.lastSeen.z, M.lastSeen.lv);
+      }
+      const arrived = M.waitT <= 0 && moveAlong(dt, tu.chase);
+      moving = M.waitT <= 0; speed = tu.chase;
+      if ((arrived && vis <= 0) || M.lostT > 5) {
+        M.state = 'search'; M.timer = 0; M.sus = .6; buildSearch(P); SND.growl(M.x, M.y, M.z, 1);
+      }
+      break;
+    }
+    case 'search': {
+      // controlla i punti della lista (nascondigli vicini compresi)
+      if (!M.cur && M.searchList.length) { M.cur = M.searchList.shift(); setGoal(M.cur.x, M.cur.z, M.cur.lv); }
+      if (M.cur) {
+        if (M.waitT <= 0 && moveAlong(dt, tu.inv * .85)) {
+          if (M.cur.hide) { M.state = 'checkHide'; M.timer = 0; M.checking = M.cur.hide; M.yaw = M.cur.hide.yaw; ch.play('Zombie_Scratch', .3, false); SND.sniff(M.x, M.y, M.z); }
+          M.cur = null;
+        }
+        moving = M.waitT <= 0 && M.state === 'search'; speed = tu.inv * .85;
+      }
+      if (M.state === 'search' && !M.cur && !M.searchList.length) { M.state = 'patrol'; M.tgt = null; M.sus = .2; }
+      if (M.timer > 30) { M.state = 'patrol'; M.tgt = null; M.searchList.length = 0; M.cur = null; }
+      break;
+    }
+    case 'checkHide': {
+      // apre/annusa il nascondiglio
+      if (M.timer > 1.3) {
+        const h = M.checking;
+        if (P.hide === h && (M.seenHide === h || Math.random() < .12 * M.night)) { cb.caughtInHide(h); M.state = 'grab'; M.timer = 0; }
+        else { M.state = 'search'; M.timer = 0; if (M.seenHide === h) M.seenHide = null; }
+      }
+      break;
+    }
+    case 'grab': break;
+  }
+
+  // collisione con muri e porte chiuse (niente attraversamenti)
+  const p = { x: M.x, z: M.z };
+  if (!inStair(M.x, M.z)) collide(p, M.lv, R * .8);
+  M.x = p.x; M.z = p.z;
+  // scala
+  if (inStair(M.x, M.z)) { M.y = stairY(M.z); M.lv = levelOf(M.y); } else M.y = LV_Y[M.lv];
+
+  // anti-incastro
+  if (moving && M.waitT <= 0) {
+    M.stuckT += dt;
+    if (M.stuckT > 1.5) {
+      const mv = Math.hypot(M.x - M.lastPos.x, M.z - M.lastPos.z);
+      if (mv < .25) {
+        M.unstuck = (M.unstuck || 0) + 1;
+        if (M.unstuck > 2 && M.path && M.pi < M.path.length) { const n = H.nav[M.path[M.pi]]; if (!playerLooksAt(P, n.x, n.z)) { M.x = n.x; M.z = n.z; M.lv = n.lv; M.y = n.y; } M.unstuck = 0; }
+        else if (M.tgt) setGoal(M.tgt.x, M.tgt.z, M.tgt.lv);
+      } else M.unstuck = 0;
+      M.stuckT = 0; M.lastPos.x = M.x; M.lastPos.z = M.z;
+    }
+  }
+
+  // presa: vicina al giocatore non nascosto
+  if (!P.hide && !P.dead && M.state !== 'grab' && !M.script && Math.abs(P.y - M.y) < 1.2 && Math.hypot(P.x - M.x, P.z - M.z) < .95 && (M.state === 'chase' || vis > 0)) {
+    M.state = 'grab'; M.timer = 0; cb.caught();
+  }
+
+  // animazioni
+  if (!M.script && M.state !== 'grab' && M.state !== 'checkHide') {
+    if (moving && M.speed > .1) ch.play(M.state === 'chase' ? 'Zombie_Walk_Fwd_Loop' : 'Zombie_Walk_Fwd_Loop', .25, true, M.speed / 1.0 * .95);
+    else ch.play(M.state === 'idle' ? 'Zombie_Idle_Loop' : 'Zombie_Idle_Loop', .35);
+  }
+  ch.mixer.update(dt);
+  ch.grp.position.set(M.x, M.y, M.z); ch.grp.rotation.y = M.yaw;
+
+  // passi
+  if (moving && M.speed > .1) {
+    M.stepT -= dt * M.speed * (M.state === 'chase' ? 1.15 : 1);
+    if (M.stepT <= 0) { M.stepT = .62; const r = roomAt(M.x, M.z, M.lv); SND.stepMonster(M.x, M.y, M.z, SND.surfaceOf(r ? r.floor : 'wood'), M.state === 'chase'); if (Math.random() < .08) SND.creak(M.x, M.y, M.z, .5); }
+  }
+  // voce: carillon in ronda, versi in ricerca, silenzio + strillo in caccia
+  M.hum.upd(M.x, M.y + 1.5, M.z);
+  M.hum.vol(M.state === 'patrol' || M.state === 'idle' ? .85 : M.state === 'investigate' ? .4 : 0);
+  if (M.voiceT <= 0) {
+    M.voiceT = 4 + Math.random() * 6;
+    if (M.state === 'search' || M.state === 'investigate') SND.growl(M.x, M.y, M.z, .8);
+    else if (M.state === 'patrol' && Math.random() < .3) SND.sniff(M.x, M.y, M.z);
+  }
+}
+function playerLooksAt(P, x, z) { const dx = x - P.x, dz = z - P.z; let a = Math.atan2(-dx, -dz) - P.yaw; while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return Math.abs(a) < .8 && Math.hypot(dx, dz) < 15; }
+
+function startChase(P) {
+  M.state = 'chase'; M.timer = 0; M.lostT = 0; M.sus = 1.5;
+  SND.screech(M.x, M.y, M.z); setGoal(P.x, P.z, P.lv); M.debug = 'caccia';
+}
+// ronda: preferisce le stanze vicine al giocatore ma non sempre (pressione senza trucchi)
+function pickPatrol(P) {
+  const rooms = ROOMS.filter(r => r.id !== (roomAt(M.x, M.z, M.lv) || {}).id);
+  let r;
+  if (Math.random() < .4 + .1 * M.night) {
+    rooms.sort((a, b) => Math.hypot((a.r[0] + a.r[2]) / 2 - P.x, (a.r[1] + a.r[3]) / 2 - P.z) + Math.abs(a.lv - P.lv) * 8 - Math.hypot((b.r[0] + b.r[2]) / 2 - P.x, (b.r[1] + b.r[3]) / 2 - P.z) - Math.abs(b.lv - P.lv) * 8);
+    r = rooms[Math.floor(Math.random() * 3)];
+  } else r = rooms[Math.floor(Math.random() * rooms.length)];
+  const pt = randomPointIn(r.id, .45);
+  setGoal(pt.x, pt.z, pt.lv); M.timer = 0;
+}
+function buildSearch(P) {
+  const c = M.lastSeen && performance.now() - M.lastSeen.t < 15000 ? M.lastSeen : (M.lastHeard || { x: M.x, z: M.z, lv: M.lv });
+  const list = [];
+  // nascondigli vicini al punto: quello visto per primo
+  const hides = H.hides.filter(h => h.lv === c.lv).map(h => ({ h, d: Math.hypot(h.x - c.x, h.z - c.z) })).filter(o => o.d < 7).sort((a, b) => a.d - b.d);
+  if (M.seenHide) list.push({ x: M.seenHide.out.x, z: M.seenHide.out.z, lv: M.seenHide.lv, hide: M.seenHide });
+  for (const o of hides.slice(0, 1 + Math.min(2, M.night - 1))) if (o.h !== M.seenHide) list.push({ x: o.h.out.x, z: o.h.out.z, lv: o.h.lv, hide: o.h });
+  const rm = roomAt(c.x, c.z, c.lv);
+  if (rm) { const p = randomPointIn(rm.id, .45); list.push(p); }
+  M.searchList = list; M.cur = null;
+}
+
+// --- copione (tutorial / filmati) ---
+export function runAlong(points, onEnd, speed) {
+  M.script = { pts: points.slice(), onEnd, speed: speed || T().walk };
+  M.active = true; M.state = 'script';
+  const p = M.script.pts.shift(); setGoal(p.x, p.z, p.lv);
+}
+function runScript(dt, P, cb) {
+  const s = M.script; const ch = M.char;
+  const v = seePlayer(P);
+  if (v > .35 && Math.hypot(P.x - M.x, P.z - M.z) < 7) { M.script = null; M.lastSeen = { x: P.x, z: P.z, lv: P.lv, t: performance.now() }; startChase(P); return; }
+  if (M.waitT > 0) { ch.play('Zombie_Idle_Loop', .3); return; }
+  if (moveAlong(dt, s.speed)) {
+    if (s.pts.length) { const p = s.pts.shift(); if (p.wait) { M.waitT = p.wait; } setGoal(p.x, p.z, p.lv); }
+    else { const f = s.onEnd; M.script = null; M.state = 'patrol'; M.tgt = null; f && f(); }
+  }
+  ch.play('Zombie_Walk_Fwd_Loop', .25, true, s.speed * .95);
+  M.speed = s.speed;
+}
+export function monsterForget() { M.sus = 0; M.lastSeen = null; M.seenHide = null; M.searchList.length = 0; M.cur = null; if (M.state !== 'script') { M.state = 'patrol'; M.tgt = null; } }
