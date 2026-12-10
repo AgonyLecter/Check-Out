@@ -1,25 +1,8 @@
-universal_animation_librarystandard.zip 200 14541205
-universal-base-characters download page https://quaternius.itch.io/universal-base-characters/download/eyJpZCI6MzgyMjI1OSwiZXhwaXJlcyI6MTc5Njg4NDIwMX0%3D.8Bu70HmKoRePxLtGnlEcmRY4PbI%3D
-page len 22587 ['upload_id="15861669" class="button download_btn"']
+universal-base-characters download page https://quaternius.itch.io/universal-base-characters/download/eyJpZCI6MzgyMjI1OSwiZXhwaXJlcyI6MTc5Njg4NDQwOH0%3D.bNkRxuPCkDqhph6HktsAmPzjB%2Bk%3D
+page len 22477 ['upload_id="15861669" class="button download_btn" href="javascript:void(0);"']
 uploads [('15861669', 'Universal Base Characters[Standard].zip')]
-itch fail universal-base-characters 'url' Traceback (most recent call last):
-  File "/home/runner/work/Check-Out/Check-Out/tools/fetch_chars.py", line 26, in <module>
-    try: itch(g,w)
-         ~~~~^^^^^
-  File "/home/runner/work/Check-Out/Check-Out/tools/fetch_chars.py", line 22, in itch
-    r=S.get(jj['url'],timeout=900); fn=re.sub(r'[^A-Za-z0-9._-]','_',name or uid)
-            ~~^^^^^^^
-KeyError: 'url'
-
-modular-character-outfits-fantasy download page https://quaternius.itch.io/modular-character-outfits-fantasy/download/eyJpZCI6NDA0MDM3OCwiZXhwaXJlcyI6MTc5Njg4NDIwMn0%3D.wCQO%2BoAo8IoIA3E9pmk%2Bc%2FFCvgc%3D
-page len 21377 ['upload_id="16289385" class="button download_btn"']
+file resp {'errors': ['invalid key']}
+modular-character-outfits-fantasy download page https://quaternius.itch.io/modular-character-outfits-fantasy/download/eyJpZCI6NDA0MDM3OCwiZXhwaXJlcyI6MTc5Njg4NDQwOH0%3D.M0xsLeOX8temjWErN5dXi%2FbsWdg%3D
+page len 21429 ['upload_id="16289385" class="button download_btn" href="javascript:void(0);"']
 uploads [('16289385', 'Modular Character Outfits - Fantasy[Standard].zip')]
-itch fail modular-character-outfits-fantasy 'url' Traceback (most recent call last):
-  File "/home/runner/work/Check-Out/Check-Out/tools/fetch_chars.py", line 26, in <module>
-    try: itch(g,w)
-         ~~~~^^^^^
-  File "/home/runner/work/Check-Out/Check-Out/tools/fetch_chars.py", line 22, in itch
-    r=S.get(jj['url'],timeout=900); fn=re.sub(r'[^A-Za-z0-9._-]','_',name or uid)
-            ~~^^^^^^^
-KeyError: 'url'
-
+file resp {'errors': ['invalid key']}

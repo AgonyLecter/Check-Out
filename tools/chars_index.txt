@@ -1,8 +1,0 @@
-universal_animation_librarystandard.zip
-x_universal_animation_librarystandard/Animation Library[Standard]/Godot/AnimationLibrary_Godot_Standard.glb
-x_universal_animation_librarystandard/Animation Library[Standard]/License.txt
-x_universal_animation_librarystandard/Animation Library[Standard]/Preview.png
-x_universal_animation_librarystandard/Animation Library[Standard]/Unity/AnimationLibrary_Unity_Standard.fbx
-x_universal_animation_librarystandard/Animation Library[Standard]/Unity_Setup.png
-x_universal_animation_librarystandard/Animation Library[Standard]/Unreal Engine/AL_Standard.fbx
-x_universal_animation_librarystandard/Animation Library[Standard]/UnrealEngine_Setup.png
