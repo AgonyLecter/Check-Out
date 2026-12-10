@@ -12,16 +12,16 @@ def itch(game, want):
     base=f'https://quaternius.itch.io/{game}'; p=S.get(base,timeout=60).text
     csrf=re.search(r'name="csrf_token" value="([^"]+)"',p) or re.search(r'csrf_token" content="([^"]+)"',p)
     csrf=csrf.group(1); j=S.post(base+'/download_url',data={'csrf_token':csrf},timeout=60).json(); print(game,'download page',j.get('url'))
-    dp=S.get(j['url'],timeout=60).text; print('page len',len(dp), re.findall(r'upload_id[^>]{0,80}',dp)[:6]); key=j['url'].rstrip('/').split('/')[-1]
+    dp=S.get(j['url'],timeout=60).text; print('page len',len(dp), re.findall(r'upload_id[^>]{0,80}',dp)[:6]); key=requests.utils.unquote(j['url'].rstrip('/').split('/')[-1])
     ups=re.findall(r'data-upload_id="(\d+)"[^>]*>.*?<strong[^>]*class="name"[^>]*>([^<]+)<',dp,re.S) or re.findall(r'data-upload_id="(\d+)"',dp)
     print('uploads',ups)
     for u in ups:
         uid,name=(u if isinstance(u,tuple) else (u,''))
         if want and want not in name: continue
-        jj=S.post(f'{base}/file/{uid}',params={'source':'game_download','key':key},data={'csrf_token':csrf},timeout=60).json()
+        jj=S.post(f'{base}/file/{uid}',params={'source':'game_download','key':key},data={'csrf_token':csrf},timeout=60).json(); print('file resp',jj)
+        if 'url' not in jj: continue
         r=S.get(jj['url'],timeout=900); fn=re.sub(r'[^A-Za-z0-9._-]','_',name or uid)
         open('raw_chars/'+fn,'wb').write(r.content); print('saved',fn,len(r.content))
-oga('universal_animation_librarystandard.zip')
 for g,w in [('universal-base-characters','Standard'),('modular-character-outfits-fantasy','Standard')]:
     try: itch(g,w)
     except Exception as e: print('itch fail',g,e,traceback.format_exc())

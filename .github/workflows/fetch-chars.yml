@@ -11,14 +11,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install requests && sudo apt-get update -qq && sudo apt-get install -y -qq blender
+      - run: pip install requests 
       - run: python3 tools/fetch_chars.py
       - name: Converti le animazioni Unreal (FBX) in glTF con Blender
         run: |
           cd raw_chars && for z in *.zip; do unzip -qq -o "$z" -d "x_${z%.zip}" || true; done; cd ..
           F=$(find raw_chars -iname 'AL_Standard.fbx' | head -1); echo "FBX: $F"
           mkdir -p chars/ual1 && cp "$F" chars/ual1/AL_Standard.fbx || true
-          [ -n "$F" ] && blender -b --python tools/conv_fbx.py -- "$F" chars/ual1/UAL1_UE.glb 2>&1 | tail -5 || echo "conversione fallita"
+          true
           ls -la chars/ual1 || true
       - name: Estrai solo i glTF utili
         run: |
@@ -26,7 +26,7 @@ jobs:
           cd raw_chars
           for z in *.zip; do unzip -qq -o "$z" -d "x_${z%.zip}" || true; done
           find . -type f | sed 's|^\./||' | sort > ../tools/chars_index.txt
-          find . -type f \( -iname '*.glb' -o -iname '*.gltf' -o -iname '*.bin' -o -iname '*.png' -o -iname '*.jpg' \) -path '*gl*' | while read f; do d="../chars/$(dirname "$f" | sed 's|[^A-Za-z0-9/._-]|_|g')"; mkdir -p "$d"; cp "$f" "$d/"; done
+          find . -type f \( -iname '*.glb' -o -iname '*.gltf' -o -iname '*.bin' -o -iname '*.png' -o -iname '*.jpg' \) -ipath '*gl*' | while read f; do d="../chars/$(dirname "$f" | sed 's|[^A-Za-z0-9/._-]|_|g')"; mkdir -p "$d"; cp "$f" "$d/"; done
           cd ..; du -sh chars; wc -l tools/chars_index.txt
       - name: Commit
         run: |
