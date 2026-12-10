@@ -1,0 +1,22 @@
+# suoni esterni: licenza | url  (CC0 salvo diversa indicazione)
+CC0|https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip
+CC0|https://opengameart.org/sites/default/files/creaky_door_hinge.wav
+CC0|https://opengameart.org/sites/default/files/steps%20in%20wood%20floor.wav
+CC0|https://opengameart.org/sites/default/files/qubodup-DoorSet.7z
+CC0|https://opengameart.org/sites/default/files/rain-thunder.ogg
+CC0|https://opengameart.org/sites/default/files/rain_on_window_loop.wav
+CC0|https://opengameart.org/sites/default/files/Dark_Rainy_Night%28ambience%29.ogg
+CC0|https://opengameart.org/sites/default/files/ticks.zip
+CC0|https://opengameart.org/sites/default/files/4_music_box_tracks_ogg.zip
+CC0|https://opengameart.org/sites/default/files/ambient_horror.ogg
+CC0|https://opengameart.org/sites/default/files/evil.ogg
+CC-BY 3.0 Little Robot Sound Factory|https://opengameart.org/sites/default/files/Horror%20Sound%20Library.zip
+CC-BY 3.0 congusbongus|https://opengameart.org/sites/default/files/footsteps.zip
+CC0|https://opengameart.org/sites/default/files/crunch_-_tito.zip
+CC0|https://opengameart.org/sites/default/files/independent_nu_ljudbank-wet_squish_slurp_impacts.7z
+CC0|https://opengameart.org/sites/default/files/glass_breaking.wav
+CC0|https://opengameart.org/sites/default/files/screams.ogg
+CC0|https://opengameart.org/sites/default/files/female_scream_1.ogg
+CC0|https://opengameart.org/sites/default/files/h-hello.ogg
+CC0|https://opengameart.org/sites/default/files/squish_01.mp3
+CC0|https://opengameart.org/sites/default/files/squish_03.mp3

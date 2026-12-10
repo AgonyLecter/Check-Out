@@ -1,0 +1,41 @@
+name: Scarica suoni esterni
+on:
+  push:
+    branches: [main]
+    paths: ['tools/sounds.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg p7zip-full
+      - name: Scarica e converti
+        run: |
+          mkdir -p raw sfxsrc
+          grep -v '^#' tools/sounds.txt | while IFS='|' read lic url; do
+            [ -z "$url" ] && continue
+            f="raw/$(basename "$url" | python3 -c 'import sys,urllib.parse;print(urllib.parse.unquote(sys.stdin.read().strip()))')"
+            curl -sSL -A "Mozilla/5.0" -o "$f" "$url" || echo "FALLITO $url"
+            echo "$(du -h "$f" | cut -f1) $f"
+          done
+          cd raw
+          for z in *.zip; do [ -f "$z" ] && unzip -qq -o "$z" -d "x_${z%.zip}"; done
+          for z in *.7z; do [ -f "$z" ] && 7z x -y -o"x_${z%.7z}" "$z" >/dev/null; done
+          cd ..
+          find raw -type f \( -iname '*.wav' -o -iname '*.ogg' -o -iname '*.mp3' -o -iname '*.flac' \) | sort | while read f; do
+            n=$(echo "$f" | sed 's|^raw/||; s|[^A-Za-z0-9._-]|_|g')
+            ffmpeg -nostdin -loglevel error -y -i "$f" -ac 1 -ar 32000 -b:a 64k "sfxsrc/${n%.*}.mp3" || true
+          done
+          for f in sfxsrc/*.mp3; do d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f"); echo "$d $(basename "$f")"; done > tools/sound_index.txt
+          du -sh sfxsrc; wc -l tools/sound_index.txt
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A sfxsrc tools/sound_index.txt
+          git commit -m "Suoni esterni CC0/CC-BY (sorgenti)" || echo niente
+          git pull --rebase || true
+          git push
