@@ -3,7 +3,7 @@ name: Compila APK
 on:
   push:
     branches: [main]
-    paths-ignore: ['tools/assets.env', 'README.md']
+    paths-ignore: ['tools/**', 'README.md', 'sfxsrc/**', 'chars/**', '.github/workflows/fetch-*.yml']
   workflow_dispatch:
 
 permissions:

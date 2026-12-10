@@ -1,0 +1,31 @@
+name: Scarica personaggi CC0
+on:
+  push:
+    branches: [main]
+    paths: ['tools/fetch_chars.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests
+      - run: python3 tools/fetch_chars.py
+      - name: Estrai solo i glTF utili
+        run: |
+          mkdir -p chars
+          cd raw_chars
+          for z in *.zip; do unzip -qq -o "$z" -d "x_${z%.zip}" || true; done
+          find . -type f | sed 's|^\./||' | sort > ../tools/chars_index.txt
+          find . -type f \( -iname '*.glb' -o -iname '*.gltf' -o -iname '*.bin' -o -iname '*.png' -o -iname '*.jpg' \) -path '*gl*' | while read f; do d="../chars/$(dirname "$f" | sed 's|[^A-Za-z0-9/._-]|_|g')"; mkdir -p "$d"; cp "$f" "$d/"; done
+          cd ..; du -sh chars; wc -l tools/chars_index.txt
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A chars tools/chars_index.txt
+          git commit -m "Personaggi e animazioni CC0 (Quaternius)" || echo niente
+          git pull --rebase || true
+          git push
