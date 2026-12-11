@@ -38,23 +38,24 @@ export function fxInit(renderer) {
     vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
     fragmentShader: `precision mediump float; varying vec2 vUv;
       uniform sampler2D tD, tB, tDr; uniform float uT, uFear, uPulse, uBlood, uBT, uHurt, uBreath, uFlash, uGrain, uAsp, uDark, uGl;
-      float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
+      float h(vec2 p){ p = mod(p, 512.); return fract(sin(dot(p, vec2(.12989,.78233))) * 437.585); }
       void main(){
         vec2 c = vUv - .5;
         float r2 = dot(c * vec2(uAsp, 1.), c * vec2(uAsp, 1.)) / (uAsp * uAsp * .25 + .25);
         vec2 uv = .5 + c * (1. - uFear * .045 * r2);                 // leggero effetto "barile" con la paura
         // disturbo quando appare: righe che slittano
-        float band = step(.82, h(vec2(floor(vUv.y * 38.), floor(uT * 24.))));
-        uv.x += (h(vec2(floor(vUv.y * 90.), floor(uT * 30.))) - .5) * .05 * uGl * band;
+        // (valori sempre piccoli: sui telefoni la precisione è bassa e un numero enorme diventa NaN)
+        float band = 0.;
+        if (uGl > .001) { float tq = floor(fract(uT * .37) * 97.); band = step(.82, h(vec2(floor(vUv.y * 38.), tq))); uv.x += (h(vec2(floor(vUv.y * 90.), tq + 3.)) - .5) * .05 * uGl * band; }
         float ab = (.0012 + uFear * .0055 + uHurt * .006) * r2;
         vec3 col = vec3(texture2D(tD, uv + c * ab).r, texture2D(tD, uv).g, texture2D(tD, uv - c * ab).b);
         float l = dot(col, vec3(.299, .587, .114));
         col = mix(col, vec3(l), uBreath * .65 + uFear * .15);         // desatura
         // tono da incubo: ombre fredde e verdastre, luci color candela, contrasto
         col = mix(col, vec3(l) * vec3(.86, .95, .92), .28);
-        col = pow(max(col, 0.), vec3(1.12)) * 1.12;
+        col = pow(clamp(col, 0., 4.), vec3(1.12)) * 1.12;
         col += vec3(.012, .016, .02) * (1. - l * 3.);
-        col = mix(col, vec3(h(vUv * 700. + uT) * .5), uGl * band * .5);
+        if (uGl > .001) col = mix(col, vec3(h(vUv * 7. + fract(uT)) * .5), uGl * band * .5);
         col *= 1. - uDark;
         float vig = smoothstep(1.25, .35 - uPulse * .12 - uBreath * .2, r2 * (1. + uFear * .5 + uBreath * .6));
         col *= mix(.18, 1., vig);

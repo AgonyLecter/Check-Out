@@ -197,7 +197,8 @@ function findAct() {
   if (P.hide) return { kind: 'unhide', label: 'Esci', verb: 'ESCI' };
   ray.setFromCamera(_c, cam);
   const cands = H.its.filter(m => { if (!m.userData.it || !m.visible) return false; const p = m.getWorldPosition(_tmp); return Math.abs(p.y - P.y - .8) < 2.4 && (p.x - P.x) ** 2 + (p.z - P.z) ** 2 < 12; });
-  for (const h of ray.intersectObjects(cands, false)) { const o = h.object.userData.it; const l = o && label(o); if (l) return { ...o, ...l }; }
+  const yLo = LV_Y[P.lv] - .1, yHi = LV_Y[P.lv] + WALL_H[P.lv] + .05;
+  for (const h of ray.intersectObjects(cands, false)) { if (h.point.y < yLo || h.point.y > yHi) continue; const o = h.object.userData.it; const l = o && label(o); if (l) return { ...o, ...l }; }
   if (P.pitch < -.45) for (const i of OBJ.items) if (i.lv === P.lv && Math.hypot(i.x - P.x, i.z - P.z) < 1.0) return { kind: 'item', item: i, label: 'Prendi: ' + ITEM_DEF[i.id].name, verb: 'PRENDI' };
   return null;
 }
@@ -892,6 +893,7 @@ function gameOver() {
 
 // ---------- FLUSSO ----------
 function newGame() {
+  { const m = G.introMus; G.introMus = null; if (m) try { const t = m.src.context.currentTime; m.g.gain.setTargetAtTime(0, t, .3); m.src.stop(t + 1.5); } catch (e) { } }
   G.day = 1; G.strikes = 0; G.freed = false; G.room = null; G.sibPath = null; G.firstPick = 0; G.crunchHint = 0; G.code = false; M.rage = 0;
   resetEscapes(); scatterItems(); SA.reset(OBJ.boxes); clearTraps(); P.item = null; P.full = false; P.bleed = 0; MEM.games++; memSave(); HN.resetHands();
   for (const d of Object.values(H.doors)) { d.locked = !!d.ext; d.target = 0; d.open = 0; d.pivot.rotation.y = d.base; }
@@ -1034,7 +1036,7 @@ function hideActors() { for (const a of actors) if (a !== G.sibChar) a.grp.visib
 function introCine(done) {
   G.phase = 'cine'; show('title', false); $('hud').style.display = 'none';
   const me = G.meChar, sib = G.sibChar, w = M.char, door = H.doors.d_front;
-  env(true); fade(false); SND.sfx('sadbox', { vol: .55 });
+  env(true); fade(false); G.introMus = SND.sfx('sadbox', { vol: .55 });
   const dLeaf = v => { openDoor(door, 11, 20, v); door.speed = v ? 1.2 : 6; };
   playCine(cam, [
     { dur: 6, black: true, sub: 'C’era una volta…', cam: [[11, 1.5, 44]], look: [[11, 1.5, 30]] },
