@@ -7,13 +7,16 @@ import { H, LV_Y, WALL_H, levelOf, inStair, stairY, collide, roomAt, openDoor, u
 import { furnish, goreDress, PROP_IDS, OBJ, scatterItems, resetEscapes, spawnItem, removeItem, viewMesh, ITEM_DEF, noteTex, armTrap } from './layout.js';
 import * as GORE from './gore.js';
 import { loadChars, makeChar, CLIPS } from './chars.js';
-import { M, monsterInit, monsterPlace, updMonster, monsterForget, MEM, CB, learnHide, learnRoom, memSave } from './monster.js';
+import { M, monsterInit, monsterPlace, updMonster, monsterForget, MEM, CB, learnHide, learnRoom, memSave, DIR, DIFF, D, dirAdjust, dirSave, skill } from './monster.js';
+import * as SA from './searchfx.js';
 import * as SND from './sound.js';
 import * as HN from './hands.js';
 import { FX, fxInit, fxResize, fxRender, bloodSplash } from './fx.js';
 import { EXT, buildExterior, extShow, updExterior } from './exterior.js';
 import { CINE, playCine, updCine } from './cine.js';
-import { INTRO, ROUTES, DAYS, OVER } from './story.js';
+import { INTRO, ROUTES, OVER } from './story.js';
+const maxDays = () => D().days;
+const dayName = n => n >= maxDays() ? 'Ultimo giorno' : 'Giorno ' + n;
 
 const $ = id => document.getElementById(id);
 const PI = Math.PI;
@@ -164,14 +167,14 @@ let objCache = '';
 function drawHUD(dt) {
   const keys = OBJ.locks.filter(l => l.done).length, o = OBJ.oven, c = OBJ.cage, w = OBJ.win;
   const ck = (v, t) => v ? `<span class="d">✓ ${t}</span>` : `· ${t}`;
-  let html = `<b>${DAYS[G.day]} — vie di fuga</b>`;
+  let html = `<b>${dayName(G.day)} — vie di fuga</b>`;
   html += `<div>Porta: lucchetti ${keys}/3</div>`;
   html += `<div>Camino: ${ck(!o.on, 'spegni il forno')} ${ck(!o.grated, 'grata')} ${ck(o.rope, 'corda')}</div>`;
   html += `<div>Finestra: ${ck(c.open, 'gabbia')} ${ck(!w.boarded, 'assi')} ${ck(w.placed, 'scaletta')}</div>`;
   if (G.code) html += `<div style="color:#e07060">Codice cassaforte: ${OBJ.code}</div>`;
   html += `<div class="hand">In mano: ${P.item ? ITEM_DEF[P.item].name + (P.item === 'bucket' ? (P.full ? ' (pieno)' : ' (vuoto)') : '') : '—'}</div>`;
   if (html !== objCache) { $('obj').innerHTML = html; objCache = html; }
-  $('clock').textContent = DAYS[G.day];
+  $('clock').textContent = dayName(G.day);
   $('strikes').textContent = '✖'.repeat(G.strikes);
   $('stam').firstChild.style.width = ((P.hide ? P.breath : P.stamina) * 100) + '%';
   $('bDrop').style.display = P.item && !P.hide ? 'flex' : 'none';
@@ -249,13 +252,14 @@ function doAct(dt) {
   if (IN.drop) { IN.drop = false; if (P.item && !P.hide) dropItem(); }
   // azioni da tenere premute (frugare, forzare, tagliare)
   if (a && a.hold && IN.act) {
-    if (!G.holdA || G.holdA.key !== holdKey(a)) G.holdA = { key: holdKey(a), t: 0, nT: 0 };
+    if (!G.holdA || G.holdA.key !== holdKey(a)) { if (G.holdA && G.holdA.box) SA.cancel(G.holdA.box); G.holdA = { key: holdKey(a), t: 0, nT: 0, box: a.box || null }; if (a.box) SA.start(a.box, P.x, P.z); }
     const h = G.holdA; h.t += dt; h.nT -= dt;
+    if (h.box) SA.progress(h.box, Math.min(1, h.t / a.hold));
     if (h.nT <= 0) { h.nT = .5; holdTick(a); }
     $('bAct').style.setProperty('--p', Math.min(1, h.t / a.hold));
-    if (h.t >= a.hold) { G.holdA = null; $('bAct').style.setProperty('--p', 0); holdDone(a); IN.act = false; }
+    if (h.t >= a.hold) { if (h.box) SA.done(h.box, !!h.box.item); G.holdA = null; $('bAct').style.setProperty('--p', 0); holdDone(a); IN.act = false; }
     return;
-  } else if (G.holdA) { G.holdA = null; $('bAct').style.setProperty('--p', 0); }
+  } else if (G.holdA) { if (G.holdA.box) SA.cancel(G.holdA.box); G.holdA = null; $('bAct').style.setProperty('--p', 0); }
   if (tap && P.item === 'cookie' && (!a || a.kind === 'cookiejar' || a.verb === '—')) { throwCookie(); return; }
   if (tap && P.item === 'carillon' && (!a || a.verb === '—')) { windCarillon(); return; }
   if (!a || !tap) return;
@@ -369,14 +373,15 @@ function dropItem() {
 }
 function hide(h) {
   if (P.item === 'ladder') dropItem();
-  P.hide = h; P.hideT = 0; P.x = h.x; P.z = h.z; P.yaw = h.yaw; P.pitch = 0; P.lv = h.lv; P.y = LV_Y[h.lv];
+  G.hideTr = { t: 0, from: cam.position.clone(), yaw: P.yaw, pitch: P.pitch, inn: true, h };  P.hide = h; P.hideT = 0; P.x = h.x; P.z = h.z; P.yaw = h.yaw; P.pitch = 0; P.lv = h.lv; P.y = LV_Y[h.lv];
   $('hideMask').className = h.kind; P.breath = 1;
   if (h.kind === 'botte' || h.kind === 'baule') h.obj.visible = false; // da dentro vedi solo dal foro
-  SND.creak(h.x, P.y + 1, h.z, .4); SND.noise(h.x, h.z, h.lv, .12);
+  SND.creak(h.x, P.y + 1, h.z, .4); SND.noise(h.x, h.z, h.lv, .12); vib(15);
   learnHide(h, .5);
 }
 function unhide() {
   const h = P.hide; if (!h) return;
+  G.hideTr = { t: 0, from: cam.position.clone(), yaw: P.yaw, pitch: P.pitch, inn: false, h };
   P.hide = null; P.x = h.out.x; P.z = h.out.z; $('hideMask').className = ''; h.obj.visible = true; SND.muffle(0); FX.breath = 0;
   SND.creak(h.x, P.y + 1, h.z, .4); SND.noise(h.x, h.z, h.lv, .15);
 }
@@ -462,15 +467,29 @@ function updCamera(dt) {
   const limpRoll = G.strikes > 1 && P.moving ? Math.sin(P.bob * .5) * .015 * G.strikes : 0;
   if (P.hide) { const h = P.hide, k = (HS.HK[h.kind] || HS.HK.armadio).k; cam.position.set(h.x - Math.sin(h.yaw) * k, P.y + P.eye, h.z - Math.cos(h.yaw) * k); }
   else cam.position.set(P.x, P.y + P.eye + bob, P.z);
+  // entrare/uscire dal nascondiglio: ti ci infili davvero (ti abbassi, ti giri, l'anta/il coperchio si chiude)
+  let trYaw = null, trPitch = null;
+  if (G.hideTr) {
+    const tr = G.hideTr; tr.t += dt; const dur = tr.inn ? .6 : .4, k0 = Math.min(1, tr.t / dur), k = k0 * k0 * (3 - 2 * k0);
+    const dip = Math.sin(k0 * Math.PI) * (tr.h.kind === 'letto' || tr.h.kind === 'baule' ? .25 : .1);
+    cam.position.lerpVectors(tr.from, cam.position.clone(), k); cam.position.y -= dip;
+    let dy = P.yaw - tr.yaw; while (dy > PI) dy -= PI * 2; while (dy < -PI) dy += PI * 2; trYaw = tr.yaw + dy * k; trPitch = tr.pitch + (P.pitch - tr.pitch) * k;
+    $('hideMask').style.opacity = tr.inn ? Math.max(0, (k0 - .45) / .55) : 1;
+    if (tr.inn && k0 >= 1 && !tr.shut) { tr.shut = 1; SND.at('step_wood1', tr.h.x, P.y + .8, tr.h.z, { vol: .5, rate: .55 }); FX.shake = .25; vib(20); }
+    if (k0 >= 1) { G.hideTr = null; $('hideMask').style.opacity = ''; }
+  }
+  // la strega apre il tuo nascondiglio: uno spiraglio di luce
+  if (G.peek) { G.peek.t -= dt; if (P.hide) $('hideMask').style.opacity = G.peek.t > 0 ? .25 + Math.random() * .2 : ''; if (G.peek.t <= 0) G.peek = null; }
+  if (G.shakeHide) { const sh = G.shakeHide; sh.t -= dt; const o = sh.h.obj; if (!sh.base) sh.base = o.position.clone(); o.position.x = sh.base.x + Math.sin(sh.t * 60) * .015 * Math.max(0, sh.t); o.position.z = sh.base.z + Math.cos(sh.t * 50) * .01 * Math.max(0, sh.t); if (sh.t <= 0) { o.position.copy(sh.base); G.shakeHide = null; } }
   FX.shake = Math.max(0, FX.shake - dt * 2);
   const sh = FX.shake * .02;
-  cam.rotation.set(P.pitch + (Math.random() - .5) * sh, P.yaw + (Math.random() - .5) * sh, limpRoll + (P.runningNow ? Math.sin(P.bob) * .006 : 0), 'YXZ');
+  cam.rotation.set((trPitch ?? P.pitch) + (Math.random() - .5) * sh, (trYaw ?? P.yaw) + (Math.random() - .5) * sh, limpRoll + (P.runningNow ? Math.sin(P.bob) * .006 : 0), 'YXZ');
   updHandItem();
   torch.intensity = P.torch && !P.hide ? 16 : 0;
   fill.intensity = P.hide ? .05 : .35;
   // luce sulle mani: lampade vicine + lanterna
   let lgt = .25; for (const L of lampL) if (L.intensity > 0) lgt = Math.max(lgt, Math.max(0, 1 - L.position.distanceTo(cam.position) / 6));
-  HN.updHands({ dt, speed: P.hide ? 0 : P.moving ? P.speed : 0, run: P.runningNow, crouch: P.crouch, torch: P.torch && !P.hide, yaw: P.yaw, pitch: P.pitch, hold: G.holdA ? 1 : 0, breath: !!(P.hide && IN.breath && G.breathUI), hidden: !!P.hide && !(IN.breath && G.breathUI), light: lgt, fear: FX.fear });
+  HN.updHands({ dt, speed: P.hide ? 0 : P.moving ? P.speed : 0, run: P.runningNow, crouch: P.crouch, torch: P.torch && !P.hide, yaw: P.yaw, pitch: P.pitch, hold: G.holdA ? 1 : 0, gest: G.holdA && G.holdA.box ? SA.gesture(G.holdA.box) : G.holdA ? 'pull' : '', holdP: G.holdA && G.act && G.act.hold ? Math.min(1, G.holdA.t / G.act.hold) : 0, breath: !!(P.hide && IN.breath && G.breathUI), hidden: !!P.hide && !(IN.breath && G.breathUI), light: lgt, fear: FX.fear });
   SND.listen(P.x, P.y + P.eye, P.z, P.yaw, P.lv);
 }
 
@@ -551,6 +570,10 @@ CB.say = say;
 CB.trap = (x, z, lv) => addTrap(x, z, lv);
 CB.thrower = () => ({ x: P.x, z: P.z, lv: P.lv });
 CB.roomLocked = () => !!(G.room && !G.room.out);
+CB.checkHide = (h, inside) => {
+  G.shakeHide = { h, t: .7 }; SND.creak(h.x, LV_Y[h.lv] + 1, h.z, .9);
+  if (inside) { G.peek = { t: .9 }; FX.fear = 1; vib([30, 30, 30]); }
+};
 CB.spotted = () => { SND.stab(); FX.fear = 1; FX.flash = .15; vib([60, 40, 60]); };
 CB.guard = mm => {
   const o = OBJ.oven;
@@ -643,7 +666,7 @@ const cb = { caught() { caught(); }, caughtInHide() { caught(); } };
 function caught() {
   if (G.phase !== 'play') return;
   G.phase = 'caught'; P.dead = true; IN.breath = false;
-  if (P.hide) unhide();
+  if (P.hide) unhide(); G.hideTr = null; G.peek = null;
   M.frozen = true; M.state = 'grab';
   const dx = M.x - P.x, dz = M.z - P.z, d = Math.hypot(dx, dz) || 1;
   P.yaw = Math.atan2(-dx, -dz); P.pitch = .3;
@@ -652,9 +675,10 @@ function caught() {
   M.char.play('Idle_Loop', 0); G.lunge = { t: 0, sx: M.x, sz: M.z, ex: P.x + dx / d * .85, ez: P.z + dz / d * .85 }; G.fall = 0;
   SND.jumpscare(); SND.laugh(M.x, M.y, M.z); FX.flash = .3; FX.fear = 1; vib([200, 80, 300]);
   learnRoom((roomAt(P.x, P.z, P.lv) || {}).id, 3); MEM.caught++; memSave();
+  dirAdjust(G.dayT < 90 ? -.22 : G.dayT < 200 ? -.14 : -.07); // presa subito: la prossima volta un po' più clemente
   const px = P.x, pz = P.z, plv = P.lv; G.catchAt = { x: px, z: pz, lv: plv };
   $('hud').style.display = 'none';
-  if (G.day >= 5) { // l'ultima volta non ti riporta in camera: ti porta al forno
+  if (G.day >= maxDays()) { // l'ultima volta non ti riporta in camera: ti porta al forno
     setTimeout(() => { M.char.play('Melee_Hook', .05, false, 1.4); }, 350);
     setTimeout(() => { SND.sfx('stab1', { vol: 1.4 }); SND.gore(1); bloodSplash(.6); FX.hurt = 1.1; FX.shake = 3; SND.childScream(G.me === 'Gretel', 1.2); }, 750);
     setTimeout(() => { fade(true); SND.sfx('lose', { vol: .8 }); }, 1700);
@@ -738,11 +762,11 @@ const INJ = [
 ];
 function afterCaught() {
   G.strikes++; G.day++;
-  if (G.day > 5) { gameOver(); return; }
+  if (G.day > maxDays()) { gameOver(); return; }
   if (P.item) { const c = G.catchAt || P; spawnItem(P.item, c.x, LV_Y[c.lv], c.z, c.lv, 0, P.full); P.item = null; P.full = false; }
   const f = HN.loseFinger(-1) || 'un pezzo d’orecchio';
   bloodSplash(1.2);
-  cards([{ t: DAYS[G.day], s: (G.day === 5 ? `L’ultimo giorno. Stasera il forno sarà pronto.\nTi manca ${f}. Zoppichi.` : INJ[(G.day - 2) % INJ.length](f)) + (MEM.caught > 2 ? '\n\nLa strega impara. Non rifare le stesse mosse.' : '') }], () => startDay(false));
+  cards([{ t: dayName(G.day), s: (G.day === maxDays() ? `L’ultimo giorno. Stasera il forno sarà pronto.\nTi manca ${f}. Zoppichi.` : INJ[(G.strikes - 1) % INJ.length](f)) + (MEM.caught > 2 ? '\n\nLa strega impara. Non rifare le stesse mosse.' : '') }], () => startDay(false));
 }
 function gameOver() {
   G.phase = 'cine'; env(false); show('title', false); show('card', false); FX.blood = 0;
@@ -765,7 +789,7 @@ function gameOver() {
 // ---------- FLUSSO ----------
 function newGame() {
   G.day = 1; G.strikes = 0; G.freed = false; G.room = null; G.sibPath = null; G.firstPick = 0; G.crunchHint = 0; G.code = false; M.rage = 0;
-  resetEscapes(); scatterItems(); clearTraps(); P.item = null; P.full = false; P.bleed = 0; MEM.games++; memSave(); HN.resetHands();
+  resetEscapes(); scatterItems(); SA.reset(OBJ.boxes); clearTraps(); P.item = null; P.full = false; P.bleed = 0; MEM.games++; memSave(); HN.resetHands();
   for (const d of Object.values(H.doors)) { d.locked = !!d.ext; d.target = 0; d.open = 0; d.pivot.rotation.y = d.base; }
   H.doors.d_tana.locked = true;
   sibInCage(); if (G.meChar) G.meChar.grp.visible = false;
@@ -785,6 +809,7 @@ function setupRoom() {
   if (ROOM_ITEMS.includes(P.item)) P.item = null;
   const boxes = OBJ.boxes.filter(b => b.room === 'cameretta');
   for (const b of boxes) { if (ROOM_ITEMS.includes(b.item)) b.item = null; b.searched = false; }
+  SA.reset(boxes);
   const v = OBJ.vent; v.on = method === 'vent'; v.g.visible = v.on; v.open = false; v.grate.position.set(0, 0, .02); v.grate.rotation.set(0, 0, 0); v.screws.forEach(s => s.visible = true); delete v.fall;
   const id = { key: 'k_room', pin: 'pin', vent: 'coin' }[method];
   if (id) {
@@ -862,14 +887,16 @@ function updMouseTraps() {
 function startDay(first) {
   env(false); clearCarillons();
   Object.assign(P, { x: 4.6, z: 2.6, y: LV_Y[1], lv: 1, yaw: PI * .75, pitch: 0, crouch: false, dead: false, hide: null, stamina: 1, trapped: 0, breath: 1, bleed: 0 });
-  $('hideMask').className = ''; $('bCro').classList.remove('on'); G.fall = 0; FX.blood = Math.min(FX.blood, .4);
-  M.frozen = false; monsterForget(); M.night = Math.min(3, 1 + Math.floor((G.day - 1) / 2));
+  $('hideMask').className = ''; $('hideMask').style.opacity = ''; G.hideTr = null; G.peek = null; if (G.shakeHide) { G.shakeHide.t = 0; if (G.shakeHide.base) G.shakeHide.h.obj.position.copy(G.shakeHide.base); G.shakeHide = null; }
+  $('bCro').classList.remove('on'); G.fall = 0; FX.blood = Math.min(FX.blood, .4);
+  M.frozen = false; monsterForget(); M.night = Math.min(3, 1 + D().night0 + Math.floor((G.day - 1) * 3 / maxDays()));
+  G.dayT = 0; DIR.quietT = 0; DIR.calmT = first ? 0 : 30;
   const sp = HS.randomPointIn(first ? 'lab' : 'cucina'); monsterPlace(sp.x, sp.z, sp.lv, first ? 'idle' : 'patrol'); M.timer = 0; M.idleFor = first ? 14 : 10;
   for (const d of Object.values(H.doors)) if (!d.ext) { d.target = 0; }
   setupRoom(); G.roomHintT = 35;
   G.phase = 'play'; $('hud').style.display = 'block'; fade(false);
-  if (first) { hint('Ti ha chiuso a chiave nella cameretta. Esci, poi trova una via di fuga. Fruga nei mobili: TIENI PREMUTO AZIONE.', 8); toast(DAYS[G.day], 2); }
-  else { toast(DAYS[G.day], 2.5); hint('Di nuovo chiuso dentro. Stavolta l’uscita è un’altra…', 5); }
+  if (first) { hint('Ti ha chiuso a chiave nella cameretta. Esci, poi trova una via di fuga. Fruga nei mobili: TIENI PREMUTO AZIONE.', 8); toast(dayName(G.day), 2); }
+  else { toast(dayName(G.day), 2.5); hint('Di nuovo chiuso dentro. Stavolta l’uscita è un’altra…', 5); }
 }
 function toTitle() {
   G.phase = 'title'; $('hud').style.display = 'none'; show('pause', false); show('title', true); M.active = false; if (M.char) M.char.grp.visible = false;
@@ -919,6 +946,7 @@ function introCine(done) {
   ], () => { hideActors(); w.grp.scale.setScalar(1.3); save.seenIntro = true; persist(); done(); });
 }
 function escape(route) {
+  dirAdjust(.3 + (D().days - G.day) * .05);
   G.phase = 'cine'; $('hud').style.display = 'none'; SND.ui('ok'); vib([50, 50, 100]);
   if (!save.ends.includes(route)) save.ends.push(route); persist();
   const me = G.meChar, sib = G.sibChar, w = M.char; M.active = false; M.frozen = true;
@@ -970,7 +998,7 @@ function escFinestra(me, sib, w) {
 function endCard(route) {
   G.phase = 'won'; const r = ROUTES[route];
   $('cardT').textContent = 'Libero! — ' + r.name;
-  $('cardS').textContent = `Giorni passati: ${G.day} · Catture: ${G.strikes}\nVie di fuga scoperte: ${save.ends.length}/3` + (save.ends.length === 3 ? '\n\nLe hai trovate tutte. La strega ti aspetta ancora.' : '\n\nCi sono altre vie di fuga…') + '\n\nCreato da AgonyApp';
+  $('cardS').textContent = `Modalità: ${D().name}${DIR.adapt ? ' (adattiva)' : ''}\nGiorni passati: ${G.day} · Catture: ${G.strikes}\nVie di fuga scoperte: ${save.ends.length}/3` + (save.ends.length === 3 ? '\n\nLe hai trovate tutte. La strega ti aspetta ancora.' : '\n\nCi sono altre vie di fuga…') + '\n\nCreato da AgonyApp';
   $('cardB').textContent = 'Menu'; show('card', true); $('cardB').onclick = () => { show('card', false); toTitle(); };
 }
 
@@ -985,8 +1013,22 @@ async function choose(me, skipIntro) {
   if (skipIntro) newGame(); else introCine(() => newGame());
 }
 let wantSkip = false;
-$('bNew').onclick = () => { SND.soundInit(); SND.ui('tap'); wantSkip = false; show('title', false); show('who', true); };
-$('bSkipIntro').onclick = () => { SND.soundInit(); SND.ui('tap'); wantSkip = true; show('title', false); show('who', true); };
+// scelta della modalità (e strega adattiva)
+function diffScreen() {
+  const box = $('diffList'); box.innerHTML = '';
+  for (const [id, d] of Object.entries(DIFF)) {
+    const b = document.createElement('button'); b.className = 'big diff' + (DIR.mode === id ? ' on' : ''); b.innerHTML = `${d.name}<small>${d.desc}</small>`;
+    b.onclick = () => { SND.ui('tap'); DIR.mode = id; dirSave(); show('diffS', false); show('who', true); };
+    box.appendChild(b);
+  }
+  const lv = skill(), lab = lv > .35 ? 'si è fatta più furba' : lv < -.35 ? 'ti sta dando un po’ di tregua' : 'ti sta studiando';
+  $('bAdapt').textContent = 'Strega adattiva: ' + (DIR.adapt ? 'sì' : 'no');
+  $('adaptInfo').textContent = DIR.adapt ? `Impara da come giochi: se scappi spesso diventa più sveglia, se ti prende sempre ti dà respiro. Ora ${lab}.` : 'La strega resta sempre uguale.';
+  show('title', false); show('diffS', true);
+}
+$('bAdapt').onclick = () => { SND.ui('tap'); DIR.adapt = !DIR.adapt; dirSave(); diffScreen(); };
+$('bNew').onclick = () => { SND.soundInit(); SND.ui('tap'); wantSkip = false; diffScreen(); };
+$('bSkipIntro').onclick = () => { SND.soundInit(); SND.ui('tap'); wantSkip = true; diffScreen(); };
 $('bGretel').onclick = () => { SND.ui('tap'); choose('Gretel', wantSkip); };
 $('bHansel').onclick = () => { SND.ui('tap'); choose('Hansel', wantSkip); };
 $('pRes').onclick = () => pauseGame(false);
@@ -1001,14 +1043,15 @@ $('pVib').textContent = 'Vibrazione: ' + (save.vib ? 'sì' : 'no'); $('pVol').te
 if (save.gyro) gyroEnable(true);
 window.__pause = () => { if (G.phase === 'play') pauseGame(true); else SND.suspend(true); };
 window.__resume = () => { if (!G.paused) SND.suspend(false); };
-window.__back = () => { if (G.phase === 'play') { pauseGame(!G.paused); return true; } if (CINE.on) { import('./cine.js').then(m => m.skip()); return true; } if ($('card').classList.contains('show')) return true; return false; };
+window.__back = () => { if (G.phase === 'play') { pauseGame(!G.paused); return true; } if (CINE.on) { import('./cine.js').then(m => m.skip()); return true; } if ($('card').classList.contains('show')) return true; if ($('diffS').classList.contains('show')) { show('diffS', false); show('title', true); return true; } return false; };
 
 // ---------- CICLO ----------
 let last = performance.now(), actT = 0, actC = null;
 function findActCached(dt) { actT -= dt; if (actT <= 0 || IN.actTap) { actT = .12; actC = findAct(); } return actC; }
 let verbCache = '';
 function update(dt) {
-  updDoors(dt);
+  updDoors(dt); SA.update(dt);
+  if (G.phase === 'play') G.dayT = (G.dayT || 0) + dt;
   sibUpdate(dt);
   if (G.phase === 'cine') { updCine(dt); cineTick(dt); director(dt); return; }
   if (G.phase === 'title') { updTitle(dt); director(dt); return; }
@@ -1051,7 +1094,7 @@ async function boot() {
   await HS.loadProps(PROP_IDS, v => { p1 = v; prog(); });
   $('loadT').textContent = 'La strega si sveglia…';
   await Promise.all([loadChars(v => { p2 = v; prog(); }), HN.loadHands()]);
-  HS.build(scene); furnish(); HS.buildNav();
+  HS.build(scene); furnish(); HS.buildNav(); SA.prep(OBJ.boxes);
   buildExterior(scene, WINDOWS);
   $('loadT').textContent = 'Apparecchio la tavola…';
   await goreDress();

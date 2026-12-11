@@ -47,6 +47,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #stick{position:absolute;left:calc(40px + env(safe-area-inset-left));bottom:30px;width:130px;height:130px;border-radius:50%;border:2px solid rgba(232,220,200,.18);background:rgba(0,0,0,.18);transition:opacity .2s;opacity:.55}
 #stick.act{opacity:1;transition:none}
 #knob{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(232,220,200,.3)}
+.big.diff{display:inline-flex;flex-direction:column;align-items:center;min-width:200px;margin:5px}.big.diff small{font-size:.55em;opacity:.75;margin-top:3px;font-weight:normal}.big.diff.on{outline:2px solid #f0d890}
+#diffList{display:flex;flex-wrap:wrap;justify-content:center;max-width:900px}
 #hideMask{position:fixed;inset:0;z-index:4;pointer-events:none;display:none}
 #hideMask.armadio{display:block;background:repeating-linear-gradient(180deg,rgba(0,0,0,.9) 0 26px,rgba(0,0,0,0) 26px 44px),radial-gradient(ellipse,rgba(0,0,0,0) 30%,#000 90%)}
 #hideMask.letto{display:block;background:linear-gradient(180deg,#000 0 38%,rgba(0,0,0,.6) 46%,rgba(0,0,0,0) 60%,rgba(0,0,0,.4) 100%)}
@@ -115,6 +117,8 @@ body.cine #hud{display:none!important}
 <div class="ov scr" id="title"><h1>Casa di Zucchero</h1><div class="tag">Scappa dalla strega</div>
   <button class="big" id="bNew">Nuova partita</button><button class="big" id="bSkipIntro" style="display:none">Gioca senza filmato</button><div class="small" id="ends"></div>
   <div class="small">Cuffie consigliate · Creato da AgonyApp</div></div>
+<div class="ov scr" id="diffS"><h2>Quanto è cattiva?</h2><div id="diffList"></div>
+  <button class="big" id="bAdapt" style="margin-top:10px">Strega adattiva: sì</button><p class="small" id="adaptInfo" style="max-width:520px"></p></div>
 <div class="ov scr" id="who"><h2>Chi sei?</h2><div><button class="big" id="bGretel">Gretel</button><button class="big" id="bHansel">Hansel</button></div><p class="small">L’altro è chiuso nella gabbia.</p></div>
 <div class="ov scr" id="card"><h2 id="cardT"></h2><p id="cardS"></p><button class="big" id="cardB">Avanti</button></div>
 <div class="ov scr" id="pause" style="flex-wrap:wrap;flex-direction:row;align-content:center"><h2 style="width:100%">Pausa</h2>

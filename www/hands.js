@@ -166,9 +166,14 @@ export function updHands(s) {
   const R = VM.r, Lh = VM.l;
   const heavy = A.item === 'ladder' || A.item === 'bucket';
   const rOn = A.item || reachK > .05 || pushK > .05 || holdK; A.rl = (A.rl ?? 0) + ((rOn ? 1 : 0) - (A.rl ?? 0)) * Math.min(1, dt * 7);
-  R.holder.position.set(.15 + bobX - A.sway.x + tremble, -.14 + bobY + idle - A.sway.y - A.hidden * .4 - (1 - A.rl) * .35 + (heavy ? -.05 : 0), -.34 - reachK * .16 * (A.reachHand > 0 ? 1 : 0) - pushK * .12);
-  R.holder.rotation.set(reachK * .5 + holdK * Math.sin(A.t * 22) * .08, 0, (s.run ? Math.sin(ph) * .1 : 0));
-  applyPose(R, POSES[A.item ? (ITEM_POSE[A.item] || 'grip') : (reachK > .2 ? 'open' : holdK ? 'claw' : 'relax')], dt);
+  // gesti mentre frughi: tirare un cassetto, sollevare un coperchio, spazzare uno scaffale, strappare, affondare
+  const g = holdK ? (s.gest || 'lift') : '', hp = s.holdP || 0, w1 = Math.sin(A.t * 11), w2 = Math.sin(A.t * 17 + 1);
+  A.gk = (A.gk ?? 0) + ((holdK ? 1 : 0) - (A.gk ?? 0)) * Math.min(1, dt * 8);
+  const G = { pull: [.02 * w1, -.03, .1 * hp + .02 * w2, -.2, 0], lift: [-.03, .06 * hp - .03 + .015 * w2, -.06, -.5 - .3 * hp, 0], sweep: [.05 * w1, .02, -.1, -.25, .12 * w1], tear: [.03 + .04 * hp, .01 * w2, -.05, 0, -.4 - .2 * w1], dip: [-.02, -.09 + .03 * w1, -.12, .5, .2 * w2] }[g] || [0, 0, 0, 0, 0];
+  const gk = A.gk;
+  R.holder.position.set(.15 + bobX - A.sway.x + tremble + G[0] * gk, -.14 + bobY + idle - A.sway.y - A.hidden * .4 - (1 - A.rl) * .35 + (heavy ? -.05 : 0) + G[1] * gk, -.34 - reachK * .16 * (A.reachHand > 0 ? 1 : 0) - pushK * .12 + G[2] * gk);
+  R.holder.rotation.set(reachK * .5 + G[3] * gk + holdK * Math.sin(A.t * 22) * .03, 0, (s.run ? Math.sin(ph) * .1 : 0) + G[4] * gk);
+  applyPose(R, POSES[A.item ? (ITEM_POSE[A.item] || 'grip') : (reachK > .2 ? 'open' : holdK ? (g === 'pull' ? 'grip' : g === 'lift' || g === 'sweep' ? 'open' : 'claw') : 'relax')], dt);
   // sinistra: torcia, gesti, mano sulla bocca
   const leftOn = s.torch || s.breath || reachK > .05 && A.reachHand < 0 || pushK > .05 || holdK;
   A.lean += ((leftOn ? 1 : 0) - A.lean) * Math.min(1, dt * 7);
@@ -177,8 +182,9 @@ export function updHands(s) {
     Lh.holder.rotation.set(1.25, -1.0, 0);
     applyPose(Lh, POSES.mouth, dt);
   } else {
-    Lh.holder.position.set(-.15 - bobX - A.sway.x + tremble, -.15 + bobY * 1.1 - A.sway.y - (1 - A.lean) * .35 - A.hidden * .4, -.35 - pushK * .14 - reachK * .14 * (A.reachHand < 0 ? 1 : 0));
-    Lh.holder.rotation.set(holdK * Math.sin(A.t * 19 + 1) * .1, 0, 0);
+    const GL = g === 'lift' ? [.03, G[1], -.06, G[3], 0] : g === 'tear' ? [-.03 - .04 * hp, -.01 * w2, -.05, 0, .4 + .2 * w1] : g === 'sweep' ? [0, -.02, -.02, 0, 0] : g === 'pull' ? [-.02, -.04 + .01 * w1, -.04, 0, .2] : [0, -.04, 0, 0, 0];
+    Lh.holder.position.set(-.15 - bobX - A.sway.x + tremble + GL[0] * gk, -.15 + bobY * 1.1 - A.sway.y - (1 - A.lean) * .35 - A.hidden * .4 + GL[1] * gk, -.35 - pushK * .14 - reachK * .14 * (A.reachHand < 0 ? 1 : 0) + GL[2] * gk);
+    Lh.holder.rotation.set(GL[3] * gk + holdK * Math.sin(A.t * 19 + 1) * .04, 0, GL[4] * gk);
     applyPose(Lh, POSES[s.torch && !pushK && !holdK ? 'grip' : pushK ? 'open' : holdK ? 'claw' : 'relax'], dt);
   }
   Lh.holder.visible = A.lean > .02 && A.hidden < .9; R.holder.visible = A.hidden < .9 && A.rl > .02;

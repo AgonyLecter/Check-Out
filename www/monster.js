@@ -18,13 +18,35 @@ export function learnRoom(id, w = 1) { if (!id) return; MEM.rooms[id] = Math.min
 export function learnHide(h, w = 1) { const i = H.hides.indexOf(h); if (i < 0) return; MEM.hides[i] = Math.min(10, (MEM.hides[i] || 0) + w); memSave(); }
 const hideFav = h => MEM.hides[H.hides.indexOf(h)] || 0;
 export let CB = {};
-// parametri per notte
+// parametri per notte (strega "Normale")
 const TUNE = [null,
-  { walk: 1.2, inv: 1.7, chase: 3.05, sight: 11, hear: 1.0, react: 1.0 },
-  { walk: 1.3, inv: 1.85, chase: 3.25, sight: 13, hear: 1.2, react: 1.2 },
-  { walk: 1.4, inv: 2.0, chase: 3.45, sight: 15, hear: 1.4, react: 1.4 }];
+  { walk: 1.3, inv: 1.85, chase: 3.4, sight: 14, hear: 1.3, react: 1.3 },
+  { walk: 1.4, inv: 2.0, chase: 3.6, sight: 16, hear: 1.5, react: 1.55 },
+  { walk: 1.5, inv: 2.15, chase: 3.8, sight: 18, hear: 1.75, react: 1.8 }];
+// --- MODALITÀ: quanto è cattiva ---
+// spd velocità, sight/hear/react sensi, hide fiuto sui nascondigli, grab portata della presa, lost quanto ti insegue alla cieca,
+// ambush agguati sulle porte, days giorni prima del forno, room = rispetta la cameretta chiusa, night0 notte di partenza
+export const DIFF = {
+  facile: { name: 'Facile', desc: 'Più lenta, ci vede e ci sente meno, 6 giorni', spd: .86, sight: .78, hear: .72, react: .78, hide: .5, grab: .8, lost: 3, ambush: .4, days: 6, room: true, night0: 0 },
+  normale: { name: 'Normale', desc: 'La strega vera. 5 giorni', spd: 1, sight: 1, hear: 1, react: 1, hide: 1, grab: .92, lost: 4.5, ambush: 1, days: 5, room: true, night0: 0 },
+  difficile: { name: 'Difficile', desc: 'Più veloce, fiuta i nascondigli, 4 giorni', spd: 1.07, sight: 1.15, hear: 1.25, react: 1.25, hide: 1.4, grab: 1, lost: 6, ambush: 1.6, days: 4, room: true, night0: 0 },
+  estrema: { name: 'Estrema', desc: 'Non perdona. Entra anche in cameretta. 3 giorni', spd: 1.13, sight: 1.3, hear: 1.5, react: 1.5, hide: 1.9, grab: 1.05, lost: 8, ambush: 2.4, days: 3, room: false, night0: 1 },
+};
+// --- REGISTA: la strega si calibra su come giochi ---
+// skill (-1..1) sale se scappi, eviti le cacce, resti nascosta a lungo; scende se ti prende spesso e in fretta.
+// In partita alterna tensione e respiro: dopo una caccia ti lascia respirare, se non vi incontrate da troppo viene a cercarti.
+export const DIR = (() => { let d = {}; try { d = JSON.parse(localStorage.getItem('cdz_dir') || '{}'); } catch (e) { } return Object.assign({ mode: 'normale', adapt: true, skill: {} }, d, { calmT: 0, quietT: 0 }); })();
+export function dirSave() { try { localStorage.setItem('cdz_dir', JSON.stringify({ mode: DIR.mode, adapt: DIR.adapt, skill: DIR.skill })); } catch (e) { } }
+export const D = () => DIFF[DIR.mode] || DIFF.normale;
+export const skill = () => DIR.adapt ? (DIR.skill[DIR.mode] || 0) : 0;
+export function dirAdjust(v) { if (!DIR.adapt) return; DIR.skill[DIR.mode] = Math.max(-1, Math.min(1, (DIR.skill[DIR.mode] || 0) + v)); dirSave(); }
 // rabbia: ogni passo avanti del bambino verso la fuga la rende più veloce e attenta
-const T = () => { const b = TUNE[Math.min(3, M.night)], r = 1 + Math.min(6, M.rage || 0) * .035; return { walk: b.walk * r, inv: b.inv * r, chase: b.chase * Math.min(1.08, r), sight: b.sight * r, hear: b.hear * r, react: b.react * r }; };
+const T = () => {
+  const b = TUNE[Math.min(3, M.night)], d = D(), k = skill(), r = 1 + Math.min(6, M.rage || 0) * .05;
+  const hunt = DIR.adapt && DIR.quietT > 100 ? 1.06 : 1, calm = DIR.adapt && DIR.calmT > 0 ? .9 : 1;
+  const sp = d.spd * (1 + k * .07) * hunt * calm, se = 1 + k * .15;
+  return { walk: b.walk * r * sp, inv: b.inv * r * sp, chase: b.chase * Math.min(1.15, r) * d.spd * (1 + k * .05), sight: b.sight * r * d.sight * se, hear: b.hear * r * d.hear * se, react: b.react * r * d.react * se };
+};
 
 export function monsterInit(char, night) {
   M.char = char; M.night = night;
@@ -62,7 +84,7 @@ function goInvestigate(x, z, lv, fast) {
 // --- percorso ---
 // la cameretta chiusa a chiave: lei non entra (la chiave ce l'ha, ma ti lascia lì a marcire); ascolta dalla porta
 const inRoom = (x, z, lv) => lv === 1 && x < 8 && z < 8;
-const lockedRoom = (x, z, lv) => CB.roomLocked && CB.roomLocked() && inRoom(x, z, lv) && !inRoom(M.x, M.z, M.lv);
+const lockedRoom = (x, z, lv) => D().room && CB.roomLocked && CB.roomLocked() && inRoom(x, z, lv) && !inRoom(M.x, M.z, M.lv);
 function setGoal(x, z, lv) {
   if (lockedRoom(x, z, lv)) { x = 9.0; z = 4; lv = 1; if (M.state !== 'chase') { M.lurkAfter = true; M.lurkYaw = -Math.PI / 2; } }
   M.tgt = { x, z, lv };
@@ -141,6 +163,7 @@ export function updMonster(dt, P, cb) {
   if (M.frozen) { ch.mixer.update(dt); return; }
   const tu = T();
   M.timer += dt; M.voiceT -= dt;
+  DIR.calmT = Math.max(0, DIR.calmT - dt); DIR.quietT += dt;
   if (M.waitT > 0) M.waitT -= dt;
 
   // sensi
@@ -148,7 +171,7 @@ export function updMonster(dt, P, cb) {
   let moving = false, speed = 0;
   if (M.script) { runScript(dt, P, cb); moving = !!M.script && M.waitT <= 0; }
   else if (vis > 0 && M.state !== 'grab') {
-    M.sus = Math.min(1.5, M.sus + vis * dt * 2.2 * tu.react);
+    M.sus = Math.min(1.5, M.sus + vis * dt * 2.2 * tu.react); DIR.quietT = 0;
     M.lastSeen = { x: P.x, z: P.z, lv: P.lv, t: performance.now() };
     M.learnT = (M.learnT || 0) + dt; if (M.learnT > 1) { M.learnT = 0; learnRoom((roomAt(P.x, P.z, P.lv) || {}).id); }
     if (M.sus > 1 && M.state !== 'chase') startChase(P);
@@ -193,7 +216,8 @@ export function updMonster(dt, P, cb) {
       }
       const arrived = M.waitT <= 0 && moveAlong(dt, tu.chase);
       moving = M.waitT <= 0; speed = tu.chase;
-      if ((arrived && vis <= 0) || M.lostT > 3.5) {
+      if ((arrived && vis <= 0) || M.lostT > D().lost) {
+        dirAdjust(.05); DIR.calmT = 25 - skill() * 10; // le sei sfuggita: impara, ma ti lascia respirare un po'
         M.state = 'search'; M.timer = 0; M.sus = .6; buildSearch(P); SND.growl(M.x, M.y, M.z, 1);
       }
       break;
@@ -216,9 +240,10 @@ export function updMonster(dt, P, cb) {
       // apre/annusa il nascondiglio
       if (M.timer > 1.3) {
         const h = M.checking;
-        const chance = Math.min(.6, .06 * M.night + hideFav(h) * .08 + (P.breathing ? .45 : 0));
+        const chance = Math.min(.92, (.1 * M.night + hideFav(h) * .12 + (P.breathing ? .5 : 0)) * D().hide * (1 + skill() * .3));
+        CB.checkHide && CB.checkHide(h, P.hide === h);
         if (P.hide === h && (M.seenHide === h || Math.random() < chance)) { learnHide(h, 2); MEM.caught++; memSave(); cb.caughtInHide(h); M.state = 'grab'; M.timer = 0; }
-        else { M.state = 'search'; M.timer = 0; if (M.seenHide === h) M.seenHide = null; if (P.hide === h) { learnHide(h, 1); CB.say && CB.say('close_call'); } }
+        else { M.state = 'search'; M.timer = 0; if (M.seenHide === h) M.seenHide = null; if (P.hide === h) { learnHide(h, 1); dirAdjust(.03); CB.say && CB.say('close_call'); } }
       }
       break;
     }
@@ -248,7 +273,7 @@ export function updMonster(dt, P, cb) {
   }
 
   // presa: vicina al giocatore non nascosto
-  if (!P.hide && !P.dead && M.state !== 'grab' && !M.script && Math.abs(P.y - M.y) < 1.2 && Math.hypot(P.x - M.x, P.z - M.z) < .8 && (M.state === 'chase' || vis > 0)) {
+  if (!P.hide && !P.dead && M.state !== 'grab' && !M.script && Math.abs(P.y - M.y) < 1.2 && Math.hypot(P.x - M.x, P.z - M.z) < D().grab && (M.state === 'chase' || vis > 0)) {
     M.state = 'grab'; M.timer = 0; cb.caught();
   }
 
@@ -295,7 +320,8 @@ function startChase(P) {
 // ronda: preferisce le stanze vicine al giocatore ma non sempre (pressione senza trucchi)
 function pickPatrol(P) {
   // agguato: dal secondo giorno a volte si apposta su una porta della stanza dove sei
-  if (M.night >= 2 && Math.random() < .15 + Math.min(4, M.rage || 0) * .02) {
+  const calm = DIR.adapt && DIR.calmT > 0;
+  if (!calm && M.night >= 2 && Math.random() < (.18 + Math.min(4, M.rage || 0) * .03) * D().ambush * (1 + skill() * .4)) {
     const pr = roomAt(P.x, P.z, P.lv);
     const doors = pr ? Object.values(H.doors).filter(d => !d.ext && !d.locked && d.lv === pr.lv && d.rooms.includes(pr.id)) : [];
     if (doors.length) {
@@ -313,7 +339,7 @@ function pickPatrol(P) {
   // stanze dove ti ha già visto o preso: ci torna più spesso
   const tot = rooms.reduce((a, r) => a + (MEM.rooms[r.id] || 0), 0);
   if (tot > 3 && Math.random() < .45) { let k = Math.random() * tot; r = rooms.find(rr => (k -= (MEM.rooms[rr.id] || 0)) <= 0) || rooms[0]; }
-  else if (Math.random() < .4 + .1 * M.night) {
+  else if (!calm && Math.random() < (DIR.adapt && DIR.quietT > 100 ? .85 : .4 + .1 * M.night + skill() * .1)) {
     rooms.sort((a, b) => Math.hypot((a.r[0] + a.r[2]) / 2 - P.x, (a.r[1] + a.r[3]) / 2 - P.z) + Math.abs(a.lv - P.lv) * 8 - Math.hypot((b.r[0] + b.r[2]) / 2 - P.x, (b.r[1] + b.r[3]) / 2 - P.z) - Math.abs(b.lv - P.lv) * 8);
     r = rooms[Math.floor(Math.random() * 3)];
   } else r = rooms[Math.floor(Math.random() * rooms.length)];
@@ -327,7 +353,7 @@ function buildSearch(P) {
   // i nascondigli preferiti dal bambino vengono controllati per primi (ha imparato)
   const hides = H.hides.filter(h => h.lv === c.lv).map(h => ({ h, d: Math.hypot(h.x - c.x, h.z - c.z) - hideFav(h) * 2.5 })).filter(o => o.d < 9).sort((a, b) => a.d - b.d);
   if (M.seenHide) list.push({ x: M.seenHide.out.x, z: M.seenHide.out.z, lv: M.seenHide.lv, hide: M.seenHide });
-  for (const o of hides.slice(0, 1 + Math.min(2, M.night - 1) + (MEM.caught > 2 ? 1 : 0))) if (o.h !== M.seenHide) list.push({ x: o.h.out.x, z: o.h.out.z, lv: o.h.lv, hide: o.h });
+  for (const o of hides.slice(0, 1 + Math.min(2, M.night - 1) + (MEM.caught > 2 ? 1 : 0) + (D().hide > 1.2 ? 1 : 0) + (skill() > .5 ? 1 : 0))) if (o.h !== M.seenHide) list.push({ x: o.h.out.x, z: o.h.out.z, lv: o.h.lv, hide: o.h });
   const rm = roomAt(c.x, c.z, c.lv);
   if (rm) { const p = randomPointIn(rm.id, .45); list.push(p); }
   M.searchList = list; M.cur = null;

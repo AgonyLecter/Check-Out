@@ -20,6 +20,13 @@ Ogni partita è diversa: oggetti e chiavi vengono rimescolati, quasi tutto è de
 - **Carillon:** caricalo e posalo; suona per un po’ e la strega corre lì. Se lo trova lo spacca.
 - **Trappole per topi** sparse per la casa: se ci passi sopra in piedi scattano (urli e sanguini). Accucciato le scavalchi, oppure disinnescale.
 
+## Modalità e strega adattiva
+- **Facile** (6 giorni), **Normale** (5), **Difficile** (4, fiuta i nascondigli), **Estrema** (3, entra anche in cameretta).
+- **Strega adattiva** (attivabile dal menu): impara da come giochi. Se scappi spesso, se le sfuggi nelle cacce o resti nascosta, diventa più sveglia; se ti prende spesso e in fretta, ti dà respiro. In partita alterna tensione e calma: dopo una caccia ti lascia respirare, se non vi incontrate da troppo tempo viene a cercarti.
+
+## Frugare per davvero
+Ogni mobile ha la sua animazione: i cassetti scorrono fuori, i coperchi di bauli, casse, valigie e botti si sollevano, gli scatoloni aprono le alette, dagli scaffali cadono libri e barattoli, l'orsacchiotto perde l'imbottitura, il calderone schizza. Le mani tirano, sollevano, spazzano o strappano a seconda del mobile, e quello che hai frugato resta aperto. Infilarsi in un nascondiglio è un movimento vero; quando la strega controlla il tuo nascondiglio il mobile trema e passa uno spiraglio di luce.
+
 ## Comandi
 - Joystick flottante a sinistra, trascina a destra per guardare (con accelerazione), doppio tocco per accovacciarti.
 - AZIONE cambia nome in base a cosa guardi (PRENDI, APRI, FRUGA, CODICE, USA, FORZA, FUGGI, LANCIA); quelle con l’anello vanno tenute premute.
