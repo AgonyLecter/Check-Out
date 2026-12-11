@@ -45,7 +45,7 @@ function frame(b, px, pz) {
 function build(b, px, pz) {
   const f = frame(b, px, pz), cat = category(b);
   const g = new THREE.Group(); g.rotation.y = f.rot; H.group.add(g);
-  const fx = { cat, f, g, cur: 0, tgt: 0, wob: 0, p: 0, extra: [], fell: 0 };
+  const fx = { lv: b.lv, cat, f, g, cur: 0, tgt: 0, wob: 0, p: 0, extra: [], fell: 0 };
   const W = f.halfW * 2, D = f.halfD * 2;
   if (cat === 'drawer') {
     // cassetto: frontale con pomello, fondo, fianchi, un po' di roba dentro
@@ -172,7 +172,7 @@ function drop(fx, m) {
   const f = fx.f;
   m.userData.v = new THREE.Vector3(f.nx * (.8 + Math.random() * .6) + (Math.random() - .5) * .4, .6 + Math.random() * .5, f.nz * (.8 + Math.random() * .6) + (Math.random() - .5) * .4);
   m.userData.w = new THREE.Vector3((Math.random() - .5) * 9, (Math.random() - .5) * 4, (Math.random() - .5) * 9);
-  m.userData.floor = (f.y0 < LV_Y[1] - .5 ? LV_Y[0] : LV_Y[1]) + .02; parts.push(m);
+  m.userData.floor = LV_Y[fx.lv] + .02; parts.push(m);
 }
 function puff(x, y, z, mat, n, r, up = 1, life = 1.1) {
   for (let i = 0; i < n; i++) {

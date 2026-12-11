@@ -20,6 +20,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #obj{position:absolute;left:calc(12px + env(safe-area-inset-left));top:10px;max-width:38vw;background:rgba(10,8,6,.62);border-left:3px solid #c8a040;padding:7px 10px;font-size:13px;line-height:1.45}
 #obj b{display:block;font-family:Fell;font-size:15px;color:#f0d890;margin-bottom:2px}
 #obj .d{color:#7a9a6a;text-decoration:line-through}
+#say{position:absolute;left:50%;top:15vh;transform:translateX(-50%);font-family:Fell,serif;font-style:italic;font-size:20px;color:#c01818;text-shadow:0 0 8px #000,0 0 3px #000;text-align:center;max-width:70vw;opacity:0;transition:opacity .6s;pointer-events:none}
 #hint{position:absolute;left:50%;bottom:33vh;transform:translateX(-50%);font-size:14px;color:#fff;text-shadow:0 0 6px #000,0 0 2px #000;text-align:center;max-width:60vw}
 #compass{position:absolute;left:50%;top:6px;transform:translateX(-50%);text-align:center;font-family:VT;font-size:18px;color:#f0d890;text-shadow:0 0 4px #000}
 #arrow{width:34px;height:34px;margin:0 auto;transition:transform .1s linear}
@@ -108,7 +109,7 @@ body.cine #hud{display:none!important}
   <div id="obj"></div>
   <div id="compass" style="display:none"><svg id="arrow" viewBox="0 0 40 40"><path d="M20 3 L31 30 L20 23 L9 30 Z" fill="#f0d890" stroke="#000" stroke-width="2"/></svg><div id="cdist"></div></div>
   <div id="clock">00:00</div><div id="strikes"></div>
-  <div id="hint"></div><div id="dot"></div>
+  <div id="hint"></div><div id="say"></div><div id="dot"></div>
   <svg id="ring" viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" stroke="rgba(255,255,255,.2)" stroke-width="4" fill="none"/><circle id="ringP" cx="23" cy="23" r="19" stroke="#f0d890" stroke-width="4" fill="none" stroke-dasharray="119.4" stroke-dashoffset="119.4" transform="rotate(-90 23 23)"/></svg>
   <div id="prompt"></div><div id="toast"></div><div id="stam"><i></i></div>
   <div id="stick"><div id="knob"></div></div>

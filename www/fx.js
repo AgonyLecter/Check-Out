@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 
 let R, rt, quad, pScene, pCam;
-export const FX = { fear: 0, pulse: 0, blood: 0, bloodT: 0, hurt: 0, breath: 0, flash: 0, grain: 1, scale: 1, auto: true, minS: .45, maxS: 1, dark: 0, shake: 0 };
+export const FX = { fear: 0, pulse: 0, blood: 0, bloodT: 0, hurt: 0, breath: 0, flash: 0, grain: 1, scale: 1, auto: true, minS: .45, maxS: 1, dark: 0, shake: 0, glitch: 0 };
 
 function bloodTex() {
   const W = 512, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
@@ -33,20 +33,28 @@ export function fxInit(renderer) {
   const mat = new THREE.ShaderMaterial({
     uniforms: {
       tD: { value: rt.texture }, tB: { value: bloodTex() }, tDr: { value: dripTex() }, uT: { value: 0 }, uFear: { value: 0 }, uPulse: { value: 0 },
-      uBlood: { value: 0 }, uBT: { value: 0 }, uHurt: { value: 0 }, uBreath: { value: 0 }, uFlash: { value: 0 }, uGrain: { value: 1 }, uAsp: { value: 2 }, uDark: { value: 0 }
+      uBlood: { value: 0 }, uBT: { value: 0 }, uHurt: { value: 0 }, uBreath: { value: 0 }, uFlash: { value: 0 }, uGrain: { value: 1 }, uAsp: { value: 2 }, uDark: { value: 0 }, uGl: { value: 0 }
     },
     vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
     fragmentShader: `precision mediump float; varying vec2 vUv;
-      uniform sampler2D tD, tB, tDr; uniform float uT, uFear, uPulse, uBlood, uBT, uHurt, uBreath, uFlash, uGrain, uAsp, uDark;
+      uniform sampler2D tD, tB, tDr; uniform float uT, uFear, uPulse, uBlood, uBT, uHurt, uBreath, uFlash, uGrain, uAsp, uDark, uGl;
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
       void main(){
         vec2 c = vUv - .5;
         float r2 = dot(c * vec2(uAsp, 1.), c * vec2(uAsp, 1.)) / (uAsp * uAsp * .25 + .25);
         vec2 uv = .5 + c * (1. - uFear * .045 * r2);                 // leggero effetto "barile" con la paura
+        // disturbo quando appare: righe che slittano
+        float band = step(.82, h(vec2(floor(vUv.y * 38.), floor(uT * 24.))));
+        uv.x += (h(vec2(floor(vUv.y * 90.), floor(uT * 30.))) - .5) * .05 * uGl * band;
         float ab = (.0012 + uFear * .0055 + uHurt * .006) * r2;
         vec3 col = vec3(texture2D(tD, uv + c * ab).r, texture2D(tD, uv).g, texture2D(tD, uv - c * ab).b);
         float l = dot(col, vec3(.299, .587, .114));
         col = mix(col, vec3(l), uBreath * .65 + uFear * .15);         // desatura
+        // tono da incubo: ombre fredde e verdastre, luci color candela, contrasto
+        col = mix(col, vec3(l) * vec3(.86, .95, .92), .28);
+        col = pow(max(col, 0.), vec3(1.12)) * 1.12;
+        col += vec3(.012, .016, .02) * (1. - l * 3.);
+        col = mix(col, vec3(h(vUv * 700. + uT) * .5), uGl * band * .5);
         col *= 1. - uDark;
         float vig = smoothstep(1.25, .35 - uPulse * .12 - uBreath * .2, r2 * (1. + uFear * .5 + uBreath * .6));
         col *= mix(.18, 1., vig);
@@ -97,7 +105,7 @@ export function fxRender(scene, cam, vmScene, vmCam, dt) {
   FX.bloodT += dt; FX.blood = Math.max(0, FX.blood - dt * .07); FX.hurt = Math.max(0, FX.hurt - dt * 1.2); FX.flash = Math.max(0, FX.flash - dt * 3);
   u.uT.value += dt; u.uFear.value += (FX.fear - u.uFear.value) * Math.min(1, dt * 3); u.uPulse.value = FX.pulse;
   u.uBlood.value = Math.min(1, FX.blood); u.uBT.value = FX.bloodT; u.uHurt.value = FX.hurt; u.uFlash.value = FX.flash;
-  u.uBreath.value += (FX.breath - u.uBreath.value) * Math.min(1, dt * 4); u.uGrain.value = FX.grain; u.uDark.value = FX.dark;
+  u.uBreath.value += (FX.breath - u.uBreath.value) * Math.min(1, dt * 4); u.uGrain.value = FX.grain; u.uDark.value = FX.dark; FX.glitch = Math.max(0, FX.glitch - dt * 1.5); u.uGl.value = Math.min(1, FX.glitch);
   R.setRenderTarget(rt); R.clear(); R.render(scene, cam);
   if (vmScene) { R.clearDepth(); R.render(vmScene, vmCam); }
   R.setRenderTarget(null); R.clear(); R.render(pScene, pCam);

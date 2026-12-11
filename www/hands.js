@@ -23,7 +23,7 @@ const POSES = {
   claw: { f: [.6, .6, .65, .7], t: .4 },
   mouth: { f: [.1, .1, .12, .15], t: .2 },
 };
-const ITEM_POSE = { carillon: 'grip', k_room: 'pinch', coin: 'pinch', pin: 'pinch', k_r: 'pinch', k_g: 'pinch', k_b: 'pinch', k_bone: 'pinch', cookie: 'pinch', note: 'pinch', hammer: 'grip', crowbar: 'grip', pliers: 'grip', bucket: 'grip', rope: 'claw', ladder: 'grip' };
+const ITEM_POSE = { carillon: 'grip', k_room: 'pinch', coin: 'pinch', pin: 'pinch', k_r: 'pinch', k_g: 'pinch', k_b: 'pinch', k_bone: 'pinch', cookie: 'pinch', note: 'pinch', hammer: 'grip', crowbar: 'grip', pala: 'grip', pliers: 'grip', bucket: 'grip', rope: 'claw', ladder: 'grip' };
 // dove sta l'oggetto nel palmo (spazio della mano)
 const H2 = Math.PI / 2;
 const GRIP = {
@@ -34,6 +34,7 @@ const GRIP = {
   key: { p: [-.03, .03, -.07], r: [.3, H2, .5], s: .38 },
   coin: { p: [-.03, .035, -.07], r: [H2, 0, .4], s: .5 }, pin: { p: [-.03, .03, -.07], r: [.3, H2, .5], s: .7 },
   carillon: { p: [-.01, -.02, -.05], r: [0, .3, 0], s: .9 },
+  pala: { p: [0, .1, -.03], r: [-.5, .3, H2], s: .55 },
   def: { p: [-.01, .02, -.05], r: [0, H2, .5], s: 1.4 },
 };
 function PIh() { return Math.PI / 2; }

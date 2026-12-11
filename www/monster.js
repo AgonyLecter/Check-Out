@@ -1,7 +1,7 @@
 // CHECK-OUT — "cervello della Signora": sensi (vista con luce, udito lungo la casa, fiuto), sospetto,
 // stati (ronda, indagine, caccia, ricerca, controllo nascondiglio), porte, anti-incastro, animazioni vere.
 import * as THREE from 'three';
-import { H, LV_Y, levelOf, inStair, stairY, collide, losClear, nearestNode, findPath, pathDist, openDoor, roomAt, randomPointIn, ROOMS } from './house.js';
+import { H, LV_Y, levelOf, inStair, stairY, collide, losClear, nearestNode, findPath, pathDist, openDoor, roomAt, randomPointIn, ROOMS, HK, HATCH } from './house.js';
 import * as SND from './sound.js';
 
 export const M = {
@@ -112,7 +112,15 @@ function moveAlong(dt, speed) {
   if (d < (final ? .45 : .35)) {
     if (final) return true;
     // attraversa una porta: aprila se chiusa
-    M.pi++; return false;
+    M.pi++;
+    // la botola: si cala giù (o risale) per la scala a pioli
+    const n0 = M.path && H.nav[M.path[M.pi - 1]], n1 = M.path && H.nav[M.path[M.pi]];
+    if (n0 && n1 && n0.tag === 'hatch' && n1.tag === 'hatch' && n1.lv !== M.lv) {
+      if (HATCH.locked) { M.path = null; M.tgt = null; return true; }
+      M.lv = n1.lv; M.y = LV_Y[n1.lv]; M.x = n1.x; M.z = n1.z; M.waitT = .9;
+      SND.creak(HATCH.x, LV_Y[0], HATCH.z, 1); SND.creak(HATCH.x, LV_Y[2] + 1, HATCH.z, 1);
+    }
+    return false;
   }
   // porte sul tragitto
   for (const door of Object.values(H.doors)) {
@@ -237,7 +245,9 @@ export function updMonster(dt, P, cb) {
       break;
     }
     case 'checkHide': {
-      // apre/annusa il nascondiglio
+      // apre/annusa il nascondiglio: se ci sei dentro, la sua faccia si avvicina alla fessura
+      { const h = M.checking; if (P.hide === h && h.kind !== 'letto' && M.timer < 1.3) { const k = (HK[h.kind] || HK.armadio).k, fx = -Math.sin(h.yaw), fz = -Math.cos(h.yaw);
+        const tx = h.x + fx * (k + .5), tz = h.z + fz * (k + .5), a = Math.min(1, dt * 3); M.x += (tx - M.x) * a; M.z += (tz - M.z) * a; M.yaw = Math.atan2(-fx, -fz); M.closeFace = true; } }
       if (M.timer > 1.3) {
         const h = M.checking;
         const chance = Math.min(.92, (.1 * M.night + hideFav(h) * .12 + (P.breathing ? .5 : 0)) * D().hide * (1 + skill() * .3));
@@ -253,7 +263,8 @@ export function updMonster(dt, P, cb) {
   if (!M.script && M.state !== 'chase' && M.state !== 'grab' && CB.guard) { M.guardT = (M.guardT || 0) - dt; if (M.guardT <= 0) { M.guardT = .5; CB.guard(M); } }
   // collisione con muri e porte chiuse (niente attraversamenti)
   const p = { x: M.x, z: M.z };
-  if (!inStair(M.x, M.z)) collide(p, M.lv, R * .8);
+  if (!inStair(M.x, M.z) && !(M.state === 'checkHide' && M.closeFace)) collide(p, M.lv, R * .8);
+  if (M.state !== 'checkHide') M.closeFace = false;
   M.x = p.x; M.z = p.z;
   // scala
   if (inStair(M.x, M.z)) { M.y = stairY(M.z); M.lv = levelOf(M.y); } else M.y = LV_Y[M.lv];
@@ -334,7 +345,7 @@ function pickPatrol(P) {
       }
     }
   }
-  const rooms = ROOMS.filter(r => r.id !== (roomAt(M.x, M.z, M.lv) || {}).id);
+  const rooms = ROOMS.filter(r => r.id !== (roomAt(M.x, M.z, M.lv) || {}).id && (r.lv !== 2 || !HATCH.locked));
   let r;
   // stanze dove ti ha già visto o preso: ci torna più spesso
   const tot = rooms.reduce((a, r) => a + (MEM.rooms[r.id] || 0), 0);

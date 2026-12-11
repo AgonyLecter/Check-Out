@@ -3,25 +3,27 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-export const LV_Y = [0, 3.2];
-export const WALL_H = [3.0, 2.9];
+export const LV_Y = [0, 3.2, -3.4]; // 2 = cantina, sotto la cucina
+export const WALL_H = [3.0, 2.9, 2.6];
 export const DOOR_W = 1.0, DOOR_H = 2.15;
 export const STAIR = { x0: 12.5, x1: 14, zBot: 10, zTop: 3 };   // sale verso nord (z decrescente)
 
 // ---------- PIANTA ----------
 export const ROOMS = [
-  { id:'cucina',  name:'Cucina',               lv:0, r:[0,0,8,7],    floor:'candy_choco',   wall:'candy_ginger',    tint:0xffffff },
-  { id:'pranzo',  name:'Sala da pranzo',       lv:0, r:[0,7,8,16],   floor:'candy_biscuit', wall:'candy_wallpaper', tint:0xffffff },
-  { id:'atrio',   name:'Ingresso',             lv:0, r:[8,0,14,16],  floor:'candy_choco',   wall:'candy_ginger',    tint:0xf0e0d0 },
-  { id:'salotto', name:'Salotto',              lv:0, r:[14,8,24,16], floor:'candy_biscuit', wall:'candy_mint',      tint:0xffffff },
-  { id:'dispensa',name:'Dispensa',             lv:0, r:[14,0,19,8],  floor:'candy_tiles',   wall:'candy_ginger',    tint:0xd8c8b8 },
-  { id:'lab',     name:'Laboratorio',          lv:0, r:[19,0,24,8],  floor:'candy_choco',   wall:'candy_mint',      tint:0xb8c0b0 },
-  { id:'corr',    name:'Corridoio',            lv:1, r:[8,0,14,16],  floor:'candy_biscuit', wall:'candy_wallpaper', tint:0xe8d8d0 },
-  { id:'cameretta',name:'Cameretta',           lv:1, r:[0,0,8,8],    floor:'candy_biscuit', wall:'candy_mint',      tint:0xffffff },
-  { id:'giochi',  name:'Stanza dei giocattoli',lv:1, r:[0,8,8,16],   floor:'candy_biscuit', wall:'candy_wallpaper', tint:0xffffff },
-  { id:'bagno',   name:'Bagno',                lv:1, r:[14,0,19,8],  floor:'candy_tiles',   wall:'candy_tiles',     tint:0xffffff },
-  { id:'soffitta',name:'Ripostiglio',          lv:1, r:[19,0,24,8],  floor:'candy_biscuit', wall:'candy_ginger',    tint:0xc8b8a8 },
-  { id:'tana',    name:'Camera della strega',  lv:1, r:[14,8,24,16], floor:'candy_choco',   wall:'candy_wallpaper', tint:0x9a7a8a },
+  { id:'cucina',  name:'Cucina',               lv:0, r:[0,0,8,7],    floor:'ph_old_wood_floor',   wall:'ph_worn_plaster_wall',    tint:0xc8b8a0 },
+  { id:'pranzo',  name:'Sala da pranzo',       lv:0, r:[0,7,8,16],   floor:'ph_old_wooden_floor_02', wall:'ph_peeling_painted_wall', tint:0xc0a8a0 },
+  { id:'atrio',   name:'Ingresso',             lv:0, r:[8,0,14,16],  floor:'ph_old_wood_floor',   wall:'ph_damaged_plaster',    tint:0xb8a898 },
+  { id:'salotto', name:'Salotto',              lv:0, r:[14,8,24,16], floor:'ph_old_wooden_floor_02', wall:'ph_decrepit_wallpaper',      tint:0xb8b0a0 },
+  { id:'dispensa',name:'Dispensa',             lv:0, r:[14,0,19,8],  floor:'ph_dirty_tiles',   wall:'ph_worn_mossy_plasterwall',    tint:0xb0a890 },
+  { id:'lab',     name:'Laboratorio',          lv:0, r:[19,0,24,8],  floor:'ph_dirty_tiles',   wall:'ph_rough_plaster_03',      tint:0xa8a090 },
+  { id:'corr',    name:'Corridoio',            lv:1, r:[8,0,14,16],  floor:'ph_old_wood_floor', wall:'ph_decrepit_wallpaper', tint:0xa8a098 },
+  { id:'cameretta',name:'Cameretta',           lv:1, r:[0,0,8,8],    floor:'ph_wood_floor_worn', wall:'ph_peeling_painted_wall',      tint:0xd0c0b8 },
+  { id:'giochi',  name:'Stanza dei giocattoli',lv:1, r:[0,8,8,16],   floor:'ph_wood_floor_worn', wall:'ph_distressed_painted_planks', tint:0xb8b0a8 },
+  { id:'bagno',   name:'Bagno',                lv:1, r:[14,0,19,8],  floor:'ph_dirty_tiles',   wall:'ph_interior_tiles',     tint:0xa89c80 },
+  { id:'soffitta',name:'Ripostiglio',          lv:1, r:[19,0,24,8],  floor:'ph_weathered_planks', wall:'ph_weathered_planks',    tint:0xa09080 },
+  { id:'cantina', name:'Cantina',              lv:2, r:[0,0,8,8],    floor:'ph_dirt_floor', wall:'ph_old_stone_wall', tint:0x8a7a68 },
+  { id:'ossario', name:'Ossario',              lv:2, r:[8,0,13,8],   floor:'ph_dirt_floor', wall:'ph_mossy_stone_wall', tint:0x7a7062 },
+  { id:'tana',    name:'Camera della strega',  lv:1, r:[14,8,24,16], floor:'ph_old_wooden_floor_02',   wall:'ph_worn_cracked_plaster', tint:0x9a6a62 },
 ];
 export const DOORS = [
   { id:'d_cuc',   lv:0, a:'x', c:8,  p:3.5,  rooms:['cucina','atrio'] },
@@ -38,6 +40,7 @@ export const DOORS = [
   { id:'d_b1',    lv:1, a:'x', c:14, p:1.5,  rooms:['bagno','corr'] },
   { id:'d_tana',  lv:1, a:'x', c:14, p:13,   rooms:['tana','corr'] },
   { id:'d_c3',    lv:1, a:'x', c:19, p:5,    rooms:['soffitta','bagno'] },
+  { id:'d_oss',   lv:2, a:'x', c:8,  p:2.2,  rooms:['cantina','ossario'] },
   { id:'d_tanac3',lv:1, a:'z', c:8,  p:21.5, rooms:['tana','soffitta'] },
 ];
 // muri extra (scale): [lv, a, c, from, to, basso]
@@ -53,16 +56,20 @@ export const WINDOWS = [
 
 export const stairY = z => Math.min(1, Math.max(0, (STAIR.zBot - z) / (STAIR.zBot - STAIR.zTop))) * LV_Y[1];
 export const inStair = (x, z) => x > STAIR.x0 && x < STAIR.x1 && z > STAIR.zTop - .25 && z < STAIR.zBot + .25;
-export const levelOf = y => y > 1.6 ? 1 : 0;
+export const levelOf = y => y > 1.6 ? 1 : y < -1.6 ? 2 : 0;
+// la botola in cucina: si forza una volta col piede di porco, poi resta aperta (anche per lei)
+export const HATCH = { x: 2.7, z: 5.3, locked: true, open: 0 };
 
-export const H = { rooms:{}, doors:{}, boxes:[[],[]], hides:[], its:[], grids:[], nav:null, group:null, lamps:[], windows:[], props:{}, cull:[], lvMeshes:[[],[]] };
+export const H = { rooms:{}, doors:{}, boxes:[[],[],[]], hides:[], its:[], grids:[], nav:null, group:null, lamps:[], windows:[], props:{}, cull:[], lvMeshes:[[],[],[]] };
 // visibilità per piano e distanza (il telefono non deve disegnare tutta la casa)
 export function cullAdd(o, lv, x, z, r = 0) { H.cull.push({ o, lv, x, z, r }); }
 export function cullUpdate(px, pz, plv, onStair) {
   if (px > STAIR.x0 - 5.5 && px < STAIR.x1 + .2 && pz > -.1 && pz < 16.1) onStair = true; // dal vano scala si vede l'altro piano
   const R2 = 13 * 13;
   for (const c of H.cull) { const d2 = (c.x - px) ** 2 + (c.z - pz) ** 2; c.o.visible = (c.lv === plv || onStair) && d2 < R2 + c.r * c.r * 4; }
-  for (let l = 0; l < 2; l++) for (const m of H.lvMeshes[l]) m.visible = l === plv || onStair;
+  if (plv === 2) onStair = false;
+  for (const c of H.cull) if (c.lv === 2 || plv === 2) c.o.visible = c.lv === plv && (c.x - px) ** 2 + (c.z - pz) ** 2 < R2 + c.r * c.r * 4;
+  for (let l = 0; l < 3; l++) for (const m of H.lvMeshes[l]) m.visible = l === plv || (onStair && l < 2);
 }
 
 // ---------- TEXTURE / MATERIALI ----------
@@ -225,14 +232,14 @@ export function place(id, x, z, lv, rot = 0, o = {}) {
 // ---------- COSTRUZIONE ----------
 export function build(scene) {
   H.group = new THREE.Group(); scene.add(H.group);
-  H.grids = [gridNew(), gridNew()];
+  H.grids = [gridNew(), gridNew(), gridNew()];
   for (const r of ROOMS) H.rooms[r.id] = r;
   DOORS.forEach((d, i) => { d.i = i; d.open = 0; d.target = 0; d.leaf = null; H.doors[d.id] = d; DOORLIST[i] = d; });
 
   const geo = {}; // chiave materiale -> lista geometrie
   let LVK = 0; const push = k => g => (geo[LVK + '|' + k] = geo[LVK + '|' + k] || []).push(g);
 
-  for (let lv = 0; lv < 2; lv++) {
+  for (let lv = 0; lv < 3; lv++) {
     LVK = lv;
     const y0 = LV_Y[lv], h = WALL_H[lv];
     const doorsLv = DOORS.filter(d => d.lv === lv);
@@ -262,14 +269,14 @@ export function build(scene) {
         if (r.id !== 'corr' || true) push(`f:${r.floor}`)(flatQuad(a, b, c, d, y0, true, 2));
       }
       const cparts = (r.id === 'atrio') ? parts : [[x0, z0, x1, z1]];
-      for (const [a, b, c, d] of cparts) if (c - a > .01 && d - b > .01) push('c:candy_cream')(flatQuad(a, b, c, d, y0 + h, false, 2.5));
+      for (const [a, b, c, d] of cparts) if (c - a > .01 && d - b > .01) push('c:ph_rough_plaster_03')(flatQuad(a, b, c, d, y0 + h, false, 2.5));
       // battiscopa
       for (const [ax, c, a0, a1, ns] of sides) {
         const holes = doorsLv.filter(d => d.a === ax && Math.abs(d.c - c) < .01).map(d => [d.p - DOOR_W / 2 - .06, d.p + DOOR_W / 2 + .06]);
         for (const [s0, s1] of subtract([a0 + .1, a1 - .1], holes)) {
           const g = new THREE.BoxGeometry(ax === 'x' ? .03 : s1 - s0, .14, ax === 'x' ? s1 - s0 : .03);
           if (ax === 'x') g.translate(c + ns * .115, y0 + .07, (s0 + s1) / 2); else g.translate((s0 + s1) / 2, y0 + .07, c + ns * .115);
-          g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(.8), 3)); push('t:candy_darkwood')(g);
+          g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(.8), 3)); push('t:ph_weathered_planks')(g);
         }
       }
     }
@@ -298,7 +305,7 @@ export function build(scene) {
       if (ax === 'x') g.translate(c, y0 + hh / 2, (a0 + a1) / 2); else g.translate((a0 + a1) / 2, y0 + hh / 2, c);
       const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.max(a1 - a0, 1) / 1.6, uv.getY(i) * hh / 1.6);
       g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(.85), 3));
-      push(low ? 't:candy_stripe' : 'w:candy_ginger:16777215')(g);
+      push(low ? 't:ph_weathered_planks' : 'w:ph_damaged_plaster:12101784')(g);
     }
     // porte nella griglia
     for (const d of doorsLv) {
@@ -315,7 +322,7 @@ export function build(scene) {
     add(.04, STAIR.zBot - STAIR.zTop, STAIR.x0, (STAIR.zBot + STAIR.zTop) / 2);
     add(STAIR.x1 - STAIR.x0, .04, (STAIR.x0 + STAIR.x1) / 2, STAIR.zBot);
     add(STAIR.x1 - STAIR.x0 + .1, .3, (STAIR.x0 + STAIR.x1) / 2, STAIR.zTop - .05);
-    push('w:candy_ginger:16777215')(mergeGeometries(gs));
+    push('w:ph_damaged_plaster:12101784')(mergeGeometries(gs));
   }
   // gradini
   LVK = 0;
@@ -327,19 +334,19 @@ export function build(scene) {
       g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(i % 2 ? .85 : .75), 3));
       gs.push(g);
     }
-    push('s:candy_biscuit')(mergeGeometries(gs));
+    push('s:ph_old_wood_floor')(mergeGeometries(gs));
     // corrimano
     const rail = new THREE.CylinderGeometry(.03, .03, Math.hypot(STAIR.zBot - STAIR.zTop, LV_Y[1]), 6);
     rail.rotateX(Math.atan2(STAIR.zBot - STAIR.zTop, LV_Y[1])); rail.translate(STAIR.x1 - .14, LV_Y[1] / 2 + .9, (STAIR.zBot + STAIR.zTop) / 2);
     rail.setAttribute('color', new THREE.BufferAttribute(new Float32Array(rail.attributes.position.count * 3).fill(.6), 3));
-    push('s:candy_biscuit')(rail);
+    push('s:ph_old_wood_floor')(rail);
   }
   // unisci per materiale
   for (const kk in geo) {
     const [lvs, k] = kk.split('|'); const lvk = +lvs;
     const [kind, name, tint] = k.split(':');
     const rep = 1;
-    const mat = texMat(name, rep, kind === 'w' ? +tint : kind === 'c' ? 0xe0d8c8 : kind === 't' ? 0xffffff : 0xffffff, { vc: true });
+    const mat = texMat(name, rep, kind === 'w' ? +tint : kind === 'c' ? 0x8a8070 : kind === 't' ? 0xffffff : 0xffffff, { vc: true });
     const mesh = new THREE.Mesh(mergeGeometries(geo[kk]), mat);
     mesh.matrixAutoUpdate = false; H.group.add(mesh);
     if (!k.startsWith('s:')) H.lvMeshes[lvk].push(mesh);
@@ -349,9 +356,9 @@ export function build(scene) {
 
 // ---------- PORTE ----------
 function buildDoors() {
-  const wood = texMat('candy_ginger', 1, 0xd8a070), metal = new THREE.MeshLambertMaterial({ color: 0x5a5e60 });
+  const wood = texMat('ph_weathered_planks', 1, 0xb89a80), metal = new THREE.MeshLambertMaterial({ color: 0x5a5e60 });
   const brass = new THREE.MeshLambertMaterial({ color: 0xb08a3a, emissive: 0x2a1e08 });
-  const frameM = texMat('candy_stripe', 1, 0xffffff);
+  const frameM = texMat('ph_old_wood_floor', 1, 0x9a8a78);
   for (const d of DOORS) {
     const y0 = LV_Y[d.lv];
     const pivot = new THREE.Group();
@@ -429,7 +436,7 @@ const winMat = new THREE.ShaderMaterial({
 });
 export const WIN = winMat;
 function buildWindows() {
-  const frameM = texMat('candy_cream', 1, 0xffffff);
+  const frameM = texMat('ph_weathered_planks', 1, 0x8a7a68);
   const curtM = new THREE.MeshLambertMaterial({ color: 0x8a2a4a, side: THREE.DoubleSide });
   for (const [lv, ax, c, p, ns] of WINDOWS) {
     const y = LV_Y[lv] + 1.55, w = 1.2, hh = 1.4, off = c + ns * .105;
@@ -524,6 +531,8 @@ export function buildNav() {
     link(A, B, d);
     for (const id of [A, B]) { const r = roomAt(N[id].x, N[id].z, d.lv); if (r) byRoom[r.id].push(id); }
   }
+  // botola cucina <-> cantina (passaggio verticale: lei ci si cala)
+  { const A = add(HATCH.x - .7, HATCH.z, 0, 'hatch'), B = add(HATCH.x - .7, HATCH.z, 2, 'hatch'); link(A, B, HATCH, true); byRoom.cucina.push(A); byRoom.cantina.push(B); }
   // scala
   const sb = add((STAIR.x0 + STAIR.x1) / 2, STAIR.zBot + .7, 0, 'stair'), st = add((STAIR.x0 + STAIR.x1) / 2, STAIR.zTop - .7, 1, 'stair');
   link(sb, st, null, true); byRoom.atrio.push(sb); byRoom.corr.push(st);

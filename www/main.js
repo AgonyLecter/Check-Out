@@ -1,10 +1,10 @@
-// CASA DI ZUCCHERO — gioco: bambino contro strega, 3 vie di fuga, 5 giorni.
+// CASA DI ZUCCHERO — gioco: bambino contro strega, 4 vie di fuga, 5 giorni.
 // v3: mani vere in prima persona, mobili da frugare, cassaforte col codice, grata e assi, ferite permanenti,
 // filmati (intro, ogni fuga, finale), post-processing, risoluzione adattiva, giroscopio, vibrazione.
 import * as THREE from 'three';
 import * as HS from './house.js';
-import { H, LV_Y, WALL_H, levelOf, inStair, stairY, collide, roomAt, openDoor, updDoors, WIN, WINDOWS } from './house.js';
-import { furnish, goreDress, PROP_IDS, OBJ, scatterItems, resetEscapes, spawnItem, removeItem, viewMesh, ITEM_DEF, noteTex, armTrap } from './layout.js';
+import { HATCH, H, LV_Y, WALL_H, levelOf, inStair, stairY, collide, roomAt, openDoor, updDoors, WIN, WINDOWS } from './house.js';
+import { cellarGore, furnish, goreDress, PROP_IDS, OBJ, scatterItems, resetEscapes, spawnItem, removeItem, viewMesh, ITEM_DEF, noteTex, armTrap } from './layout.js';
 import * as GORE from './gore.js';
 import { loadChars, makeChar, CLIPS } from './chars.js';
 import { M, monsterInit, monsterPlace, updMonster, monsterForget, MEM, CB, learnHide, learnRoom, memSave, DIR, DIFF, D, dirAdjust, dirSave, skill } from './monster.js';
@@ -41,14 +41,14 @@ function resize() {
 }
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x020203);
-const FOG_IN = new THREE.Color(0x0a0610), FOG_OUT = new THREE.Color(0x141c2c);
+const FOG_IN = new THREE.Color(0x050307), FOG_OUT = new THREE.Color(0x141c2c);
 scene.fog = new THREE.FogExp2(0x0a0610, .06);
 const cam = new THREE.PerspectiveCamera(72, 1, .05, 260);
 scene.add(cam);
 // luci: numero FISSO (niente ricompilazioni); quelle dell'esterno restano a intensità zero dentro
 const hemi = new THREE.HemisphereLight(0x8a80a0, 0x3a2418, .95); scene.add(hemi);
 const amb = new THREE.AmbientLight(0x4a3a38, .75); scene.add(amb);
-const torch = new THREE.SpotLight(0xffd8a0, 0, 13, .75, .6, 1.4); torch.position.set(-.15, -.1, 0); cam.add(torch); torch.target.position.set(0, -.3, -3); cam.add(torch.target);
+const torch = new THREE.SpotLight(0xffd8a0, 0, 16, .72, .55, 1.3); torch.position.set(-.15, -.1, 0); cam.add(torch); torch.target.position.set(0, -.3, -3); cam.add(torch.target);
 const fill = new THREE.PointLight(0xffd8a8, .35, 4, 2); cam.add(fill);
 const lampL = [new THREE.PointLight(0xffb060, 0, 7.5, 1.6), new THREE.PointLight(0xffb060, 0, 7.5, 1.6)]; lampL.forEach(l => scene.add(l));
 const moonL = new THREE.DirectionalLight(0x8094c8, 0); moonL.position.set(-30, 55, 70); scene.add(moonL); scene.add(moonL.target); moonL.target.position.set(12, 0, 8);
@@ -57,8 +57,8 @@ const porchL = new THREE.PointLight(0xffa860, 0, 14, 1.3); scene.add(porchL);
 const outFill = new THREE.PointLight(0x9aa8d8, 0, 16, 1.2); scene.add(outFill); // luna "di regia": fa leggere le sagome fuori
 addEventListener('resize', resize);
 function env(out) {
-  scene.fog.color.copy(out ? FOG_OUT : FOG_IN); scene.fog.density = out ? .018 : .06;
-  moonL.intensity = out ? 2.4 : 0; hemi.intensity = out ? 1.1 : HEMI; amb.intensity = out ? .5 : .75;
+  scene.fog.color.copy(out ? FOG_OUT : FOG_IN); scene.fog.density = out ? .018 : .085;
+  moonL.intensity = out ? 2.4 : 0; hemi.intensity = out ? 1.1 : HEMI; amb.intensity = out ? .5 : .26;
   extShow(out); SND.outdoors(out);
 }
 
@@ -160,7 +160,7 @@ function cards(list, done) {
   $('cardB').onclick = () => { SND.ui('tap'); next(); }; next();
 }
 function fade(on, cb, ms = 600) { $('black').style.opacity = on ? 1 : 0; if (cb) setTimeout(cb, ms); }
-const HEMI = .95;
+const HEMI = .42;
 
 // ---------- OBIETTIVI ----------
 let objCache = '';
@@ -171,6 +171,7 @@ function drawHUD(dt) {
   html += `<div>Porta: lucchetti ${keys}/3</div>`;
   html += `<div>Camino: ${ck(!o.on, 'spegni il forno')} ${ck(!o.grated, 'grata')} ${ck(o.rope, 'corda')}</div>`;
   html += `<div>Finestra: ${ck(c.open, 'gabbia')} ${ck(!w.boarded, 'assi')} ${ck(w.placed, 'scaletta')}</div>`;
+  if (!HATCH.locked || G.cellarHint) html += `<div>Tunnel: ${ck(!HATCH.locked, 'botola')} ${ck(OBJ.cellar.dug, 'macerie')} ${ck(OBJ.cellar.gateOpen, 'cancello')}</div>`;
   if (G.code) html += `<div style="color:#e07060">Codice cassaforte: ${OBJ.code}</div>`;
   html += `<div class="hand">In mano: ${P.item ? ITEM_DEF[P.item].name + (P.item === 'bucket' ? (P.full ? ' (pieno)' : ' (vuoto)') : '') : '—'}</div>`;
   if (html !== objCache) { $('obj').innerHTML = html; objCache = html; }
@@ -221,6 +222,12 @@ function label(o) {
       if (ov.grated) return P.item === 'pliers' ? L('Taglia il lucchetto della grata', 'TAGLIA', 1.6) : L('Grata col lucchetto: servono le tenaglie', '—');
       if (!ov.rope) return P.item === 'rope' ? L('Lega la corda nel camino', 'USA') : L('Il camino: serve una corda', '—'); return L('Risali il camino', 'FUGGI'); }
     case 'trap': return o.trap.armed ? L('Trappola per topi: disinnescala piano', 'DISINNESCA', 1.2) : null;
+    case 'hatch': return HATCH.locked ? (P.item === 'crowbar' ? L('Schioda la botola nel pavimento (rumoroso!)', 'FORZA', 2.6) : L('Una botola inchiodata nel pavimento… serve un piede di porco', '—')) : L('Scendi in cantina', 'SCENDI');
+    case 'ladderUp': return L('Risali in cucina', 'SALI');
+    case 'tunnel': { const C = OBJ.cellar;
+      if (!C.dug) return P.item === 'pala' ? L('Scava tra le macerie del tunnel (rumoroso!)', 'SCAVA', 5) : L('Un vecchio tunnel crollato… con una pala potresti scavare', '—');
+      if (!C.gateOpen) return P.item === 'pliers' ? L('Taglia il lucchetto del cancello', 'TAGLIA', 1.8) : L('Un cancello arrugginito col lucchetto: servono le tenaglie', '—');
+      return L('Striscia nel tunnel verso il bosco', 'FUGGI'); }
     case 'chute': return L('Scivolo dei panni sporchi: buttati giù (solo andata)', 'SCIVOLA');
     case 'passage': return o.passage.found ? L('Il libro rosso: passaggio segreto', 'PASSA') : L('Un libro rosso sporge dalla libreria… tiralo', 'TIRA', 1.5);
     case 'vent': { const v = OBJ.vent; if (!v.on) return null; if (v.open) return L('Striscia nel condotto', 'STRISCIA');
@@ -294,6 +301,9 @@ function doAct(dt) {
     case 'safe': if (!OBJ.safe.open) openKeypad(); break;
     case 'vent': if (OBJ.vent.on && OBJ.vent.open) crawl(); break;
     case 'chute': chute(); break;
+    case 'hatch': if (!HATCH.locked) cellarGo(true); break;
+    case 'ladderUp': cellarGo(false); break;
+    case 'tunnel': if (OBJ.cellar.dug && OBJ.cellar.gateOpen) escape('tunnel'); break;
     case 'passage': if (a.passage.found) secretPassage(a.passage); break;
     case 'tub': if (P.item === 'bucket' && !P.full) { P.full = true; HN.reach(); SND.drip(16.6, P.y + .5, 7.4); SND.splat(16.6, P.y + .5, 7.4, .6); SND.noise(16.6, 7.4, 1, .25); useDone('Secchio pieno… di qualcosa'); } break;
     case 'oven': {
@@ -313,14 +323,16 @@ function doAct(dt) {
     }
   }
 }
-const holdKey = a => a.kind + (a.box ? OBJ.boxes.indexOf(a.box) : '') + (a.door ? a.door.id : '') + (a.trap ? OBJ.traps.indexOf(a.trap) : '') + (a.passage ? OBJ.passages.indexOf(a.passage) : '');
-const holdPos = a => a.box ? a.box : a.trap ? a.trap : a.passage ? a.passage : a.door ? { x: a.door.a === 'x' ? a.door.c : a.door.p, z: a.door.a === 'x' ? a.door.p : a.door.c } : a.kind === 'vent' ? OBJ.vent : a.kind === 'window' ? OBJ.win : OBJ.oven;
+const holdKey = a => a.kind + (a.box ? OBJ.boxes.indexOf(a.box) : '') + (a.door ? a.door.id : '') + (a.trap ? OBJ.traps.indexOf(a.trap) : '') + (a.passage ? OBJ.passages.indexOf(a.passage) : '') + (a.kind === 'tunnel' ? (OBJ.cellar.dug ? 'g' : 'r') : '');
+const holdPos = a => a.kind === 'hatch' ? HATCH : a.kind === 'tunnel' ? { x: 12.6, z: 4 } : a.box ? a.box : a.trap ? a.trap : a.passage ? a.passage : a.door ? { x: a.door.a === 'x' ? a.door.c : a.door.p, z: a.door.a === 'x' ? a.door.p : a.door.c } : a.kind === 'vent' ? OBJ.vent : a.kind === 'window' ? OBJ.win : OBJ.oven;
 function holdTick(a) {
   const hinge = a.kind === 'door' && P.item !== 'pin';
   const loud = a.kind === 'window' ? .55 : a.kind === 'oven' ? .3 : hinge ? .7 : a.kind === 'door' ? .22 : a.kind === 'vent' ? .1 : .14;
   const { x, z } = holdPos(a);
   if (a.kind === 'door') { SND.pickAt(hinge ? ['metal_hit'] : ['metal_open'], x, P.y + 1, z, { vol: hinge ? .7 : .25, rate: hinge ? .9 + Math.random() * .3 : 2.4 }); if (hinge) { FX.shake = .3; vib(25); } }
   if (a.kind === 'vent') SND.pickAt(['metal_open'], x, P.y + .3, z, { vol: .2, rate: 2.8 });
+  if (a.kind === 'hatch') { SND.pickAt(['wcrack1', 'wcrack2'], x, P.y + .2, z, { vol: .9 }); FX.shake = .3; vib(20); SND.noise(x, z, P.lv, .5, 'boards'); return; }
+  if (a.kind === 'tunnel') { if (!OBJ.cellar.dug) { SND.pickAt(['step_wood1'], x, P.y + .3, z, { vol: .9, rate: .5 }); SND.rustle(); FX.shake = .2; vib(15); OBJ.cellar.rubble.position.x = (Math.random() - .5) * .03; SND.noise(x, z, P.lv, .45, 'boards'); } else SND.pickAt(['metal_hit'], x, P.y + 1, z, { vol: .4, rate: 1.6 }); return; }
   SND.noise(x, z, P.lv, loud, a.kind === 'window' ? 'boards' : 'search');
   if (a.kind === 'box') { a.box.kind === 'cauldron' ? SND.splat(x, P.y + .8, z, .5) : SND.drawer(x, P.y + .6, z); }
   else if (a.kind === 'window') { SND.pickAt(['wcrack1', 'wcrack2'], x, 1.5, z, { vol: 1 }); FX.shake = .4; vib(20); }
@@ -331,6 +343,18 @@ function holdDone(a) {
     const d = a.door, { x, z } = holdPos(a);
     if (P.item === 'pin') { P.item = null; SND.sfxAt('metal_open', x, P.y + 1, z, { vol: .8, rate: 1.6 }); unlockRoom(); useDone('Clic. La forcina si spezza… ma la porta è aperta'); }
     else { unlockRoom(); openDoor(d, P.x, P.z, 1); d.speed = 6; SND.sfxAt('metalfall', x, P.y + .3, z, { vol: 1.3 }); SND.doorSnd(x, LV_Y[d.lv], z, true, false); SND.noise(x, z, d.lv, 1.0, 'boards'); FX.shake = 1; vib([40, 30, 80]); useDone('I perni saltano: la porta cede! Ti ha sentito…'); }
+    return;
+  }
+  if (a.kind === 'hatch') {
+    const C = OBJ.cellar; HATCH.locked = false; HATCH.open = 1; C.hole.visible = true; C.shaft.visible = true; G.hatchAnim = 0;
+    C.boards.forEach((b, i) => b.userData.v = { vy: 1.5 + i, vx: (i ? -1 : 1) * 1.2, r: (Math.random() - .5) * 8, t: 0 });
+    SND.pickAt(['wbreak1', 'wbreak2'], HATCH.x, P.y + .2, HATCH.z, { vol: 1.3 }); SND.doorSnd(HATCH.x, P.y, HATCH.z, true, false); SND.noise(HATCH.x, HATCH.z, 0, 1.0, 'boards');
+    FX.shake = .8; vib([40, 30, 60]); useDone('La botola si apre sul buio. Puzza di carne…'); rage(); return;
+  }
+  if (a.kind === 'tunnel') {
+    const C = OBJ.cellar;
+    if (!C.dug) { C.dug = true; C.rubble.visible = false; C.rubble.position.x = 0; SND.bodyfall(12.6, LV_Y[2], 4); SND.noise(12.6, 4, 2, 1.0, 'boards'); FX.shake = 1; useDone('Le macerie franano. Dietro c’è un cancello…'); rage(); }
+    else { C.gateOpen = true; C.lock.visible = false; G.gateAnim = 0; SND.sfx('snip', { vol: 1 }); SND.sfxAt('gate', 12.8, LV_Y[2] + 1, 4, { vol: 1 }); SND.noise(12.6, 4, 2, .6, 'cage'); useDone('Il cancello cigola. Il tunnel porta fuori…'); rage(); }
     return;
   }
   if (a.kind === 'trap') { armTrap(a.trap, false); SND.pickAt(['metal_open'], a.trap.x, P.y + .1, a.trap.z, { vol: .3, rate: 3 }); useDone('Trappola disinnescata'); return; }
@@ -485,7 +509,9 @@ function updCamera(dt) {
   const sh = FX.shake * .02;
   cam.rotation.set((trPitch ?? P.pitch) + (Math.random() - .5) * sh, (trYaw ?? P.yaw) + (Math.random() - .5) * sh, limpRoll + (P.runningNow ? Math.sin(P.bob) * .006 : 0), 'YXZ');
   updHandItem();
-  torch.intensity = P.torch && !P.hide ? 16 : 0;
+  // la lanterna trema quando lei è vicina
+  const wn = M.active && M.lv === P.lv ? Math.max(0, 1 - Math.hypot(M.x - P.x, M.z - P.z) / 7) : 0;
+  torch.intensity = P.torch && !P.hide ? 24 * (wn > .3 && Math.random() < wn * .45 ? .1 + Math.random() * .5 : .93 + Math.random() * .07) : 0;
   fill.intensity = P.hide ? .05 : .35;
   // luce sulle mani: lampade vicine + lanterna
   let lgt = .25; for (const L of lampL) if (L.intensity > 0) lgt = Math.max(lgt, Math.max(0, 1 - L.position.distanceTo(cam.position) / 6));
@@ -565,16 +591,82 @@ const SAY = {
   ladder: () => `${G.sib}: «Ha tolto la scaletta dalla finestra!»`,
 };
 let sayT = 0;
-function say(k) { if (performance.now() - sayT < 4000) return; sayT = performance.now(); toast(SAY[k](), 3.5); }
-CB.say = say;
+function sibSay(k) { if (performance.now() - sayT < 4000) return; sayT = performance.now(); toast(SAY[k](), 3.5); }
 CB.trap = (x, z, lv) => addTrap(x, z, lv);
 CB.thrower = () => ({ x: P.x, z: P.z, lv: P.lv });
 CB.roomLocked = () => !!(G.room && !G.room.out);
+// ---------- SPAVENTI: la strega parla, appare e sparisce, sbatte le porte, spegne le luci ----------
+const LINES = {
+  search: ['Dove ti sei cacciato, dolcezza?', 'Sento l’odore della tua paura…', 'Vieni dalla nonna…', 'Esci fuori. Il forno è già caldo.', 'Non puoi nasconderti per sempre…', 'Ti troverò. Ti trovo sempre.'],
+  chase: ['TI HO VISTO!', 'Corri, corri… tanto ti prendo.', 'Carne tenera!', 'Eccoti, topolino!'],
+  close_call: ['Mmm… eppure ti sentivo qui…', 'Strano… giurerei di averti sentito.'],
+  learn_lure: ['Un biscotto? Credi che sia stupida?', 'Lo stesso trucco due volte? No, piccolo.'],
+  near: ['So che sei qui…', 'Ti sento respirare…', 'Il tuo cuoricino batte forte…'],
+  quiet: ['{me}… dove sei, {me}?', 'La casa è grande… ma io la conosco tutta.', 'Tuo fratello piange. Lo senti?', 'Stasera si cena presto…'],
+  appear: ['Ti vedo.', 'Cucù.', '…'],
+};
+function say(kind) {
+  if (SAY[kind] && G.phase === 'play') sibSay(kind);
+  const L = LINES[kind]; if (!L || G.phase !== 'play') return; const t = L[Math.floor(Math.random() * L.length)].replaceAll('{me}', G.me || 'bambino');
+  const e = $('say'); e.textContent = '«' + t + '»'; e.style.opacity = 1; clearTimeout(say.t); say.t = setTimeout(() => e.style.opacity = 0, 3200);
+  SND.play('sbreath', { vol: .55, rate: .75, bus: 'ui' });
+}
+CB.say = say;
+const SC = { appT: 70, slamT: 80, sayT: 25, nearT: 0, app: null };
+function scareReset() { SC.appT = 45 + Math.random() * 40; SC.slamT = 60 + Math.random() * 40; SC.sayT = 20; if (SC.app) appEnd(false); }
+const camFwdTo = (x, z) => { const dx = x - P.x, dz = z - P.z; let a = Math.atan2(-dx, -dz) - P.yaw; while (a > PI) a -= PI * 2; while (a < -PI) a += PI * 2; return Math.abs(a); };
+function scares(dt) {
+  if (G.phase !== 'play' || !M.active || M.script) { if (SC.app && G.phase !== 'play') appEnd(false); return; }
+  const d = Math.hypot(M.x - P.x, M.z - P.z) + (M.lv !== P.lv ? 8 : 0), hard = D().hide;
+  // l'apparizione: in fondo al corridoio, ferma, la testa piegata. Appena la guardi bene… sparisce
+  if (SC.app) {
+    const A = SC.app; A.t += dt; M.char.grp.position.set(M.x, M.y, M.z); cineL.position.set(M.x, M.y + 2.3, M.z); cineL.intensity = 1.6 + Math.random() * .4; M.char.grp.rotation.y = M.yaw = Math.atan2(P.x - M.x, P.z - M.z);
+    const looking = camFwdTo(M.x, M.z) < .42 && HS.losClear(P.lv, P.x, P.z, M.x, M.z, false);
+    if (looking) { if (!A.seen) { SND.stinger(); FX.fear = 1; FX.glitch = .35; vib([40, 30, 40]); if (Math.random() < .5) say('appear'); } A.seen += dt; }
+    if (A.seen > .8 || A.t > 6 || P.hide) appEnd(true);
+    return;
+  }
+  SC.appT -= dt * (DIR.adapt && DIR.quietT > 60 ? 1.6 : 1) * (.7 + hard * .3);
+  if (SC.appT <= 0 && !P.hide && G.dayT > 35 && (M.state === 'patrol' || M.state === 'idle' || M.state === 'lurk') && d > 12) appStart();
+  // porte che sbattono da sole
+  SC.slamT -= dt;
+  if (SC.slamT <= 0) {
+    SC.slamT = 70 + Math.random() * 70;
+    const ds = Object.values(H.doors).filter(o => !o.ext && !o.locked && o.lv === P.lv && o.target > .5 && Math.hypot((o.a === 'x' ? o.c : o.p) - P.x, (o.a === 'x' ? o.p : o.c) - P.z) < 9);
+    const o = ds[Math.floor(Math.random() * ds.length)];
+    if (o) { const cx = o.a === 'x' ? o.c : o.p, cz = o.a === 'x' ? o.p : o.c; openDoor(o, cx, cz, 0); o.speed = 9; SND.sfxAt('slam2', cx, LV_Y[o.lv] + 1, cz, { vol: 1.2 }); FX.shake = .5; vib(60); G.lightsOut = .3; }
+  }
+  // la voce
+  SC.sayT -= dt; SC.nearT -= dt;
+  if (P.hide && d < 4.5 && SC.nearT <= 0) { SC.nearT = 14; say('near'); }
+  else if (SC.sayT <= 0) {
+    SC.sayT = 14 + Math.random() * 12;
+    if ((M.state === 'search' || M.state === 'investigate') && d < 16) say('search');
+    else if (Math.random() < .35) say('quiet');
+  }
+}
+function appStart() {
+  for (const dd of [8, 7, 6]) for (const off of [0, .2, -.2, .35, -.35]) {
+    const x = P.x - Math.sin(P.yaw + off) * dd, z = P.z - Math.cos(P.yaw + off) * dd;
+    if (!roomAt(x, z, P.lv) || inStair(x, z) || !HS.freeAt(P.lv, x, z, .45) || !HS.losClear(P.lv, P.x, P.z, x, z, false)) continue;
+    if (G.room && !G.room.out && P.lv === 1 && x < 8 && z < 8) continue;
+    SC.app = { t: 0, seen: 0, save: { x: M.x, z: M.z, lv: M.lv, y: M.y, yaw: M.yaw, state: M.state, tgt: M.tgt, path: M.path, pi: M.pi } };
+    M.x = x; M.z = z; M.lv = P.lv; M.y = LV_Y[P.lv]; M.frozen = true; M.char.play('Idle_Loop', 0); M.hum.vol(0);
+    return;
+  }
+  SC.appT = 8; // riprova tra poco
+}
+function appEnd(blink) {
+  const s = SC.app.save; SC.app = null; cineL.intensity = 0; SC.appT = (90 + Math.random() * 80) / (.6 + D().hide * .4);
+  if (blink) { G.lightsOut = .35; FX.glitch = .9; FX.dark = .85; setTimeout(() => FX.dark = 0, 140); SND.sfx('jump1', { vol: .35 }); }
+  Object.assign(M, s); M.frozen = false;
+}
+function witchApparitionPose() { if (SC.app && M.char.bones.Head) M.char.bones.Head.rotateZ(.55 + Math.sin(performance.now() * .02) * .04); }
 CB.checkHide = (h, inside) => {
   G.shakeHide = { h, t: .7 }; SND.creak(h.x, LV_Y[h.lv] + 1, h.z, .9);
   if (inside) { G.peek = { t: .9 }; FX.fear = 1; vib([30, 30, 30]); }
 };
-CB.spotted = () => { SND.stab(); FX.fear = 1; FX.flash = .15; vib([60, 40, 60]); };
+CB.spotted = () => { say('chase'); FX.glitch = .6; SND.stab(); FX.fear = 1; FX.flash = .15; vib([60, 40, 60]); };
 CB.guard = mm => {
   const o = OBJ.oven;
   if (!o.on && !o.rope && mm.lv === 0 && Math.hypot(mm.x - o.x, mm.z - o.z) < 3.5) { o.on = true; o.fire.visible = true; SND.fire(o.x - 1, 0, o.z, 1.5); SND.laugh(mm.x, mm.y, mm.z); say('relight'); }
@@ -613,6 +705,7 @@ function sibInCage() { const c = OBJ.cage, s = G.sibChar; s.grp.visible = true; 
 // ---------- REGIA DELLA CASA ----------
 const _hd = new THREE.Vector3(), _lk = new THREE.Vector3();
 function director(dt) {
+  scares(dt);
   G.thunderT -= dt;
   if (G.thunderT <= 0) { G.thunderT = 25 + Math.random() * 40; SND.thunder(() => setTimeout(() => { G.flash = 1; if (EXT.visible) FX.flash = .35; }, 100)); }
   if (G.flash > 0) { G.flash = Math.max(0, G.flash - dt * 2.5); WIN.uniforms.uFlash.value = G.flash > .5 ? 1 : G.flash * 1.2; hemi.intensity = (EXT.visible ? 1.1 : HEMI) + G.flash * 1.4; moonL.intensity = EXT.visible ? 2.4 + G.flash * 3 : 0; }
@@ -625,9 +718,12 @@ function director(dt) {
   const sf = OBJ.safe; if (sf.open && sf.door.rotation.y > -1.6) sf.door.rotation.y -= dt * 2;
   const vt = OBJ.vent; if (vt && vt.fall !== undefined && vt.fall < 1) { vt.fall = Math.min(1, vt.fall + dt * 3); vt.grate.rotation.x = vt.fall * 1.5; vt.grate.position.set(0, -.2 * vt.fall, .02 + .25 * vt.fall); }
   if (G.phase === 'play' && G.room && !G.room.out && G.roomHintT > 0) { G.roomHintT -= dt; if (G.roomHintT <= 0) hint(ROOM_HINT[G.room.method], 6); }
+  { const C = OBJ.cellar; if (C) { if (G.hatchAnim !== undefined && !HATCH.locked && C.lid.rotation.x > -1.9) C.lid.rotation.x -= dt * 3;
+    for (const b of C.boards) { const v = b.userData.v; if (!v || !b.visible) continue; v.t += dt; v.vy -= 9.8 * dt; b.position.x += v.vx * dt; b.position.y += v.vy * dt; b.rotation.z += v.r * dt; if (b.position.y < .02 && v.vy < 0) { b.position.y = .02; v.vy = 0; v.vx *= .3; v.r = 0; } }
+    if (G.gateAnim !== undefined && C.gateOpen && C.gate.rotation.y < 1.7) C.gate.rotation.y += dt * 1.5; } }
   if (G.cageAnim !== undefined && OBJ.cage.open && OBJ.cage.doorG.rotation.y > -1.6) OBJ.cage.doorG.rotation.y -= dt * 3;
   G.lampT -= dt;
-  const vx = G.phase === 'play' ? P.x : cam.position.x, vz = G.phase === 'play' ? P.z : cam.position.z, vlv = G.phase === 'play' ? P.lv : (cam.position.y > LV_Y[1] + .3 ? 1 : 0);
+  const vx = G.phase === 'play' ? P.x : cam.position.x, vz = G.phase === 'play' ? P.z : cam.position.z, vlv = G.phase === 'play' ? P.lv : (cam.position.y > LV_Y[1] + .3 ? 1 : cam.position.y < -.9 ? 2 : 0);
   if (G.lampT <= 0) {
     G.lampT = .4;
     const ls = H.lamps.filter(l => l.lv === vlv).sort((a, b) => Math.hypot(a.x - vx, a.z - vz) - Math.hypot(b.x - vx, b.z - vz));
@@ -635,8 +731,15 @@ function director(dt) {
   }
   const near = M.active ? Math.max(0, 1 - Math.hypot(M.x - P.x, M.z - P.z) / 9) * (M.lv === P.lv ? 1 : .3) : 0;
   // le luci impazziscono quando è vicina; a volte si spengono del tutto per un attimo
-  for (const l of H.lamps) { const fl = near > .2 && Math.random() < near * .35 ? (Math.random() < .3 ? 0 : .2) : 1; l.halo.material.opacity = l.base * fl; l.flick = fl; }
-  lampL.forEach(L => { const l = L.userData.l; L.intensity = EXT.visible ? 0 : l ? 2.6 * (l.flick ?? 1) : 0; });
+  G.lightsOut = Math.max(0, (G.lightsOut || 0) - dt);
+  for (const l of H.lamps) {
+    l.bz = (l.bz || 0) - dt; if (l.bz <= 0 && Math.random() < dt * .15) l.bz = .05 + Math.random() * .25; // ronzio: ogni tanto la lampadina perde colpi
+    let fl = l.bz > 0 ? (Math.random() < .5 ? .15 : .6) : .9 + Math.random() * .1;
+    if (near > .2 && Math.random() < near * .45) fl = Math.random() < .35 ? 0 : .15;
+    if (near > .6 || G.lightsOut > 0) fl = 0; // quando è addosso a te, la luce muore
+    l.halo.material.opacity = l.base * fl; l.flick = fl;
+  }
+  lampL.forEach(L => { const l = L.userData.l; L.intensity = EXT.visible ? 0 : l ? 2.4 * (l.flick ?? 1) : 0; });
   G.cullT = (G.cullT || 0) - dt;
   if (G.cullT <= 0) { G.cullT = .2; if (G.phase === 'play') HS.cullUpdate(P.x, P.z, P.lv, inStair(P.x, P.z)); else HS.cullUpdate(cam.position.x, cam.position.z, vlv, true); }
   const T = SND.TENSION; T.dist = M.active ? Math.hypot(M.x - P.x, M.z - P.z) + Math.abs(M.lv - P.lv) * 6 : 99; T.hidden = !!P.hide;
@@ -665,6 +768,7 @@ SND.S.onBeat = v => { FX.pulse = v; if (G.phase === 'play' && v > .7) vib(18); }
 const cb = { caught() { caught(); }, caughtInHide() { caught(); } };
 function caught() {
   if (G.phase !== 'play') return;
+  if (SC.app) appEnd(false);
   G.phase = 'caught'; P.dead = true; IN.breath = false;
   if (P.hide) unhide(); G.hideTr = null; G.peek = null;
   M.frozen = true; M.state = 'grab';
@@ -824,6 +928,16 @@ function crawl() {
   fade(true, () => { P.x = v.out.x; P.z = v.out.z; P.lv = 1; P.y = LV_Y[1]; P.yaw = -PI / 2; P.pitch = -.1; P.crouch = true; $('bCro').classList.add('on'); unlockRoom(); G.phase = 'play'; fade(false); toast('Sei fuori dalla cameretta', 2); }, 900);
 }
 // scivolo dei panni: dal bagno giù in dispensa, in un attimo (lei non ti segue di lì)
+// scendere/salire dalla botola: un momento al buio sulla scala a pioli
+function cellarGo(down) {
+  if (P.item === 'ladder') dropItem();
+  G.phase = 'crawl'; SND.creak(HATCH.x, P.y, HATCH.z, .9); SND.noise(HATCH.x, HATCH.z, P.lv, .25);
+  fade(true, () => {
+    if (down) { P.lv = 2; P.y = LV_Y[2]; P.x = HATCH.x; P.z = HATCH.z + 1.0; P.yaw = PI; } else { P.lv = 0; P.y = LV_Y[0]; P.x = HATCH.x - .9; P.z = HATCH.z; P.yaw = PI / 2; }
+    P.pitch = 0; G.phase = 'play'; fade(false); SND.at('step_wood1', P.x, P.y, P.z, { vol: .7 });
+    if (down && !G.cellarHint) { G.cellarHint = 1; hint('La cantina. Qualcosa gocciola. In fondo, dietro le ossa, un tunnel crollato…', 6); }
+  }, 650);
+}
 function chute() {
   const c = OBJ.chute, o = OBJ.chuteOut; if (P.item === 'ladder') dropItem();
   G.phase = 'crawl'; SND.rustle(); SND.creak(c.x, P.y + .6, c.z, .6); SND.noise(c.x, c.z, 1, .25); G.chuteAnim = 0;
@@ -890,7 +1004,7 @@ function startDay(first) {
   $('hideMask').className = ''; $('hideMask').style.opacity = ''; G.hideTr = null; G.peek = null; if (G.shakeHide) { G.shakeHide.t = 0; if (G.shakeHide.base) G.shakeHide.h.obj.position.copy(G.shakeHide.base); G.shakeHide = null; }
   $('bCro').classList.remove('on'); G.fall = 0; FX.blood = Math.min(FX.blood, .4);
   M.frozen = false; monsterForget(); M.night = Math.min(3, 1 + D().night0 + Math.floor((G.day - 1) * 3 / maxDays()));
-  G.dayT = 0; DIR.quietT = 0; DIR.calmT = first ? 0 : 30;
+  G.dayT = 0; DIR.quietT = 0; scareReset(); DIR.calmT = first ? 0 : 30;
   const sp = HS.randomPointIn(first ? 'lab' : 'cucina'); monsterPlace(sp.x, sp.z, sp.lv, first ? 'idle' : 'patrol'); M.timer = 0; M.idleFor = first ? 14 : 10;
   for (const d of Object.values(H.doors)) if (!d.ext) { d.target = 0; }
   setupRoom(); G.roomHintT = 35;
@@ -900,7 +1014,7 @@ function startDay(first) {
 }
 function toTitle() {
   G.phase = 'title'; $('hud').style.display = 'none'; show('pause', false); show('title', true); M.active = false; if (M.char) M.char.grp.visible = false;
-  $('ends').textContent = (save.ends.length ? `Vie di fuga trovate: ${save.ends.length}/3 · ` : '') + (MEM.caught ? `La strega ricorda ${MEM.caught} catture` : '');
+  $('ends').textContent = (save.ends.length ? `Vie di fuga trovate: ${save.ends.length}/4 · ` : '') + (MEM.caught ? `La strega ricorda ${MEM.caught} catture` : '');
   $('bSkipIntro').style.display = save.seenIntro ? '' : 'none';
   env(true); G.titleT = 0;
 }
@@ -952,7 +1066,7 @@ function escape(route) {
   const me = G.meChar, sib = G.sibChar, w = M.char; M.active = false; M.frozen = true;
   fade(true, () => {
     fade(false); env(true); FX.blood = 0; FX.hurt = 0; FX.fear = 0; SND.sfx('win', { vol: .6 });
-    const shots = route === 'porta' ? escPorta(me, w) : route === 'camino' ? escCamino(me, w) : escFinestra(me, sib, w);
+    const shots = route === 'porta' ? escPorta(me, w) : route === 'camino' ? escCamino(me, w) : route === 'tunnel' ? escTunnel(me, w) : escFinestra(me, sib, w);
     playCine(cam, shots, () => { hideActors(); FX.dark = 0; endCard(route); });
   }, 700);
 }
@@ -979,6 +1093,19 @@ function escCamino(me, w) {
     { dur: 3, black: true, sub: 'LIBERO.' },
   ];
 }
+function escTunnel(me, w) {
+  return [
+    { dur: 5.5, cam: [[9.6, LV_Y[2] + 1.4, 5.6], [11.5, LV_Y[2] + 1.0, 4.5]], look: [[12.9, LV_Y[2] + .9, 4], [13.5, LV_Y[2] + .8, 4]], sub: 'Il tunnel. Terra, radici, ossa piccole.',
+      start() { env(false); cineL.position.set(11.8, LV_Y[2] + 1.6, 4.8); cineL.intensity = 3.5; OBJ.cellar.gate.rotation.y = 1.7; actor(me, 12.2, LV_Y[2], 4, PI / 2, 'Sprint_Loop'); },
+      upd(k) { walk(me, [11.6, LV_Y[2], 4], [13.6, LV_Y[2], 4], k, 'Sprint_Loop'); },
+      on: [[3.2, () => { actor(w, 9.2, LV_Y[2], 4, PI / 2, 'Zombie_Scratch'); SND.screech(9.2, LV_Y[2], 4); FX.shake = .8; }]] },
+    { dur: 6.5, cam: [[30, .5, -2], [29, 1.3, -4]], look: [[27, .2, 1], [12, 3, 8]], sub: ROUTES.tunnel.end,
+      start() { hideActors(); FX.dark = 0; cineL.intensity = 0; env(true); actor(me, 27.6, -.6, .4, -PI * .8, 'Idle_Loop'); SND.rustle(); },
+      upd(k) { me.grp.position.y = Math.min(0, -.6 + k * 2.4); if (k > .3) walk(me, [27.6, 0, .4], [36, 0, -9], (k - .3) / .7, 'Sprint_Loop'); },
+      on: [[2.5, () => SND.laugh(12, 3, 8)]] },
+    { dur: 3, black: true, sub: 'LIBERO.' },
+  ];
+}
 function escFinestra(me, sib, w) {
   const win = H.windows.find(x => x.lv === 0 && x.ax === 'z' && x.c === 0 && Math.abs(x.p - 16.5) < .1);
   return [
@@ -998,7 +1125,7 @@ function escFinestra(me, sib, w) {
 function endCard(route) {
   G.phase = 'won'; const r = ROUTES[route];
   $('cardT').textContent = 'Libero! — ' + r.name;
-  $('cardS').textContent = `Modalità: ${D().name}${DIR.adapt ? ' (adattiva)' : ''}\nGiorni passati: ${G.day} · Catture: ${G.strikes}\nVie di fuga scoperte: ${save.ends.length}/3` + (save.ends.length === 3 ? '\n\nLe hai trovate tutte. La strega ti aspetta ancora.' : '\n\nCi sono altre vie di fuga…') + '\n\nCreato da AgonyApp';
+  $('cardS').textContent = `Modalità: ${D().name}${DIR.adapt ? ' (adattiva)' : ''}\nGiorni passati: ${G.day} · Catture: ${G.strikes}\nVie di fuga scoperte: ${save.ends.length}/4` + (save.ends.length === 4 ? '\n\nLe hai trovate tutte. La strega ti aspetta ancora.' : '\n\nCi sono altre vie di fuga…') + '\n\nCreato da AgonyApp';
   $('cardB').textContent = 'Menu'; show('card', true); $('cardB').onclick = () => { show('card', false); toTitle(); };
 }
 
@@ -1049,7 +1176,8 @@ window.__back = () => { if (G.phase === 'play') { pauseGame(!G.paused); return t
 let last = performance.now(), actT = 0, actC = null;
 function findActCached(dt) { actT -= dt; if (actT <= 0 || IN.actTap) { actT = .12; actC = findAct(); } return actC; }
 let verbCache = '';
-function update(dt) {
+function update(dt) { update0(dt); if (M.char && M.char.fix && M.char.grp.visible) { M.char.fix(); witchApparitionPose(); } }
+function update0(dt) {
   updDoors(dt); SA.update(dt);
   if (G.phase === 'play') G.dayT = (G.dayT || 0) + dt;
   sibUpdate(dt);
@@ -1097,7 +1225,7 @@ async function boot() {
   HS.build(scene); furnish(); HS.buildNav(); SA.prep(OBJ.boxes);
   buildExterior(scene, WINDOWS);
   $('loadT').textContent = 'Apparecchio la tavola…';
-  await goreDress();
+  await goreDress(); await cellarGore();
   const witch = await makeWitch();
   scene.add(witch.grp); monsterInit(witch, 1); M.active = false; witch.grp.visible = false;
   renderer.compile(scene, cam);
@@ -1106,7 +1234,7 @@ async function boot() {
 }
 // la strega: corpo base, pelle verdastra, capelli bianchi, cappello e naso aggiunti allo scheletro, occhi che brillano
 async function makeWitch() {
-  const w = await makeChar({ body: 'F', outfit: 'Female_Peasant', hair: 'Hair_Long', skin: 0x98a880, cloth: 0x22141f, hairColor: 0xd8d4cc, head: witchHead, headMap: 'chars/c/T_Signora_Skin.png', bodyMap: 'chars/c/T_Signora_Body.png', eyes: new THREE.MeshBasicMaterial({ color: 0xffe040 }) });
+  const w = await makeChar({ body: 'F', outfit: 'Female_Peasant', hair: 'Hair_Long', skin: 0xb0aa98, cloth: 0x1a1214, hairColor: 0x8a857a, head: witchHead, headMap: 'chars/c/T_Signora_Skin.png', bodyMap: 'chars/c/T_Signora_Body.png', eyes: new THREE.MeshBasicMaterial({ color: 0xff2a10 }) });
   w.root.updateMatrixWorld(true);
   const head = w.bones.Head;
   const attach = (obj, wx, wy, wz) => { const v = head.worldToLocal(new THREE.Vector3(wx, wy, wz)); obj.position.copy(v); const q = new THREE.Quaternion(); head.getWorldQuaternion(q); obj.quaternion.copy(q.invert()); head.add(obj); };
@@ -1115,15 +1243,15 @@ async function makeWitch() {
   const brim = new THREE.Mesh(new THREE.CylinderGeometry(.34, .36, .02, 24), hatM); hat.add(brim);
   const cone = new THREE.Mesh(new THREE.ConeGeometry(.13, .5, 16), hatM); cone.position.y = .25; cone.rotation.z = -.25; cone.position.x = .04; hat.add(cone);
   const band = new THREE.Mesh(new THREE.CylinderGeometry(.135, .14, .05, 16), new THREE.MeshLambertMaterial({ color: 0x801030 })); band.position.y = .04; hat.add(band);
-  hat.scale.setScalar(.78); attach(hat, 0, 1.78, -.02);
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(.018, .09, 8), new THREE.MeshLambertMaterial({ color: 0x98a880 }));
+  // niente cappello da strega delle fiabe: una vecchia vera, calva a chiazze, coi capelli a ciocche
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(.016, .07, 8), new THREE.MeshLambertMaterial({ color: 0xa09a88 }));
   const nz = new THREE.Group(); nose.rotation.x = PI / 2 + .35; nose.position.z = .04; nz.add(nose);
   const wart = new THREE.Mesh(new THREE.SphereGeometry(.007, 6, 4), new THREE.MeshLambertMaterial({ color: 0x6a7a40 })); wart.position.set(.006, -.01, .05); nz.add(wart);
   attach(nz, 0, 1.635, .07);
   // occhi che brillano nel buio (li vedi prima di vedere lei)
-  const gc = document.createElement('canvas'); gc.width = gc.height = 32; const gx = gc.getContext('2d'); const gg = gx.createRadialGradient(16, 16, 0, 16, 16, 16); gg.addColorStop(0, 'rgba(255,240,120,1)'); gg.addColorStop(.3, 'rgba(255,160,20,.6)'); gg.addColorStop(1, 'rgba(0,0,0,0)'); gx.fillStyle = gg; gx.fillRect(0, 0, 32, 32);
+  const gc = document.createElement('canvas'); gc.width = gc.height = 32; const gx = gc.getContext('2d'); const gg = gx.createRadialGradient(16, 16, 0, 16, 16, 16); gg.addColorStop(0, 'rgba(255,220,200,1)'); gg.addColorStop(.25, 'rgba(255,30,10,.75)'); gg.addColorStop(1, 'rgba(0,0,0,0)'); gx.fillStyle = gg; gx.fillRect(0, 0, 32, 32);
   const gt = new THREE.CanvasTexture(gc);
-  for (const sx of [-1, 1]) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: gt, color: 0xffd040, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); s.scale.setScalar(.045); attach(s, sx * .034, 1.657, .1); }
+  for (const sx of [-1, 1]) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: gt, color: 0xff3020, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); s.scale.setScalar(.05); attach(s, sx * .034, 1.657, .1); }
   // mannaia insanguinata nella mano destra
   const hr = w.bones.hand_r;
   if (hr) {
@@ -1136,7 +1264,17 @@ async function makeWitch() {
     const q = new THREE.Quaternion(); hr.getWorldQuaternion(q); cl.quaternion.copy(q.invert()); cl.rotateZ(-PI / 2);
     hr.add(cl);
   }
-  w.grp.scale.setScalar(1.3);
+  // denti: una fila storta di zanne giallastre nel ghigno
+  const teethM = new THREE.MeshLambertMaterial({ color: 0xd8c890 });
+  const teeth = new THREE.Group();
+  for (let i = 0; i < 9; i++) { const t = new THREE.Mesh(new THREE.ConeGeometry(.0045, .016 + Math.random() * .01, 4), teethM); t.rotation.x = PI; t.position.set((i - 4) * .0075, 0, Math.cos((i - 4) * .3) * .004); t.rotation.z = (Math.random() - .5) * .4; teeth.add(t); }
+  attach(teeth, 0, 1.6, .085);
+  // proporzioni sbagliate: collo lungo, avambracci lunghi, mani enormi con dita ad artiglio
+  const B = w.bones, fixes = [];
+  const lenB = (n, k) => { const b = B[n]; if (b) fixes.push({ b, p: b.position.clone(), k }); };
+  lenB('Head', 1.7); lenB('hand_r', 1.28); lenB('hand_l', 1.28);
+  w.fix = () => { for (const f of fixes) f.b.position.copy(f.p).multiplyScalar(f.k); for (const n of ['hand_r', 'hand_l']) if (B[n]) B[n].scale.setScalar(1.45); };
+  w.grp.scale.setScalar(1.36);
   return w;
 }
 function witchHead(g) {
@@ -1159,4 +1297,4 @@ function witchHead(g) {
 }
 boot().catch(e => { $('loadT').textContent = 'Errore: ' + e.message; console.error(e); });
 
-window.__dbg = { carillons, scene, cam, renderer, G, P, M, H, OBJ, IN, SND, FX, HN, EXT, CINE, newGame, choose, escape, gameOver, caught, startDay, toTitle, env, step: (n, dt = 1 / 30) => { for (let i = 0; i < n; i++) update(dt); fxRender(scene, cam, G.phase === 'play' ? HN.vmScene : null, HN.vmCam, dt); } };
+window.__dbg = { findAct, label, appStart, SC, say, carillons, scene, cam, renderer, G, P, M, H, OBJ, IN, SND, FX, HN, EXT, CINE, newGame, choose, escape, gameOver, caught, startDay, toTitle, env, step: (n, dt = 1 / 30) => { for (let i = 0; i < n; i++) update(dt); fxRender(scene, cam, G.phase === 'play' ? HN.vmScene : null, HN.vmCam, dt); } };

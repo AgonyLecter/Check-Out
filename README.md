@@ -4,7 +4,7 @@ Horror da telefono in stile Granny, a tema Hansel e Gretel. Sei Gretel (o Hansel
 
 **Scarica l’APK:** https://github.com/AgonyLecter/Check-Out/releases/latest/download/CasaDiZucchero.apk
 
-## Tre vie di fuga
+## Quattro vie di fuga
 - **La porta di pan di zenzero:** 3 chiavi di zucchero per 3 lucchetti. Una è nella cassaforte del laboratorio (il codice è su un biglietto insanguinato nascosto da qualche parte), una nella camera chiusa della strega (serve la chiave d’osso), una in un mobile qualsiasi.
 - **Il camino:** spegni il forno con un secchio pieno, taglia il lucchetto della grata con le tenaglie, lega la corda di liquirizia e risali.
 - **La finestra:** schioda le assi con il piede di porco (rumoroso!), appoggia la scaletta, spacca il lucchetto della gabbia col martello e scappa con tuo fratello.
@@ -12,6 +12,16 @@ Horror da telefono in stile Granny, a tema Hansel e Gretel. Sei Gretel (o Hansel
 Ogni giorno la strega ti chiude a chiave nella cameretta, e ogni giorno l’uscita è diversa: la chiave nascosta (magari dentro l’orsacchiotto), una forcina per scassinare, una moneta per svitare la grata d’aerazione, oppure i cardini allentati da sfilare (molto rumoroso). Quando ti prende ti riporta lì: trascinata per i capelli, caricata in spalla, oppure ti risvegli sul letto con lei sulla porta.
 
 Ogni partita è diversa: oggetti e chiavi vengono rimescolati, quasi tutto è dentro cassetti, bauli e mobili da frugare (tieni premuto AZIONE: fa rumore). La strega diventa più cattiva a ogni passo verso la fuga, impara i tuoi nascondigli, mette tagliole, riaccende il forno e toglie la scaletta. Ogni volta che ti prende perdi un dito.
+
+## La cantina e il tunnel
+Sotto la cucina c'è una botola inchiodata: col piede di porco la schiodi (fa un gran rumore) e scendi per la scala a pioli. Sotto ci sono la dispensa della carne (bambini appesi, ganci, il tavolo del macellaio) e l'ossario. Dietro le ossa c'è un tunnel crollato: scavi con la pala, tagli il lucchetto del cancello con le tenaglie e strisci fuori, nel bosco. Una volta aperta la botola, anche la strega scende in cantina.
+
+## La strega fa paura
+- Una vecchia pallida coi capelli bianchi a ciocche, gli occhi rossi che brillano nel buio, il collo e gli avambracci troppo lunghi, le mani enormi e un ghigno di denti storti.
+- Parla: la senti sussurrare mentre ti cerca, quando ti vede, quando è vicina al tuo nascondiglio.
+- Appare in fondo al corridoio, immobile con la testa piegata: appena la guardi bene la luce salta e lei non c'è più.
+- Le luci impazziscono e muoiono quando si avvicina, la lanterna trema, le porte sbattono da sole.
+- Quando controlla il tuo nascondiglio la sua faccia arriva fino alla fessura.
 
 ## Nascondigli e trucchi
 - Più di 20 nascondigli di 5 tipi: armadi, sotto i letti, dentro le botti (guardi dal foro del tappo), chiusa in un baule (vedi dalla fessura), dietro le tende di velluto.
@@ -36,5 +46,5 @@ Ogni mobile ha la sua animazione: i cassetti scorrono fuori, i coperchi di bauli
 
 ## Crediti
 Creato da AgonyApp.
-Personaggi e animazioni: Quaternius (CC0). Mobili e oggetti (bauli, ceste, casse, botti, armadi, credenze, scaffali, divani, sedie, specchi, vasi, libri, topi, trappole, lanterne, candelabri, tronchi, ceppi, rocce): Poly Haven (CC0), alleggeriti con gltfpack. Mani in prima persona: WebXR Input Profiles (MIT).
+Personaggi e animazioni: Quaternius (CC0). Mobili e oggetti (bauli, ceste, casse, botti, armadi, credenze, scaffali, divani, sedie, specchi, vasi, libri, topi, trappole, lanterne, candelabri, tronchi, ceppi, rocce): Poly Haven (CC0), alleggeriti con gltfpack. Texture di muri e pavimenti (legno consumato, intonaco scrostato, carta da parati marcia, piastrelle sporche, pietra, terra): Poly Haven (CC0). Mani in prima persona: WebXR Input Profiles (MIT).
 Suoni: OpenGameArt (CC0); “Horror Sound Library” di Little Robot Sound Factory (CC-BY 3.0); passi di congusbongus (CC-BY 3.0).

@@ -1,7 +1,7 @@
 // CASA DI ZUCCHERO — arredi, dolci, oggetti, vie di fuga.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { H, LV_Y, WALL_H, place, lamp, addHide, texMat, cullAdd, roomAt, collBox } from './house.js';
+import { H, LV_Y, WALL_H, place, lamp, addHide, texMat, cullAdd, roomAt, collBox, HATCH } from './house.js';
 import * as GORE from './gore.js';
 const top = o => o ? o.userData.box.max.y - LV_Y[o.userData.lv] : .78;
 
@@ -246,13 +246,14 @@ export function furnish() {
     r.matrixAutoUpdate = true; r.traverse(c => c.matrixAutoUpdate = true); OBJ.rats.push({ m: r, x, z, lv, y0: r.position.y, run: 0, vx: 0, vz: 0, t: Math.random() * 5 });
   }
   furnishMore();
+  cellar();
   flushCandy();
 }
 
 // ---------- VIE DI FUGA ----------
 function oven(x, z, lv) {
   const g = new THREE.Group(); g.position.set(x, LV_Y[lv], z);
-  const brick = texMat('candy_ginger', 1, 0xc08060), icing = lam(0xf4ece0), black = lam(0x140c0a);
+  const brick = texMat('ph_old_stone_wall', 1, 0x9a8070), icing = lam(0xf4ece0), black = lam(0x140c0a);
   const fireM = new THREE.MeshBasicMaterial({ color: 0xff7020 });
   const body = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.6, 2.6), brick); body.position.y = 1.3; g.add(body);
   const mouth = new THREE.Mesh(new THREE.BoxGeometry(.04, 1.0, 1.3), black); mouth.position.set(.76, .95, 0); g.add(mouth);
@@ -367,6 +368,7 @@ export const ITEM_DEF = {
   pin: { name: 'forcina', make: pinMesh, extra: true },
   coin: { name: 'moneta', make: coinMesh, extra: true },
   carillon: { name: 'carillon', make: () => carillonMesh(), extra: true },
+  pala: { name: 'pala', make: shovelMesh, floor: true },
 };
 function pinMesh() {
   const g = new THREE.Group(), m = lam(0x1a1a1e);
@@ -515,7 +517,7 @@ export function scatterItems(rnd = Math.random) {
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const spots = shuffle(OBJ.spots.slice()), usedS = new Set();
   const free = b => !b.item && b !== OBJ.witchBox && b.room !== 'cameretta'; // la cameretta ha il suo enigma ogni giorno
-  const takeBox = (notTana = true) => shuffle(OBJ.boxes.filter(b => free(b) && (!notTana || b.room !== 'tana')))[0];
+  const takeBox = (notTana = true, notCellar = false) => shuffle(OBJ.boxes.filter(b => free(b) && (!notTana || b.room !== 'tana') && (!notCellar || b.lv !== 2)))[0];
   const takeSpot = (floorOnly, notTana = true) => { const s = spots.find(s => !usedS.has(s) && (!floorOnly || s.floor) && (!notTana || (roomAt(s.x, s.z, s.lv) || {}).id !== 'tana')); if (s) usedS.add(s); return s; };
   const put = (id, s) => spawnItem(id, s.x + (rnd() - .5) * (s.floor ? .4 : .15), s.y, s.z + (rnd() - .5) * (s.floor ? .4 : .15), s.lv);
   // le tre chiavi: una nella cassaforte (codice sul biglietto), una nella camera chiusa della strega, una nascosta in un mobile
@@ -524,15 +526,17 @@ export function scatterItems(rnd = Math.random) {
   // il resto: un po' a vista, quasi tutto dentro i mobili
   for (const id of ['note', 'k_bone', 'hammer', 'bucket', 'rope', 'pliers', 'crowbar']) {
     const vis = rnd() < (id === 'k_bone' ? .25 : .3), s = vis && takeSpot(false);
-    if (s) put(id, s); else { const b = takeBox(); if (b) b.item = id; else put(id, takeSpot(false)); }
+    if (s) put(id, s); else { const b = takeBox(true, id === 'crowbar'); if (b) b.item = id; else put(id, takeSpot(false)); }
   }
-  put('ladder', takeSpot(true));
+  put('ladder', takeSpot(true)); put('pala', takeSpot(true));
   // due carillon: esca che si ricarica (finché lei non lo spacca)
   for (let i = 0; i < 2; i++) { const s = rnd() < .5 && takeSpot(false); if (s) put('carillon', s); else { const b = takeBox(); if (b) b.item = 'carillon'; } }
   for (const t of OBJ.traps || []) armTrap(t, true);
 }
 export function armTrap(t, on) { t.armed = on; t.m.rotation.z = on ? 0 : .5; t.m.updateMatrix(); t.m.updateMatrixWorld(true); }
 export function resetEscapes() {
+  const C = OBJ.cellar; if (C) { HATCH.locked = true; HATCH.open = 0; C.lid.rotation.x = 0; C.boards.forEach(b => { b.visible = true; b.userData.v = null; b.position.copy(b.userData.p0); b.rotation.copy(b.userData.r0); }); C.hole.visible = false; C.shaft.visible = false;
+    C.dug = false; C.rubble.visible = true; C.rubble.position.y = LV_Y[2]; C.gateOpen = false; C.gate.rotation.y = 0; C.lock.visible = true; }
   for (const l of OBJ.locks) { l.done = false; l.mesh.visible = l.mesh2.visible = true; }
   const o = OBJ.oven; o.on = true; o.fire.visible = true; o.light.intensity = 3; o.rope = false; o.grated = true; o.grate.visible = true; o.grate.position.y = .95; o.grate.rotation.set(0, 0, 0); o.lockM.visible = true; o.ropeM.visible = false;
   const c = OBJ.cage; c.open = false; c.doorG.rotation.y = 0; c.lock.visible = true;
@@ -825,3 +829,85 @@ function furnishMore() {
   a.to = { x: 22.6, z: 14.6, lv: 0, yaw: PI / 2 }; b.to = { x: 6.8, z: 14.6, lv: 0, yaw: 0 };
 }
 export const CARILLON = carillonMesh;
+
+// ---------- LA CANTINA: botola in cucina, la dispensa della carne, l'ossario e il tunnel crollato ----------
+function shovelMesh() {
+  const g = new THREE.Group(), wood = lam(0x6a4a2a), iron = lam(0x5a5650);
+  const h = new THREE.Mesh(new THREE.CylinderGeometry(.016, .018, .9, 6), wood); h.rotation.z = PI / 2; h.position.set(.1, .02, 0); g.add(h);
+  const grip = new THREE.Mesh(new THREE.BoxGeometry(.03, .03, .12), wood); grip.position.set(-.36, .02, 0); g.add(grip);
+  const bl = new THREE.Mesh(new THREE.BoxGeometry(.24, .012, .2), iron); bl.position.set(.66, .012, 0); g.add(bl);
+  const rust = new THREE.Mesh(new THREE.BoxGeometry(.1, .014, .12), lam(0x6a3018)); rust.position.set(.7, .013, .03); g.add(rust);
+  return g;
+}
+function cellar() {
+  const lv = 2, y0 = LV_Y[2], C = OBJ.cellar = {};
+  // --- la botola nel pavimento della cucina, inchiodata con due assi ---
+  const wood = texMat('ph_weathered_planks', 1, 0x8a7060), iron = lam(0x2a2624);
+  const hgC = new THREE.Group(); H.group.add(hgC); const hg = new THREE.Group(); hg.position.set(HATCH.x, LV_Y[0] + .012, HATCH.z); hgC.add(hg);
+  const W = 1.0, Dd = .8;
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(W + .12, .02, Dd + .12), lam(0x2a1a10)); hg.add(frame);
+  const hole = new THREE.Mesh(new THREE.PlaneGeometry(W, Dd), new THREE.MeshBasicMaterial({ color: 0x000000 })); hole.rotation.x = -PI / 2; hole.position.y = .012; hole.visible = false; hg.add(hole);
+  const hinge = new THREE.Group(); hinge.position.set(0, .015, -Dd / 2); hg.add(hinge);
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(W, .04, Dd), wood); lid.position.set(0, .02, Dd / 2); hinge.add(lid);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.05, .01, 6, 12), iron); ring.rotation.x = PI / 2; ring.position.set(0, .045, Dd * .85); hinge.add(ring);
+  const boards = [];
+  for (const a of [.5, -.45]) { const b = new THREE.Mesh(new THREE.BoxGeometry(1.25, .035, .12), texMat('ph_old_wood_floor', 1, 0x7a6450)); b.position.set(0, .06, 0); b.rotation.y = a; hg.add(b); b.userData.p0 = b.position.clone(); b.userData.r0 = b.rotation.clone(); boards.push(b);
+    for (const s of [-.5, .5]) { const n = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .02, 5), lam(0x8a8a8a)); n.position.set(s, .02, 0); b.add(n); } }
+  it(hg, { kind: 'hatch' }); cullAdd(hgC, 0, HATCH.x, HATCH.z, .8);
+  Object.assign(C, { hg, lid: hinge, boards, hole });
+  // --- la cantina: muri di pietra, terra battuta, la scala a pioli che sale alla botola ---
+  const lad = new THREE.Group(); lad.position.set(HATCH.x, y0, HATCH.z + .3); H.group.add(lad);
+  const lw = lam(0x5a4028), top = WALL_H[2] + .8;
+  for (const s of [-.22, .22]) { const r = new THREE.Mesh(new THREE.BoxGeometry(.05, top, .05), lw); r.position.set(s, top / 2, 0); r.rotation.x = -.12; lad.add(r); }
+  for (let i = 1; i < 11; i++) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .44, 5), lw); r.rotation.z = PI / 2; r.position.set(0, i * .3, -i * .3 * .12); lad.add(r); }
+  it(lad, { kind: 'ladderUp' }); cullAdd(lad, lv, HATCH.x, HATCH.z, 1);
+  // il quadrato di luce della botola aperta (sul soffitto)
+  const shaft = new THREE.Mesh(new THREE.PlaneGeometry(W, Dd), new THREE.MeshBasicMaterial({ color: 0x6a5a48 })); shaft.rotation.x = PI / 2; shaft.position.set(HATCH.x, y0 + WALL_H[2] - .01, HATCH.z); shaft.visible = false; const shC = new THREE.Group(); shC.add(shaft); H.group.add(shC); cullAdd(shC, lv, HATCH.x, HATCH.z, 1); C.shaft = shaft;
+  collBox(lv, HATCH.x - .3, HATCH.z + .2, HATCH.x + .3, HATCH.z + .45, 3);
+  lamp(4.2, .16, lv, 'wall'); lamp(10.5, .16, lv, 'wall'); lamp(5.5, 7.84, lv, 'wall');
+  const P = place;
+  // tavolo del macellaio, ganci con la carne, scaffali di barattoli
+  const tb = P('WoodenTable_01', 4.6, 2.4, lv, PI / 2); OBJ.butcher = tb;
+  P('fish_knife', 4.4, 2.3, lv, .4, { y: tb ? tb.userData.box.max.y - y0 : .8, coll: 0 });
+  addBox(P('worn_metal_rack', .4, 3.6, lv, W0, { fit: .95, coll: 2 }), 'scaffale dei barattoli', lv);
+  addBox(P('wooden_crate_02', 6.9, .5, lv, 0, { fit: .9, coll: 3 }), 'cassa della cantina', lv);
+  propBox('wooden_crate_01', 1.0, .55, lv, .3, 'cassetta marcia', .6);
+  hideIn('botte', 'wine_barrel_01', 7.45, 7.4, lv, PI * 1.25, .78, 'botte della cantina', 3);
+  hideIn('baule', 'treasure_chest', .6, 7.25, lv, W0, 1.15, 'cassone della cantina', 3);
+  P('Barrel_01', 7.5, 4.6, lv, 0, { fit: .62, coll: 3 }); P('barrel_03', 7.45, 3.8, lv, 1, { fit: .55, coll: 3 });
+  P('wine_bottles_01', 6.6, .5, lv, 0, { y: .78, coll: 0 });
+  // --- l'ossario: e il tunnel crollato dietro le ossa ---
+  addBox(P('wooden_crate_02', 9.0, 7.5, lv, 0, { fit: .9, coll: 3 }), 'cassa dell’ossario', lv);
+  P('steel_frame_shelves_01', 11.0, 7.65, lv, PI, { s: .1, coll: 2 });
+  // macerie (si tolgono con la pala) e cancello arrugginito col lucchetto (tenaglie)
+  const rubC = new THREE.Group(); H.group.add(rubC); const rub = new THREE.Group(); rub.position.set(0, y0, 0); rubC.add(rub);
+  const rockM = [lam(0x3a342e), lam(0x2e2822), lam(0x443a30)], dirtM = lam(0x241a12);
+  const mound = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8, 0, PI * 2, 0, PI / 2), dirtM); mound.scale.set(.7, 1.1, 1.0); mound.position.set(12.9, 0, 4); rub.add(mound);
+  for (let i = 0; i < 22; i++) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(.1 + Math.random() * .16, 0), rockM[i % 3]); r.position.set(12.45 + Math.random() * .45, Math.random() * 1.1, 3.2 + Math.random() * 1.6); r.rotation.set(Math.random() * 3, Math.random() * 3, 0); rub.add(r); }
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(.14, .14, 2.2), texMat('ph_weathered_planks', 1, 0x6a5040)); beam.position.set(12.6, 1.0, 4); beam.rotation.x = .5; rub.add(beam);
+  it(rub, { kind: 'tunnel' }); cullAdd(rubC, lv, 12.6, 4, 1.4); C.rubble = rub;
+  const arch = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.9), new THREE.MeshBasicMaterial({ color: 0x000000 })); arch.rotation.y = -PI / 2; arch.position.set(12.88, y0 + .95, 4); H.group.add(arch); cullAdd(arch, lv, 12.9, 4, 1);
+  const gateC = new THREE.Group(); H.group.add(gateC); const gate = new THREE.Group(); gate.position.set(12.84, y0, 3.3); gateC.add(gate);
+  for (let i = 0; i <= 7; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, 1.85, 5), iron); b.position.set(0, .93, i * .2); gate.add(b); }
+  for (const yy of [.15, 1.0, 1.8]) { const b = new THREE.Mesh(new THREE.BoxGeometry(.03, .04, 1.42), iron); b.position.set(0, yy, .7); gate.add(b); }
+  const lock = new THREE.Group(); const lb = new THREE.Mesh(new THREE.BoxGeometry(.06, .08, .05), lam(0x6a5020, 0x100800)); lock.add(lb); const sh = new THREE.Mesh(new THREE.TorusGeometry(.025, .007, 5, 10, PI), iron); sh.position.y = .05; lock.add(sh); lock.position.set(-.05, 1.0, 1.35); gate.add(lock);
+  it(gate, { kind: 'tunnel' }); cullAdd(gateC, lv, 12.84, 4, 1);
+  Object.assign(C, { gate, lock, dug: false, gateOpen: false });
+  collBox(lv, 12.3, 3.1, 13, 4.9, 1);
+}
+export async function cellarGore() {
+  const G = GORE, lv = 2;
+  await G.kidCorpse(1, { x: 2.0, z: 1.8, lv, y: WALL_H[2] - .62, hang: true, pose: 'Idle_Loop', t: .2, yaw: .3, miss: ['lowerarm_r'] });
+  await G.kidCorpse(3, { x: 6.1, z: 6.3, lv, y: WALL_H[2] - .62, hang: true, pose: 'Idle_Loop', t: .7, yaw: 2.2, miss: ['calf_l'], cloth: 0x3a4a6a });
+  await G.kidCorpse(2, { x: 10.6, z: 5.8, lv, yaw: -PI / 2, pose: 'Fixing_Kneeling', t: .6, miss: ['Head'] });
+  for (const [x, z] of [[3.4, 6.9], [4.4, 7.0], [5.2, 1.0]]) { G.hook(x, z, lv, .9); const m = G.chunk(.12); m.position.set(x, LV_Y[lv] + WALL_H[lv] - 1.05, z); H.group.add(m); cullAdd(m, lv, x, z, .3); }
+  const ty = OBJ.butcher ? OBJ.butcher.userData.box.max.y - LV_Y[lv] : .8;
+  G.meatPile(4.7, ty, 2.5, lv, 12, .4); G.candle(4.2, ty, 1.9, lv); G.candle(5.1, ty, 2.9, lv); G.eyeJar(4.9, ty, 2.1, lv);
+  G.bonePile(9.4, 1.1, lv, 26, .8); G.bonePile(11.6, 6.4, lv, 18, .6); G.bonePile(10.0, 3.4, lv, 10, .5);
+  for (let i = 0; i < 7; i++) { const sk = G.skull(.9); sk.position.set(10.2 + i * .25, LV_Y[lv] + 1.42, 7.62); sk.rotation.y = PI + (Math.random() - .5) * .5; H.group.add(sk); cullAdd(sk, lv, 11, 7.6, .5); }
+  for (const [x, z, s] of [[4.6, 2.4, 2.2], [2.0, 1.8, 1.4], [6.1, 6.3, 1.3], [10.0, 4.0, 1.6], [3.0, 4.6, 1.0]]) G.decal(x, z, lv, s, 'pool', Math.floor(x));
+  for (let i = 0; i < 5; i++) G.decal(5.5 + i * .9, 2.2 + Math.sin(i) * .3, lv, .9, 'smear', i, 0, 1.5);
+  G.wallText(lv, 'z', 8, 3.2, 1.5, -1, 'NON PIANGERE', 1.6); G.wallText(lv, 'x', 13, 6.4, 1.6, -1, 'AIUTO', 1.2);
+  G.web(.25, 2.3, .25, lv, PI / 4, 1.0); G.web(7.75, 2.3, .25, lv, -PI / 4, 1.0); G.web(12.75, 2.3, 7.75, lv, PI * 1.25, 1.1); G.web(8.3, 2.3, .25, lv, PI / 4, .8);
+  G.flies(2.0, 1.0, 1.8, lv, 16, true); G.flies(10.6, .7, 5.8, lv, 12);
+}
