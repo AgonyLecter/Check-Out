@@ -20,11 +20,11 @@ const hideFav = h => MEM.hides[H.hides.indexOf(h)] || 0;
 export let CB = {};
 // parametri per notte
 const TUNE = [null,
-  { walk: 1.3, inv: 1.85, chase: 3.45, sight: 14, hear: 1.3, react: 1.3 },
-  { walk: 1.4, inv: 2.0, chase: 3.65, sight: 16, hear: 1.5, react: 1.55 },
-  { walk: 1.5, inv: 2.15, chase: 3.85, sight: 18, hear: 1.75, react: 1.8 }];
+  { walk: 1.2, inv: 1.7, chase: 3.05, sight: 11, hear: 1.0, react: 1.0 },
+  { walk: 1.3, inv: 1.85, chase: 3.25, sight: 13, hear: 1.2, react: 1.2 },
+  { walk: 1.4, inv: 2.0, chase: 3.45, sight: 15, hear: 1.4, react: 1.4 }];
 // rabbia: ogni passo avanti del bambino verso la fuga la rende più veloce e attenta
-const T = () => { const b = TUNE[Math.min(3, M.night)], r = 1 + (M.rage || 0) * .06; return { walk: b.walk * r, inv: b.inv * r, chase: b.chase * Math.min(1.25, r), sight: b.sight * r, hear: b.hear * r, react: b.react * r }; };
+const T = () => { const b = TUNE[Math.min(3, M.night)], r = 1 + Math.min(6, M.rage || 0) * .035; return { walk: b.walk * r, inv: b.inv * r, chase: b.chase * Math.min(1.08, r), sight: b.sight * r, hear: b.hear * r, react: b.react * r }; };
 
 export function monsterInit(char, night) {
   M.char = char; M.night = night;
@@ -45,6 +45,7 @@ function hearNoise(x, z, lv, loud, what) {
   let heard = loud * T().hear / (1 + d / 6);
   if ((what === 'fire' || what === 'oven' || what === 'cage' || what === 'boards' || what === 'safe') && d < 40) heard = Math.max(heard, .6);
   if (what === 'blood' && d < 22) heard = Math.max(heard, .5); // annusa il sangue
+  if (what === 'carillon' && d < 30) heard = Math.max(heard, .62); // la musichetta la fa impazzire
   // ha imparato il trucco dei biscotti: va a cercare chi l'ha lanciato
   if (what === 'cookie') { MEM.lures++; memSave(); if (MEM.lures > 3 && Math.random() < .65 && CB.thrower) { const t = CB.thrower(); x = t.x + (Math.random() - .5) * 3; z = t.z + (Math.random() - .5) * 3; lv = t.lv; CB.say && CB.say('learn_lure'); } }
   if (heard < .18) return;
@@ -59,7 +60,11 @@ function goInvestigate(x, z, lv, fast) {
 }
 
 // --- percorso ---
+// la cameretta chiusa a chiave: lei non entra (la chiave ce l'ha, ma ti lascia lì a marcire); ascolta dalla porta
+const inRoom = (x, z, lv) => lv === 1 && x < 8 && z < 8;
+const lockedRoom = (x, z, lv) => CB.roomLocked && CB.roomLocked() && inRoom(x, z, lv) && !inRoom(M.x, M.z, M.lv);
 function setGoal(x, z, lv) {
+  if (lockedRoom(x, z, lv)) { x = 9.0; z = 4; lv = 1; if (M.state !== 'chase') { M.lurkAfter = true; M.lurkYaw = -Math.PI / 2; } }
   M.tgt = { x, z, lv };
   const a = nearestNode(M.x, M.z, M.lv), b = nearestNode(x, z, lv);
   M.path = findPath(a, b); M.pi = 0;
@@ -188,7 +193,7 @@ export function updMonster(dt, P, cb) {
       }
       const arrived = M.waitT <= 0 && moveAlong(dt, tu.chase);
       moving = M.waitT <= 0; speed = tu.chase;
-      if ((arrived && vis <= 0) || M.lostT > 5) {
+      if ((arrived && vis <= 0) || M.lostT > 3.5) {
         M.state = 'search'; M.timer = 0; M.sus = .6; buildSearch(P); SND.growl(M.x, M.y, M.z, 1);
       }
       break;
@@ -211,7 +216,7 @@ export function updMonster(dt, P, cb) {
       // apre/annusa il nascondiglio
       if (M.timer > 1.3) {
         const h = M.checking;
-        const chance = Math.min(.75, .1 * M.night + hideFav(h) * .12 + (P.breathing ? .5 : 0));
+        const chance = Math.min(.6, .06 * M.night + hideFav(h) * .08 + (P.breathing ? .45 : 0));
         if (P.hide === h && (M.seenHide === h || Math.random() < chance)) { learnHide(h, 2); MEM.caught++; memSave(); cb.caughtInHide(h); M.state = 'grab'; M.timer = 0; }
         else { M.state = 'search'; M.timer = 0; if (M.seenHide === h) M.seenHide = null; if (P.hide === h) { learnHide(h, 1); CB.say && CB.say('close_call'); } }
       }
@@ -235,7 +240,7 @@ export function updMonster(dt, P, cb) {
       const mv = Math.hypot(M.x - M.lastPos.x, M.z - M.lastPos.z);
       if (mv < .25) {
         M.unstuck = (M.unstuck || 0) + 1;
-        if (M.unstuck > 2 && M.path && M.pi < M.path.length) { const n = H.nav[M.path[M.pi]]; if (!playerLooksAt(P, n.x, n.z)) { M.x = n.x; M.z = n.z; M.lv = n.lv; M.y = n.y; } M.unstuck = 0; }
+        if (M.unstuck > 2 && M.path && M.pi < M.path.length) { const n = H.nav[M.path[M.pi]]; if (!playerLooksAt(P, n.x, n.z) && !lockedRoom(n.x, n.z, n.lv)) { M.x = n.x; M.z = n.z; M.lv = n.lv; M.y = n.y; } M.unstuck = 0; }
         else if (M.tgt) setGoal(M.tgt.x, M.tgt.z, M.tgt.lv);
       } else M.unstuck = 0;
       M.stuckT = 0; M.lastPos.x = M.x; M.lastPos.z = M.z;
@@ -243,7 +248,7 @@ export function updMonster(dt, P, cb) {
   }
 
   // presa: vicina al giocatore non nascosto
-  if (!P.hide && !P.dead && M.state !== 'grab' && !M.script && Math.abs(P.y - M.y) < 1.2 && Math.hypot(P.x - M.x, P.z - M.z) < .95 && (M.state === 'chase' || vis > 0)) {
+  if (!P.hide && !P.dead && M.state !== 'grab' && !M.script && Math.abs(P.y - M.y) < 1.2 && Math.hypot(P.x - M.x, P.z - M.z) < .8 && (M.state === 'chase' || vis > 0)) {
     M.state = 'grab'; M.timer = 0; cb.caught();
   }
 
@@ -290,7 +295,7 @@ function startChase(P) {
 // ronda: preferisce le stanze vicine al giocatore ma non sempre (pressione senza trucchi)
 function pickPatrol(P) {
   // agguato: dal secondo giorno a volte si apposta su una porta della stanza dove sei
-  if (M.night >= 2 && Math.random() < .22 + (M.rage || 0) * .03) {
+  if (M.night >= 2 && Math.random() < .15 + Math.min(4, M.rage || 0) * .02) {
     const pr = roomAt(P.x, P.z, P.lv);
     const doors = pr ? Object.values(H.doors).filter(d => !d.ext && !d.locked && d.lv === pr.lv && d.rooms.includes(pr.id)) : [];
     if (doors.length) {

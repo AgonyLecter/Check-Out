@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import * as HS from './house.js';
 import { H, LV_Y, WALL_H, levelOf, inStair, stairY, collide, roomAt, openDoor, updDoors, WIN, WINDOWS } from './house.js';
-import { furnish, goreDress, PROP_IDS, OBJ, scatterItems, resetEscapes, spawnItem, removeItem, viewMesh, ITEM_DEF, noteTex } from './layout.js';
+import { furnish, goreDress, PROP_IDS, OBJ, scatterItems, resetEscapes, spawnItem, removeItem, viewMesh, ITEM_DEF, noteTex, armTrap } from './layout.js';
 import * as GORE from './gore.js';
 import { loadChars, makeChar, CLIPS } from './chars.js';
 import { M, monsterInit, monsterPlace, updMonster, monsterForget, MEM, CB, learnHide, learnRoom, memSave } from './monster.js';
@@ -103,7 +103,7 @@ function look(dx, dy) {
   if (G.phase !== 'play') return;
   const s = save.sens || 1;
   P.yaw -= dx * s; P.pitch = Math.max(-1.3, Math.min(1.15, P.pitch - dy * s));
-  if (P.hide) { const lim = P.hide.kind === 'armadio' ? .55 : .7; let d = P.yaw - P.hide.yaw; while (d > PI) d -= 2 * PI; while (d < -PI) d += 2 * PI; P.yaw = P.hide.yaw + Math.max(-lim, Math.min(lim, d)); P.pitch = Math.max(-.4, Math.min(.35, P.pitch)); }
+  if (P.hide) { const lim = (HS.HK[P.hide.kind] || HS.HK.armadio).lim; let d = P.yaw - P.hide.yaw; while (d > PI) d -= 2 * PI; while (d < -PI) d += 2 * PI; P.yaw = P.hide.yaw + Math.max(-lim, Math.min(lim, d)); P.pitch = Math.max(-.4, Math.min(.35, P.pitch)); }
 }
 // giroscopio: mira muovendo il telefono (si somma al dito)
 let gyroOn = false;
@@ -210,13 +210,16 @@ function label(o) {
       }
       if (d.id === 'd_front') return P.item && /^k_[rgb]$/.test(P.item) ? L('Usa la ' + ITEM_DEF[P.item].name, 'USA') : L('Porta di pan di zenzero (3 lucchetti)', '—'); if (d.locked) return P.item === 'k_bone' ? L('Apri con la chiave d’osso', 'USA') : L('Chiusa: serve una chiave d’osso', '—'); return d.target > .5 ? L('Chiudi', 'CHIUDI') : L('Apri', 'APRI'); }
     case 'cookiejar': return P.item === 'cookie' ? null : L('Prendi un biscotto (si lancia per distrarla)', 'PRENDI');
-    case 'hide': return L(P.item === 'ladder' ? 'Nasconditi (lasci la scaletta)' : (o.hide.kind === 'letto' ? 'Infilati sotto' : 'Entra nell’armadio'), 'NASCONDITI');
+    case 'hide': return L(P.item === 'ladder' ? 'Nasconditi (lasci la scaletta)' : ((HS.HK[o.hide.kind] || HS.HK.armadio).label + (o.hide.kind === 'tenda' ? ' ' + o.hide.name : '')), 'NASCONDITI');
     case 'item': return L('Prendi: ' + ITEM_DEF[o.item.id].name + (o.item.id === 'bucket' && o.item.full ? ' (pieno)' : ''), 'PRENDI');
     case 'box': { const b = o.box; if (b.searched) return L(b.name + ': vuoto', '—'); return L(`Fruga: ${b.name}`, 'FRUGA', b.t); }
     case 'safe': return OBJ.safe.open ? L('Cassaforte aperta', '—') : L('Cassaforte (codice a 4 cifre)', 'CODICE');
     case 'oven': { const ov = OBJ.oven; if (ov.on) return P.item === 'bucket' ? (P.full ? L('Butta l’acqua nel forno', 'USA') : L('Il secchio è vuoto', '—')) : L('Il forno è acceso: serve acqua', '—');
       if (ov.grated) return P.item === 'pliers' ? L('Taglia il lucchetto della grata', 'TAGLIA', 1.6) : L('Grata col lucchetto: servono le tenaglie', '—');
       if (!ov.rope) return P.item === 'rope' ? L('Lega la corda nel camino', 'USA') : L('Il camino: serve una corda', '—'); return L('Risali il camino', 'FUGGI'); }
+    case 'trap': return o.trap.armed ? L('Trappola per topi: disinnescala piano', 'DISINNESCA', 1.2) : null;
+    case 'chute': return L('Scivolo dei panni sporchi: buttati giù (solo andata)', 'SCIVOLA');
+    case 'passage': return o.passage.found ? L('Il libro rosso: passaggio segreto', 'PASSA') : L('Un libro rosso sporge dalla libreria… tiralo', 'TIRA', 1.5);
     case 'vent': { const v = OBJ.vent; if (!v.on) return null; if (v.open) return L('Striscia nel condotto', 'STRISCIA');
       return P.item === 'coin' ? L('Svita la grata con la moneta', 'SVITA', 3) : L('Grata avvitata: serve qualcosa di piatto per svitarla', '—'); }
     case 'tub': return P.item === 'bucket' ? (P.full ? L('Il secchio è già pieno', '—') : L('Riempi il secchio', 'USA')) : L('Vasca piena di sangue', '—');
@@ -254,6 +257,7 @@ function doAct(dt) {
     return;
   } else if (G.holdA) { G.holdA = null; $('bAct').style.setProperty('--p', 0); }
   if (tap && P.item === 'cookie' && (!a || a.kind === 'cookiejar' || a.verb === '—')) { throwCookie(); return; }
+  if (tap && P.item === 'carillon' && (!a || a.verb === '—')) { windCarillon(); return; }
   if (!a || !tap) return;
   switch (a.kind) {
     case 'cookiejar': if (P.item) dropItem(); P.item = 'cookie'; HN.reach(); SND.rustle(); if (!G.cookieHint) { G.cookieHint = 1; hint('Premi AZIONE per lanciarlo: il rumore la attira lì'); } break;
@@ -285,6 +289,8 @@ function doAct(dt) {
     case 'item': pickUp(a.item); break;
     case 'safe': if (!OBJ.safe.open) openKeypad(); break;
     case 'vent': if (OBJ.vent.on && OBJ.vent.open) crawl(); break;
+    case 'chute': chute(); break;
+    case 'passage': if (a.passage.found) secretPassage(a.passage); break;
     case 'tub': if (P.item === 'bucket' && !P.full) { P.full = true; HN.reach(); SND.drip(16.6, P.y + .5, 7.4); SND.splat(16.6, P.y + .5, 7.4, .6); SND.noise(16.6, 7.4, 1, .25); useDone('Secchio pieno… di qualcosa'); } break;
     case 'oven': {
       const ov = OBJ.oven;
@@ -303,8 +309,8 @@ function doAct(dt) {
     }
   }
 }
-const holdKey = a => a.kind + (a.box ? OBJ.boxes.indexOf(a.box) : '') + (a.door ? a.door.id : '');
-const holdPos = a => a.box ? a.box : a.door ? { x: a.door.a === 'x' ? a.door.c : a.door.p, z: a.door.a === 'x' ? a.door.p : a.door.c } : a.kind === 'vent' ? OBJ.vent : a.kind === 'window' ? OBJ.win : OBJ.oven;
+const holdKey = a => a.kind + (a.box ? OBJ.boxes.indexOf(a.box) : '') + (a.door ? a.door.id : '') + (a.trap ? OBJ.traps.indexOf(a.trap) : '') + (a.passage ? OBJ.passages.indexOf(a.passage) : '');
+const holdPos = a => a.box ? a.box : a.trap ? a.trap : a.passage ? a.passage : a.door ? { x: a.door.a === 'x' ? a.door.c : a.door.p, z: a.door.a === 'x' ? a.door.p : a.door.c } : a.kind === 'vent' ? OBJ.vent : a.kind === 'window' ? OBJ.win : OBJ.oven;
 function holdTick(a) {
   const hinge = a.kind === 'door' && P.item !== 'pin';
   const loud = a.kind === 'window' ? .55 : a.kind === 'oven' ? .3 : hinge ? .7 : a.kind === 'door' ? .22 : a.kind === 'vent' ? .1 : .14;
@@ -323,6 +329,8 @@ function holdDone(a) {
     else { unlockRoom(); openDoor(d, P.x, P.z, 1); d.speed = 6; SND.sfxAt('metalfall', x, P.y + .3, z, { vol: 1.3 }); SND.doorSnd(x, LV_Y[d.lv], z, true, false); SND.noise(x, z, d.lv, 1.0, 'boards'); FX.shake = 1; vib([40, 30, 80]); useDone('I perni saltano: la porta cede! Ti ha sentito…'); }
     return;
   }
+  if (a.kind === 'trap') { armTrap(a.trap, false); SND.pickAt(['metal_open'], a.trap.x, P.y + .1, a.trap.z, { vol: .3, rate: 3 }); useDone('Trappola disinnescata'); return; }
+  if (a.kind === 'passage') { a.passage.found = true; for (const p of OBJ.passages) p.found = true; secretPassage(a.passage); return; }
   if (a.kind === 'vent') {
     const v = OBJ.vent; v.open = true; P.item = null; v.screws.forEach(s => s.visible = false); v.fall = 0; SND.sfxAt('metalfall', v.x, P.y + .2, v.z, { vol: .8 }); SND.noise(v.x, v.z, v.lv, .35); useDone('Grata svitata. Il condotto porta fuori…');
     return;
@@ -363,12 +371,13 @@ function hide(h) {
   if (P.item === 'ladder') dropItem();
   P.hide = h; P.hideT = 0; P.x = h.x; P.z = h.z; P.yaw = h.yaw; P.pitch = 0; P.lv = h.lv; P.y = LV_Y[h.lv];
   $('hideMask').className = h.kind; P.breath = 1;
+  if (h.kind === 'botte' || h.kind === 'baule') h.obj.visible = false; // da dentro vedi solo dal foro
   SND.creak(h.x, P.y + 1, h.z, .4); SND.noise(h.x, h.z, h.lv, .12);
   learnHide(h, .5);
 }
 function unhide() {
   const h = P.hide; if (!h) return;
-  P.hide = null; P.x = h.out.x; P.z = h.out.z; $('hideMask').className = ''; SND.muffle(0); FX.breath = 0;
+  P.hide = null; P.x = h.out.x; P.z = h.out.z; $('hideMask').className = ''; h.obj.visible = true; SND.muffle(0); FX.breath = 0;
   SND.creak(h.x, P.y + 1, h.z, .4); SND.noise(h.x, h.z, h.lv, .15);
 }
 
@@ -403,11 +412,12 @@ function kpPress(k) {
 const SPD = { walk: 2.0, run: 3.75, crouch: 1.05 };
 let trailX = 0, trailZ = 0;
 function updPlayer(dt) {
-  updCookie(dt);
+  updCookie(dt); updCarillons(dt);
   if (P.hide) { P.hideT += dt; updBreath(dt); return; }
   G.breathUI = false; P.breathing = false; FX.breath = 0;
   if (P.trapped > 0) { P.trapped -= dt; P.moving = false; if (P.trapped <= 0) toast('Liberato… sanguini'); return; }
   for (const t of TRAPS) if (!t.sprung && t.lv === P.lv && Math.hypot(t.x - P.x, t.z - P.z) < .38) springTrap(t);
+  updMouseTraps();
   let mx = IN.mx, mz = IN.mz;
   if (IN.keys.KeyW) mz = -1; if (IN.keys.KeyS) mz = 1; if (IN.keys.KeyA) mx = -1; if (IN.keys.KeyD) mx = 1;
   if (IN.keys.ShiftLeft) P.run = true; else if (!('ontouchstart' in window)) P.run = false;
@@ -446,11 +456,11 @@ function updPlayer(dt) {
   P.runningNow = running;
 }
 function updCamera(dt) {
-  const eye = P.hide ? (P.hide.kind === 'letto' ? .28 : 1.25) : (P.crouch ? .7 : 1.15);
+  const eye = P.hide ? (HS.HK[P.hide.kind] || HS.HK.armadio).eye : (P.crouch ? .7 : 1.15);
   P.eye += (eye - P.eye) * Math.min(1, dt * 10);
   const bob = P.hide ? 0 : Math.sin(P.bob) * .03 * (P.runningNow ? 1.6 : 1);
   const limpRoll = G.strikes > 1 && P.moving ? Math.sin(P.bob * .5) * .015 * G.strikes : 0;
-  if (P.hide) { const h = P.hide, k = h.kind === 'letto' ? .55 : .42; cam.position.set(h.x - Math.sin(h.yaw) * k, P.y + P.eye, h.z - Math.cos(h.yaw) * k); }
+  if (P.hide) { const h = P.hide, k = (HS.HK[h.kind] || HS.HK.armadio).k; cam.position.set(h.x - Math.sin(h.yaw) * k, P.y + P.eye, h.z - Math.cos(h.yaw) * k); }
   else cam.position.set(P.x, P.y + P.eye + bob, P.z);
   FX.shake = Math.max(0, FX.shake - dt * 2);
   const sh = FX.shake * .02;
@@ -540,6 +550,7 @@ function say(k) { if (performance.now() - sayT < 4000) return; sayT = performanc
 CB.say = say;
 CB.trap = (x, z, lv) => addTrap(x, z, lv);
 CB.thrower = () => ({ x: P.x, z: P.z, lv: P.lv });
+CB.roomLocked = () => !!(G.room && !G.room.out);
 CB.spotted = () => { SND.stab(); FX.fear = 1; FX.flash = .15; vib([60, 40, 60]); };
 CB.guard = mm => {
   const o = OBJ.oven;
@@ -787,12 +798,73 @@ function crawl() {
   const v = OBJ.vent; G.phase = 'crawl'; SND.rustle(); SND.noise(v.x, v.z, 1, .2);
   fade(true, () => { P.x = v.out.x; P.z = v.out.z; P.lv = 1; P.y = LV_Y[1]; P.yaw = -PI / 2; P.pitch = -.1; P.crouch = true; $('bCro').classList.add('on'); unlockRoom(); G.phase = 'play'; fade(false); toast('Sei fuori dalla cameretta', 2); }, 900);
 }
+// scivolo dei panni: dal bagno giù in dispensa, in un attimo (lei non ti segue di lì)
+function chute() {
+  const c = OBJ.chute, o = OBJ.chuteOut; if (P.item === 'ladder') dropItem();
+  G.phase = 'crawl'; SND.rustle(); SND.creak(c.x, P.y + .6, c.z, .6); SND.noise(c.x, c.z, 1, .25); G.chuteAnim = 0;
+  fade(true, () => {
+    P.x = o.x; P.z = o.z; P.lv = 0; P.y = LV_Y[0]; P.yaw = PI; P.pitch = -.3; P.crouch = true; $('bCro').classList.add('on');
+    SND.bodyfall(o.x, 0, o.z); SND.noise(o.x, o.z, 0, .5, 'thud'); FX.shake = .8; FX.hurt = .25; vib([30, 20, 60]);
+    if (M.state === 'chase' && !(M.lv === 0 && Math.hypot(M.x - o.x, M.z - o.z) < 4)) { M.state = 'search'; M.timer = 0; M.lastSeen = null; }
+    G.phase = 'play'; fade(false); if (!G.chuteHint) { G.chuteHint = 1; toast('Sei finito in dispensa, tra i panni sporchi', 2.5); }
+  }, 700);
+}
+// passaggio segreto tra le librerie: ti fa sparire durante un inseguimento
+function secretPassage(p) {
+  const t = p.to; if (P.item === 'ladder') dropItem();
+  G.phase = 'crawl'; SND.creak(p.x, P.y + 1.3, p.z, .9); SND.sfxAt('drawer2', p.x, P.y + 1.2, p.z, { vol: .6, rate: .6 }); SND.noise(p.x, p.z, p.lv, .2);
+  fade(true, () => {
+    P.x = t.x; P.z = t.z; P.lv = t.lv; P.y = LV_Y[t.lv]; P.yaw = t.yaw; P.pitch = 0;
+    SND.creak(t.x, P.y + 1.3, t.z, .7);
+    if (M.state === 'chase' && !(M.lv === t.lv && Math.hypot(M.x - t.x, M.z - t.z) < 5)) { M.state = 'search'; M.timer = 0; M.lastSeen = null; }
+    G.phase = 'play'; fade(false);
+    if (!G.passHint) { G.passHint = 1; hint('Passaggio segreto tra le due librerie: usalo quando ti insegue. Lei non lo conosce.', 5); }
+  }, 1100);
+}
+// carillon: lo posi e lo carichi; suona per 14 secondi e la attira. Se ti arriva vicino lo spacca.
+function windCarillon() {
+  const a = P.yaw, p = { x: P.x - Math.sin(a) * .55, z: P.z - Math.cos(a) * .55 }; collide(p, P.lv, .2);
+  P.item = null; HN.push();
+  const m = viewMesh('carillon'); m.position.set(p.x, LV_Y[P.lv], p.z); m.rotation.y = a; scene.add(m);
+  const lp = SND.loopAt('musicbox', { vol: 1.1, ref: 2.5 }); lp.upd(p.x, LV_Y[P.lv] + .1, p.z);
+  carillons.push({ m, x: p.x, z: p.z, lv: P.lv, t: 0, nT: .3, lp });
+  SND.pickAt(['metal_open'], p.x, P.y + .1, p.z, { vol: .3, rate: 3.5 });
+  if (!G.carHint) { G.carHint = 1; hint('Suona per un po’ e la attira lì. Se lo trova, lo spacca.', 4); }
+}
+const carillons = [];
+function updCarillons(dt) {
+  for (let i = carillons.length - 1; i >= 0; i--) {
+    const c = carillons[i]; c.t += dt; c.nT -= dt;
+    const d = c.m.children[0] && c.m.children[0].userData.dancer; if (d) d.rotation.y += dt * 3;
+    c.lp.upd(c.x, LV_Y[c.lv] + .1, c.z);
+    if (c.nT <= 0) { c.nT = 1.2; SND.noise(c.x, c.z, c.lv, .95, 'carillon'); }
+    const smash = M.active && M.lv === c.lv && Math.hypot(M.x - c.x, M.z - c.z) < 2.2 && HS.losClear(c.lv, M.x, M.z, c.x, c.z);
+    if (smash || c.t > 14) {
+      c.lp.stop(); scene.remove(c.m); carillons.splice(i, 1);
+      if (smash) { SND.sfxAt('wbreak1', c.x, LV_Y[c.lv] + .2, c.z, { vol: 1.2 }); SND.growl(M.x, M.y, M.z, 1); if (M.state === 'investigate') { M.state = 'search'; M.timer = 0; } }
+      else spawnItem('carillon', c.x, LV_Y[c.lv], c.z, c.lv, c.m.rotation.y);
+    }
+  }
+}
+function clearCarillons() { for (const c of carillons) { c.lp.stop(); scene.remove(c.m); } carillons.length = 0; }
+// trappole per topi: in piedi ci metti il piede sopra
+function updMouseTraps() {
+  if (!OBJ.traps || P.hide || G.phase !== 'play') return;
+  for (const t of OBJ.traps) {
+    if (!t.armed || t.lv !== P.lv || P.crouch) continue;
+    if (Math.hypot(P.x - t.x, P.z - t.z) < .28) {
+      armTrap(t, false); SND.sfxAt('snip', t.x, P.y + .1, t.z, { vol: 1.4 }); SND.sfxAt('metal_hit', t.x, P.y + .1, t.z, { vol: .6, rate: 1.8 });
+      SND.noise(t.x, t.z, t.lv, .75, 'trap'); SND.scream(G.me === 'Gretel', .55); FX.hurt = 1; FX.shake = .6; vib([60, 40, 60]);
+      P.bleed = Math.max(P.bleed || 0, 6); toast('Una trappola per topi! Cammina accucciato…', 2.5);
+    }
+  }
+}
 function startDay(first) {
-  env(false);
+  env(false); clearCarillons();
   Object.assign(P, { x: 4.6, z: 2.6, y: LV_Y[1], lv: 1, yaw: PI * .75, pitch: 0, crouch: false, dead: false, hide: null, stamina: 1, trapped: 0, breath: 1, bleed: 0 });
   $('hideMask').className = ''; $('bCro').classList.remove('on'); G.fall = 0; FX.blood = Math.min(FX.blood, .4);
   M.frozen = false; monsterForget(); M.night = Math.min(3, 1 + Math.floor((G.day - 1) / 2));
-  const sp = HS.randomPointIn(first ? 'lab' : 'cucina'); monsterPlace(sp.x, sp.z, sp.lv, first ? 'idle' : 'patrol'); M.timer = 0; M.idleFor = first ? 10 : 3;
+  const sp = HS.randomPointIn(first ? 'lab' : 'cucina'); monsterPlace(sp.x, sp.z, sp.lv, first ? 'idle' : 'patrol'); M.timer = 0; M.idleFor = first ? 14 : 10;
   for (const d of Object.values(H.doors)) if (!d.ext) { d.target = 0; }
   setupRoom(); G.roomHintT = 35;
   G.phase = 'play'; $('hud').style.display = 'block'; fade(false);
@@ -956,7 +1028,7 @@ function update(dt) {
   G.act = findActCached(dt); doAct(dt);
   const pr = $('prompt'), ba = $('bAct');
   if (G.act) { if (pr.textContent !== G.act.label) pr.textContent = G.act.label; pr.style.display = 'block'; } else pr.style.display = 'none';
-  const verb = P.item === 'cookie' && (!G.act || G.act.verb === '—') ? 'LANCIA' : G.act && G.act.verb !== '—' ? G.act.verb : 'AZIONE';
+  const verb = P.item === 'cookie' && (!G.act || G.act.verb === '—') ? 'LANCIA' : P.item === 'carillon' && (!G.act || G.act.verb === '—') ? 'CARICA' : G.act && G.act.verb !== '—' ? G.act.verb : 'AZIONE';
   if (verb !== verbCache) { verbCache = verb; ba.textContent = verb; ba.classList.toggle('ready', verb !== 'AZIONE'); ba.classList.toggle('idle', verb === 'AZIONE'); }
   updMonster(dt, P, cb);
   director(dt);
@@ -1044,4 +1116,4 @@ function witchHead(g) {
 }
 boot().catch(e => { $('loadT').textContent = 'Errore: ' + e.message; console.error(e); });
 
-window.__dbg = { scene, cam, renderer, G, P, M, H, OBJ, IN, SND, FX, HN, EXT, CINE, newGame, choose, escape, gameOver, caught, startDay, toTitle, env, step: (n, dt = 1 / 30) => { for (let i = 0; i < n; i++) update(dt); fxRender(scene, cam, G.phase === 'play' ? HN.vmScene : null, HN.vmCam, dt); } };
+window.__dbg = { carillons, scene, cam, renderer, G, P, M, H, OBJ, IN, SND, FX, HN, EXT, CINE, newGame, choose, escape, gameOver, caught, startDay, toTitle, env, step: (n, dt = 1 / 30) => { for (let i = 0; i < n; i++) update(dt); fxRender(scene, cam, G.phase === 'play' ? HN.vmScene : null, HN.vmCam, dt); } };

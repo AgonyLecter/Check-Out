@@ -1,7 +1,7 @@
 // CASA DI ZUCCHERO — arredi, dolci, oggetti, vie di fuga.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { H, LV_Y, WALL_H, place, lamp, addHide, texMat, cullAdd, roomAt } from './house.js';
+import { H, LV_Y, WALL_H, place, lamp, addHide, texMat, cullAdd, roomAt, collBox } from './house.js';
 import * as GORE from './gore.js';
 const top = o => o ? o.userData.box.max.y - LV_Y[o.userData.lv] : .78;
 
@@ -11,7 +11,12 @@ export const PROP_IDS = ['ArmChair_01', 'Chandelier_02', 'ClassicConsole_01', 'C
   'wooden_bucket_01', 'steel_frame_shelves_01', 'wall_clock', 'vintage_suitcase',
   // modelli veri alleggeriti (tools/fetch_ph_lite.py)
   'treasure_chest', 'wicker_basket_01', 'wooden_crate_01', 'wine_barrel_01', 'barrel_03', 'street_rat', 'wooden_lantern_01', 'lantern_chandelier_01',
-  'brass_candleholders', 'fish_knife', 'dead_tree_trunk', 'dead_tree_trunk_02', 'tree_stump_01', 'rock_moss_set_01', 'rock_moss_set_02'];
+  'brass_candleholders', 'fish_knife', 'dead_tree_trunk', 'dead_tree_trunk_02', 'tree_stump_01', 'rock_moss_set_01', 'rock_moss_set_02',
+  'painted_wooden_cabinet_02', 'painted_wooden_shelves', 'painted_wooden_chair_01', 'painted_wooden_stool', 'painted_wooden_bench', 'painted_wooden_sofa',
+  'wooden_crate_02', 'drawer_cabinet', 'chinese_cabinet', 'chinese_screen_panels', 'wooden_display_shelves_01',
+  'ornate_mirror_01', 'standing_picture_frame_01', 'antique_ceramic_vase_01', 'ceramic_vase_02', 'brass_pot_01', 'pot_enamel_01', 'wooden_bowl_02', 'jug_01',
+  'wine_bottles_01', 'mantel_clock_01', 'wooden_broom', 'wooden_axe', 'mousetrap', 'cardboard_box_01', 'marble_bust_01', 'rubber_duck_toy', 'spinning_wheel_01', 'side_table_01',
+  'book_encyclopedia_set_01', 'tea_set_01', 'Ottoman_01', 'worn_metal_rack', 'Barrel_01', 'wooden_bucket_02'];
 
 export const OBJ = { spots: [], items: [], boxes: [], safe: null, code: '0000', oven: null, cage: null, tub: null, win: null, locks: [], crunch: [], clock: null, drip: null, corpses: [], ceilDrips: [] };
 const lam = (c, e = 0) => new THREE.MeshLambertMaterial({ color: c, emissive: e });
@@ -174,7 +179,7 @@ export function furnish() {
   P('Sofa_01', 18.5, 11.2, 0, 0); P('ArmChair_01', 21.6, 13, 0, -PI / 2); P('Rockingchair_01', 23.1, 9.1, 0, -PI * .75);
   const db = P('vintage_day_bed', 16.3, 8.55, 0, 0, { coll: 3 }); db && addHide('letto', db, 0, 16.3, 8.55, PI, 'divanetto');
   addBox(P('wooden_bookshelf_worn', 23.65, 14.6, 0, -PI / 2, { coll: 2 }), 'libreria del salotto', 0);
-  spotFloor(19, 14.5, 0, 'tappeto del salotto'); spotFloor(15.2, 15.2, 0, 'angolo del salotto');
+  spotFloor(19, 14.5, 0, 'tappeto del salotto'); spotFloor(16.2, 14.2, 0, 'angolo del salotto');
   for (let i = 0; i < 3; i++) lollipop(0, 16.5 + i * .6, 15.6, 1.1 + i * .2, .25 + i * .05, [0xe03050, 0x30a0e0, 0xf0b020][i]);
   cookieWall(0, 'z', 16, 21.5, 1.7, -1, .5); crunch(0, 17, 13.6);
   lamp(19, 12, 0);
@@ -182,7 +187,7 @@ export function furnish() {
   OBJ.cage = cage(16.6, 5.6, 0);
   addBox(P('steel_frame_shelves_01', 14.45, 4.6, 0, PI / 2, { s: .1, coll: 2 }), 'scaffale della dispensa', 0);
   for (let i = 0; i < 4; i++) jar(0, 14.45, .55 + Math.floor(i / 2) * .62, 4.1 + (i % 2) * .5);
-  P('wooden_bucket_01', 18.4, 1.0, 0, 0, { coll: 3 });
+  P('wooden_bucket_01', 17.5, 7.55, 0, 0, { coll: 3 });
   propBox('wine_barrel_01', 18.45, 7.45, 0, 0, 'botte', .7); propBox('barrel_03', 14.55, 7.45, 0, 0, 'barile', .6);
   cookieJar(14.45, 1.17, 4.4, 0);
   dispensaWindow();
@@ -192,7 +197,7 @@ export function furnish() {
   cauldron(22.9, 1.1, 0); OBJ.safe = safeBox(23.5, 4.1, 0, -PI / 2);
   const lk = P('painted_wooden_cabinet', 23.6, 6.6, 0, -PI / 2, { coll: 2 }); lk && addHide('armadio', lk, 0, 23.6, 6.6, PI / 2, 'armadietto');
   for (let i = 0; i < 2; i++) jar(0, 21.3, top(lt), 2.9 + i * .3);
-  propBox('treasure_chest', 23.5, 6.9, 0, -PI / 2, 'baule del laboratorio', .85); crunch(0, 20.6, 5.4);
+  propBox('treasure_chest', 20.4, .4, 0, 0, 'baule del laboratorio', .85); crunch(0, 20.6, 5.4);
   lamp(21.5, 4, 0);
 
   // ---------- PRIMO PIANO ----------
@@ -232,7 +237,7 @@ export function furnish() {
   P('Rockingchair_01', 16, 9.2, 1, PI * .8);
   { const o = P('GothicCommode_01', 18, 15.55, 1, PI); spotOn(o, 'cassettone della strega'); OBJ.witchBox = addBox(o, 'cassettone della strega', 1); }
   propBox('treasure_chest', 23.2, 12.2, 1, -PI / 2, 'baule della strega', .95);
-  spotFloor(23, 10, 1, 'camera della strega');
+  spotFloor(21.5, 10.2, 1, 'camera della strega');
   lamp(19, 12, 1);
   // topi: scappano quando ti avvicini
   OBJ.rats = [];
@@ -240,6 +245,7 @@ export function furnish() {
     const r = place('street_rat', x, z, lv, Math.random() * PI * 2, { fit: .28, coll: 0 }); if (!r) continue;
     r.matrixAutoUpdate = true; r.traverse(c => c.matrixAutoUpdate = true); OBJ.rats.push({ m: r, x, z, lv, y0: r.position.y, run: 0, vx: 0, vz: 0, t: Math.random() * 5 });
   }
+  furnishMore();
   flushCandy();
 }
 
@@ -360,6 +366,7 @@ export const ITEM_DEF = {
   k_room: { name: 'chiave della cameretta', make: () => keyMesh(0x9a7040), extra: true },
   pin: { name: 'forcina', make: pinMesh, extra: true },
   coin: { name: 'moneta', make: coinMesh, extra: true },
+  carillon: { name: 'carillon', make: () => carillonMesh(), extra: true },
 };
 function pinMesh() {
   const g = new THREE.Group(), m = lam(0x1a1a1e);
@@ -520,7 +527,11 @@ export function scatterItems(rnd = Math.random) {
     if (s) put(id, s); else { const b = takeBox(); if (b) b.item = id; else put(id, takeSpot(false)); }
   }
   put('ladder', takeSpot(true));
+  // due carillon: esca che si ricarica (finché lei non lo spacca)
+  for (let i = 0; i < 2; i++) { const s = rnd() < .5 && takeSpot(false); if (s) put('carillon', s); else { const b = takeBox(); if (b) b.item = 'carillon'; } }
+  for (const t of OBJ.traps || []) armTrap(t, true);
 }
+export function armTrap(t, on) { t.armed = on; t.m.rotation.z = on ? 0 : .5; t.m.updateMatrix(); t.m.updateMatrixWorld(true); }
 export function resetEscapes() {
   for (const l of OBJ.locks) { l.done = false; l.mesh.visible = l.mesh2.visible = true; }
   const o = OBJ.oven; o.on = true; o.fire.visible = true; o.light.intensity = 3; o.rope = false; o.grated = true; o.grate.visible = true; o.grate.position.y = .95; o.grate.rotation.set(0, 0, 0); o.lockM.visible = true; o.ropeM.visible = false;
@@ -590,3 +601,227 @@ export async function goreDress() {
   const R = [[0, 2, 1, 7, 6], [0, 9, 9, 13, 15], [0, 15, 9, 23, 15], [1, 9, 1, 13, 15], [1, 15, 9, 23, 15], [1, 1, 9, 7, 15]];
   for (const [lv, x0, z0, x1, z1] of R) for (let i = 0; i < 2; i++) G.decal(x0 + Math.random() * (x1 - x0), z0 + Math.random() * (z1 - z0), lv, .5 + Math.random() * .6, 'splat', i + lv);
 }
+
+// ---------- ARREDO IN PIÙ: la casa vissuta (e piena di posti dove sparire) ----------
+// orientamento: th = verso cui guarda il mobile (0 = +z, muro nord; PI = muro sud; PI/2 = muro ovest; -PI/2 = muro est)
+const N0 = 0, S0 = PI, W0 = PI / 2, E0 = -PI / 2;
+function hideIn(kind, id, x, z, lv, th, fit, name, coll = 2) {
+  const m = place(id, x, z, lv, th, { fit, coll }); if (!m) return null;
+  addHide(kind, m, lv, x, z, th + PI, name); return m;
+}
+function wall(id, x, z, lv, th, fit, y) { return place(id, x, z, lv, th, { fit, y, coll: 0 }); }
+// tenda pesante davanti a una nicchia: ci stai dietro e vedi attraverso la stoffa (da davanti è un muro di velluto)
+function curtain(x, z, lv, th, w, name) {
+  const g = new THREE.Group(), y = LV_Y[lv], h = WALL_H[lv] - .25;
+  g.position.set(x, y, z); g.rotation.y = th;
+  const cg = new THREE.PlaneGeometry(w, h, 24, 1), pp = cg.attributes.position;
+  for (let i = 0; i < pp.count; i++) pp.setZ(i, Math.sin(pp.getX(i) * 13) * .05);
+  cg.computeVertexNormals();
+  const tex = texMat('candy_wallpaper', 1, 0x6a1020); tex.side = THREE.FrontSide;
+  const cm = new THREE.Mesh(cg, tex); cm.position.y = h / 2 + .03; g.add(cm);
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, w + .2, 6), lam(0x8a6a2a, 0x1a1006)); rod.rotation.z = PI / 2; rod.position.y = h + .06; g.add(rod);
+  for (const s of [-1, 1]) { const k = new THREE.Mesh(new THREE.SphereGeometry(.04, 6, 4), lam(0x8a6a2a, 0x1a1006)); k.position.set(s * (w / 2 + .1), h + .06, 0); g.add(k); }
+  // nappine e orlo sporco
+  const hem = new THREE.Mesh(new THREE.BoxGeometry(w, .06, .04), lam(0x3a0810)); hem.position.y = .06; g.add(hem);
+  H.group.add(g); g.updateMatrixWorld(true);
+  // la nicchia: dal muro (55 cm dietro) fino alla stoffa
+  const sx = Math.sin(th), sz = Math.cos(th), hx = x - sx * .3, hz = z - sz * .3;
+  const ax = Math.abs(sz) > .5 ? w / 2 : .33, az = Math.abs(sz) > .5 ? .33 : w / 2;
+  collBox(lv, hx - ax, hz - az, hx + ax, hz + az, 2);
+  cullAdd(g, lv, x, z, w / 2);
+  const hd = addHide('tenda', g, lv, hx, hz, th + PI, name);
+  hd.out = { x: x + sx * .5, z: z + sz * .5 };
+  return g;
+}
+// trappole per topi: scattano se ci passi sopra in piedi (rumore e dolore). Da accucciato le scavalchi; puoi disinnescarle.
+function trap(x, z, lv) {
+  const m = place('mousetrap', x, z, lv, Math.random() * PI * 2, { fit: .2, coll: 0 });
+  const g = m || (() => { const b = new THREE.Mesh(new THREE.BoxGeometry(.1, .02, .2), lam(0x9a7a4a)); b.position.set(x, LV_Y[lv] + .01, z); H.group.add(b); cullAdd(b, lv, x, z); return b; })();
+  const t = { m: g, x, z, lv, armed: true };
+  // una "zona" più grande per mirarla col dito (la trappola è piccola)
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(.35, .12, .35), new THREE.MeshBasicMaterial({ visible: false })); hit.position.set(x, LV_Y[lv] + .06, z); H.group.add(hit);
+  hit.userData.it = { kind: 'trap', trap: t }; H.its.push(hit);
+  (OBJ.traps = OBJ.traps || []).push(t); return t;
+}
+// sportello dello scivolo dei panni (bagno → dispensa, solo in discesa)
+function chuteMesh(x, z, lv) {
+  const g = new THREE.Group(); g.position.set(x, LV_Y[lv] + .55, z);
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(.7, .6, .06), lam(0x5a4a3a)); g.add(frame);
+  const hole = new THREE.Mesh(new THREE.PlaneGeometry(.56, .46), new THREE.MeshBasicMaterial({ color: 0x050302 })); hole.position.z = .035; g.add(hole);
+  const flap = new THREE.Group(); flap.position.set(0, .23, .05); g.add(flap);
+  const fm = new THREE.Mesh(new THREE.BoxGeometry(.58, .48, .02), lam(0x8a7458)); fm.position.y = -.24; flap.add(fm);
+  const hd = new THREE.Mesh(new THREE.TorusGeometry(.04, .008, 4, 8, PI), lam(0x9a8a6a)); hd.position.set(0, -.4, .02); hd.rotation.z = PI; flap.add(hd);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(.4, .1), new THREE.MeshBasicMaterial({ map: textTex('PANNI SPORCHI', '#d8c8a8', '#2a1a10'), transparent: true })); sign.position.set(0, .4, .035); g.add(sign);
+  H.group.add(g); cullAdd(g, lv, x, z, .4);
+  g.traverse(c => { if (c.isMesh) { c.userData.it = { kind: 'chute' }; H.its.push(c); } });
+  return { g, flap, x, z, lv };
+}
+function textTex(t, fg, bg) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d');
+  x.fillStyle = bg; x.fillRect(0, 0, 256, 64); x.fillStyle = fg; x.font = 'bold 30px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 128, 34);
+  return new THREE.CanvasTexture(c);
+}
+// mucchio di panni sporchi (dove atterri)
+function laundry(x, z, lv) {
+  const g = new THREE.Group(); g.position.set(x, LV_Y[lv], z);
+  const cols = [0x8a7a6a, 0x6a5a7a, 0xa09080, 0x5a2a2a, 0x7a8a9a];
+  for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(.18 + Math.random() * .1, 7, 5), lam(cols[i % 5])); m.scale.set(1.3, .45, 1); m.position.set((Math.random() - .5) * .6, .06 + Math.random() * .12, (Math.random() - .5) * .5); m.rotation.y = Math.random() * 3; g.add(m); }
+  const s = new THREE.Mesh(new THREE.CircleGeometry(.25, 10), lam(0x3a0404)); s.rotation.x = -PI / 2; s.position.set(.15, .21, .05); g.add(s);
+  H.group.add(g); cullAdd(g, lv, x, z, .5); return g;
+}
+// libro rosso che sporge: apre il passaggio segreto tra le librerie
+function bookLever(x, y, z, lv, th, to) {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(.06, .28, .2), lam(0x8a1010, 0x300000)); b.position.set(x, LV_Y[lv] + y, z); b.rotation.y = th; H.group.add(b);
+  const sp = new THREE.Mesh(new THREE.BoxGeometry(.052, .02, .192), lam(0xc0a040, 0x302000)); sp.position.y = .08; b.add(sp);
+  cullAdd(b, lv, x, z);
+  const p = { m: b, x, z, lv, to, found: false };
+  b.userData.it = { kind: 'passage', passage: p }; H.its.push(b);
+  (OBJ.passages = OBJ.passages || []).push(p); return p;
+}
+// carillon: lo carichi, suona, lei arriva e lo distrugge
+function carillonMesh() {
+  const g = new THREE.Group(), wood = lam(0x6a3a20, 0x120804), gold = lam(0xc8a040, 0x2a1e06);
+  const b = new THREE.Mesh(new THREE.BoxGeometry(.14, .07, .1), wood); b.position.y = .035; g.add(b);
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(.14, .01, .1), lam(0xd8b0c0)); lid.position.set(0, .075, 0); g.add(lid);
+  const d = new THREE.Mesh(new THREE.ConeGeometry(.018, .05, 8), lam(0xf0d0e0)); d.position.y = .105; g.add(d);
+  const hh = new THREE.Mesh(new THREE.SphereGeometry(.009, 6, 4), lam(0xf0e0d0)); hh.position.y = .137; g.add(hh);
+  const k = new THREE.Mesh(new THREE.CylinderGeometry(.004, .004, .04, 4), gold); k.rotation.z = PI / 2; k.position.set(.09, .035, 0); g.add(k);
+  const kk = new THREE.Mesh(new THREE.BoxGeometry(.006, .035, .012), gold); kk.position.set(.11, .035, 0); g.add(kk);
+  g.userData.dancer = d;
+  const w = new THREE.Group(); w.add(g); w.scale.setScalar(1.6); return w;
+}
+
+const spotY = n => { const s = OBJ.spots.find(s => s.name === n); return s ? s.y - LV_Y[s.lv] : .8; };
+// ritratti inquietanti dipinti a mano (canvas): bambini con gli occhi grattati, la strega, la casa
+let _pv = 0;
+function portraitTex(v) {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 160; const x = c.getContext('2d');
+  const bg = ['#3a2a20', '#2a3028', '#40202a', '#2a2438'][v % 4];
+  const g = x.createRadialGradient(64, 70, 10, 64, 80, 110); g.addColorStop(0, '#6a5a48'); g.addColorStop(1, bg); x.fillStyle = g; x.fillRect(0, 0, 128, 160);
+  if (v % 5 === 4) { // la casa di zucchero
+    x.fillStyle = '#7a4a28'; x.fillRect(30, 80, 68, 50); x.fillStyle = '#e8d0d8'; x.beginPath(); x.moveTo(22, 82); x.lineTo(64, 40); x.lineTo(106, 82); x.fill();
+    x.fillStyle = '#ffd070'; x.fillRect(42, 95, 12, 12); x.fillRect(74, 95, 12, 12); x.fillStyle = '#2a1408'; x.fillRect(58, 108, 12, 22);
+    x.fillStyle = '#e03050'; for (let i = 0; i < 6; i++) { x.beginPath(); x.arc(34 + i * 12, 84, 3, 0, 7); x.fill(); }
+  } else {
+    const witch = v % 5 === 3;
+    x.fillStyle = witch ? '#8a9a70' : '#d8b8a0'; x.beginPath(); x.ellipse(64, 74, 28, 36, 0, 0, 7); x.fill();
+    x.fillStyle = witch ? '#1a1a1a' : ['#e8c050', '#5a3018', '#2a1a10'][v % 3]; x.beginPath(); x.ellipse(64, 50, 32, 20, 0, Math.PI, 0); x.fill();
+    if (witch) { x.beginPath(); x.moveTo(30, 44); x.lineTo(64, -4); x.lineTo(98, 44); x.fill(); x.fillStyle = '#c8c040'; x.fillRect(52, 70, 8, 4); x.fillRect(70, 70, 8, 4); x.fillStyle = '#3a2a1a'; x.beginPath(); x.moveTo(64, 74); x.lineTo(74, 92); x.lineTo(62, 88); x.fill(); }
+    else { x.fillStyle = '#000'; for (const ex of [52, 76]) { x.beginPath(); x.ellipse(ex, 72, 6, 7, 0, 0, 7); x.fill(); x.strokeStyle = '#000'; x.lineWidth = 2; for (let k = 0; k < 4; k++) { x.beginPath(); x.moveTo(ex - 8 + k * 4, 62); x.lineTo(ex - 6 + k * 4, 82); x.stroke(); } }
+      x.fillStyle = '#7a0000'; for (const ex of [52, 76]) x.fillRect(ex - 1, 78, 2, 14 + Math.random() * 14); x.strokeStyle = '#5a2020'; x.lineWidth = 2; x.beginPath(); x.arc(64, 96, 8, .2, Math.PI - .2); x.stroke(); }
+    x.fillStyle = witch ? '#1a1a1a' : ['#6a2a3a', '#2a4a6a', '#4a4a2a'][v % 3]; x.fillRect(26, 112, 76, 48);
+  }
+  x.fillStyle = 'rgba(0,0,0,.25)'; for (let i = 0; i < 300; i++) x.fillRect(Math.random() * 128, Math.random() * 160, 1, 1);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function portrait(x, z, lv, th, w, y) {
+  const g = new THREE.Group(), h = w * 1.25; g.position.set(x, LV_Y[lv] + y, z); g.rotation.y = th;
+  const fr = lam(0x6a4a18, 0x1a1004);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(w + .1, h + .1, .04), fr); g.add(back);
+  const pic = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: portraitTex(_pv++), emissive: 0x111111 })); pic.position.z = .022; g.add(pic);
+  H.group.add(g); cullAdd(g, lv, x, z, w); return g;
+}
+function furnishMore() {
+  const P = place;
+  // ===== PIANO TERRA =====
+  // cucina
+  addBox(P('painted_wooden_shelves', 2.4, .32, 0, N0, { fit: .55, coll: 2 }), 'mensole della cucina', 0);
+  wall('pot_enamel_01', 2.4, .32, 0, N0, .26, 1.13);
+  deco('jug_01', 4.0, 3.4, 0, .4, .25, top(OBJ.kt)); deco('wooden_bowl_02', 5.6, 3.0, 0, 0, .18, top(OBJ.kt));
+  P('painted_wooden_stool', 4.2, 4.15, 0, .3, { fit: .4, coll: 3 }); P('painted_wooden_stool', 5.5, 2.3, 0, 2, { fit: .4, coll: 3 });
+  hideIn('botte', 'Barrel_01', .5, 6.45, 0, PI * .75, .66, 'botte vuota', 3);
+  wall('wooden_broom', 2.1, 6.85, 0, S0, .5, 0);
+  P('brass_pot_01', 1.3, 6.7, 0, 0, { fit: .32, coll: 3 });
+  trap(2.9, 5.9, 0); trap(7.2, 1.6, 0);
+  // sala da pranzo
+  for (const [x, z, r] of [[3.6, 10.0, N0], [3.6, 13.05, S0]]) P('painted_wooden_chair_01', x, z, 0, r, { fit: .5, coll: 3 });
+  deco('tea_set_01', 3.6, 12.2, 0, PI / 2, .6, top(OBJ.dt));
+  hideIn('armadio', 'chinese_cabinet', 1.9, 15.6, 0, S0, 1.15, 'credenza laccata');
+  curtain(.62, 10.25, 0, W0, 1.25, 'alla tenda');
+  portrait(7.87, 9.6, 0, E0, 0.48, 1.4);
+  portrait(4.4, 15.87, 0, S0, 0.48, 1.6);
+  deco('antique_ceramic_vase_01', .45, 8.3, 0, 0, .26, 1.21);
+  P('ceramic_vase_02', 7.6, 14.6, 0, 0, { fit: .3, coll: 3 });
+  // ingresso
+  hideIn('armadio', 'painted_wooden_cabinet_02', 9.3, .5, 0, N0, 1.0, 'guardaroba');
+  P('painted_wooden_bench', 11.0, .38, 0, N0, { fit: 1.15, coll: 3 });
+  wall('ornate_mirror_01', 8.13, 5.6, 0, W0, .5, 1.3);
+  deco('marble_bust_01', 8.35, 7.3, 0, W0, .28, spotY('consolle dell’ingresso'));
+  P('Ottoman_01', 9.0, 14.3, 0, .4, { fit: .7, coll: 3 });
+  portrait(13.87, 14.6, 0, E0, 0.44, 1.5);
+  // salotto
+  P('side_table_01', 20.1, 11.2, 0, 0, { fit: .5, coll: 3 }); deco('mantel_clock_01', 20.1, 11.2, 0, PI, .3, .55);
+  P('Ottoman_01', 18.5, 12.55, 0, 0, { fit: .75, coll: 3 });
+  curtain(14.9, 15.45, 0, S0, 1.2, 'alla tenda');
+  portrait(18.5, 15.87, 0, S0, 0.56, 1.7);
+  P('painted_wooden_sofa', 22.9, 11.4, 0, E0, { fit: 1.9, coll: 3 });
+  P('antique_ceramic_vase_01', 15.0, 9.0, 0, 0, { fit: .3, coll: 3 });
+  trap(20.8, 14.6, 0);
+  // dispensa
+  addBox(P('wooden_crate_02', 15.3, .35, 0, PI / 2, { fit: 1.1, coll: 3 }), 'cassa della dispensa', 0);
+  addBox(P('cardboard_box_01', 14.4, 6.35, 0, .2, { fit: .5, coll: 3 }), 'scatolone', 0);
+  hideIn('botte', 'wine_barrel_01', 18.55, 2.6, 0, E0, .78, 'botte del vino', 3);
+  laundry(18.2, .55, 0);
+  OBJ.chuteOut = { x: 17.9, z: 1.45, lv: 0 };
+  deco('wine_bottles_01', 14.45, 4.6, 0, W0, .5, 1.17);
+  trap(16.9, 3.4, 0);
+  // laboratorio
+  addBox(P('worn_metal_rack', 19.42, 2.0, 0, W0, { fit: .95, coll: 2 }), 'scaffale arrugginito', 0);
+  deco('brass_pot_01', 21.5, 4.1, 0, 0, .28, top(OBJ.lt)); deco('wooden_axe', 21.5, 2.9, 0, .5, .6, top(OBJ.lt));
+  P('painted_wooden_chair_01', 20.6, 3.5, 0, W0, { fit: .5, coll: 3 });
+  addBox(P('drawer_cabinet', 23.62, 2.4, 0, E0, { fit: 1.0, coll: 2 }), 'cassettiera delle erbe', 0);
+  trap(20.2, 6.2, 0);
+
+  // ===== PRIMO PIANO =====
+  // corridoio
+  hideIn('armadio', 'painted_wooden_cabinet_02', 9.5, .5, 1, N0, 1.0, 'armadio a muro');
+  curtain(10.0, 15.45, 1, S0, 1.2, 'alla tenda');
+  for (const z of [6.2, 9.9, 14.6]) portrait(8.13, z, 1, W0, 0.40, 1.45);
+  portrait(13.87, 11.2, 1, E0, 0.44, 1.5);
+  addBox(P('wooden_crate_02', 13.3, 15.5, 1, 0, { fit: .9, coll: 3 }), 'cassa del corridoio', 1);
+  P('painted_wooden_bench', 8.38, 14.7, 1, W0, { fit: 1.1, coll: 3 });
+  trap(11.5, 8.6, 1);
+  // cameretta (chiusa a chiave: un po' di vita, niente nascondigli nuovi)
+  P('painted_wooden_shelves', 2.2, 7.68, 1, S0, { fit: .55, coll: 2 }); wall('rubber_duck_toy', 2.2, 7.68, 1, S0, .14, 1.13);
+  wall('standing_picture_frame_01', 4.3, .3, 1, N0, .16, .7);
+  portrait(3.0, .13, 1, N0, 0.44, 1.75);
+  P('side_table_01', 4.4, 6.9, 1, 0, { fit: .5, coll: 3 }); P('painted_wooden_chair_01', 3.8, 6.9, 1, W0, { fit: .48, coll: 3 });
+  // stanza dei giocattoli
+  P('wooden_display_shelves_01', 5.6, 15.68, 1, W0, { fit: 1.05, coll: 2 });
+  wall('rubber_duck_toy', 5.6, 15.68, 1, S0, .14, 1.56);
+  hideIn('baule', 'treasure_chest', 7.45, 14.6, 1, E0, 1.15, 'baule grande', 3);
+  P('Ottoman_01', 4.2, 11.2, 1, .5, { fit: .6, coll: 3 });
+  P('painted_wooden_stool', 3.1, 9.6, 1, 0, { fit: .38, coll: 3 });
+  portrait(.13, 12.0, 1, W0, 0.44, 1.7);
+  // bagno
+  OBJ.chute = chuteMesh(18.2, .15, 1);
+  wall('ornate_mirror_01', 15.2, .13, 1, N0, .45, 1.35);
+  deco('rubber_duck_toy', 17.4, 7.45, 1, 1, .12, .42);
+  P('painted_wooden_stool', 18.5, 6.2, 1, 0, { fit: .38, coll: 3 });
+  hideIn('armadio', 'drawer_cabinet', 14.35, 4.3, 1, W0, 1.0, 'armadietto del bagno');
+  P('wooden_bucket_02', 14.6, 6.4, 1, 0, { fit: .45, coll: 3 });
+  // ripostiglio
+  hideIn('botte', 'Barrel_01', 23.5, 7.45, 1, -PI * .75, .66, 'barile', 3);
+  addBox(P('cardboard_box_01', 20.6, .35, 1, .1, { fit: .55, coll: 3 }), 'scatolone', 1);
+  P('cardboard_box_01', 21.2, .35, 1, -.2, { fit: .5, coll: 3 });
+  P('worn_metal_rack', 23.55, 3.6, 1, E0, { fit: .9, coll: 2 });
+  wall('wooden_broom', 19.2, 3.3, 1, W0, .5, 0);
+  P('painted_wooden_chair_01', 21.3, 4.6, 1, 2.4, { fit: .5, coll: 3 });
+  trap(21.6, 6.6, 1); trap(20.3, 3.0, 1);
+  // camera della strega
+  P('spinning_wheel_01', 15.0, 15.2, 1, 2.4, { fit: 1.0, coll: 3 });
+  curtain(23.45, 9.6, 1, E0, 1.2, 'alla tenda');
+  addBox(P('drawer_cabinet', 14.3, 10.4, 1, W0, { fit: 1.0, coll: 2 }), 'cassettiera della strega', 1);
+  wall('ornate_mirror_01', 19.5, 15.87, 1, S0, .55, 1.5);
+  deco('marble_bust_01', 18.3, 15.55, 1, S0, .26, 1.21);
+  portrait(23.87, 14.0, 1, E0, 0.44, 1.6);
+  P('chinese_screen_panels', 17.0, 12.0, 1, .5, { fit: 1.2, coll: 2 });
+  trap(19.5, 11.2, 1);
+
+  // libri sugli scaffali delle librerie
+  for (const [y, o] of [[.38, -.3], [.8, .25], [1.22, .3], [1.64, -.2]]) { deco('book_encyclopedia_set_01', 6.8 + o, 15.66, 0, S0, .5, y); deco('book_encyclopedia_set_01', 23.69, 14.6 + o, 0, E0, .5, y); }
+  // passaggio segreto: libreria della sala da pranzo ↔ libreria del salotto
+  const a = bookLever(6.45, 1.35, 15.33, 0, 0), b = bookLever(23.27, 1.35, 14.95, 0, PI / 2);
+  a.to = { x: 22.6, z: 14.6, lv: 0, yaw: PI / 2 }; b.to = { x: 6.8, z: 14.6, lv: 0, yaw: 0 };
+}
+export const CARILLON = carillonMesh;

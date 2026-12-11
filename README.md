@@ -13,6 +13,13 @@ Ogni giorno la strega ti chiude a chiave nella cameretta, e ogni giorno l’usci
 
 Ogni partita è diversa: oggetti e chiavi vengono rimescolati, quasi tutto è dentro cassetti, bauli e mobili da frugare (tieni premuto AZIONE: fa rumore). La strega diventa più cattiva a ogni passo verso la fuga, impara i tuoi nascondigli, mette tagliole, riaccende il forno e toglie la scaletta. Ogni volta che ti prende perdi un dito.
 
+## Nascondigli e trucchi
+- Più di 20 nascondigli di 5 tipi: armadi, sotto i letti, dentro le botti (guardi dal foro del tappo), chiusa in un baule (vedi dalla fessura), dietro le tende di velluto.
+- **Passaggio segreto:** un libro rosso sporge dalla libreria della sala da pranzo (e da quella del salotto). Tiralo e passi dall’altra parte: lei non lo conosce, è perfetto per seminarla.
+- **Scivolo dei panni:** dal bagno al piano di sopra ti butti giù in dispensa, in un attimo. Solo andata.
+- **Carillon:** caricalo e posalo; suona per un po’ e la strega corre lì. Se lo trova lo spacca.
+- **Trappole per topi** sparse per la casa: se ci passi sopra in piedi scattano (urli e sanguini). Accucciato le scavalchi, oppure disinnescale.
+
 ## Comandi
 - Joystick flottante a sinistra, trascina a destra per guardare (con accelerazione), doppio tocco per accovacciarti.
 - AZIONE cambia nome in base a cosa guardi (PRENDI, APRI, FRUGA, CODICE, USA, FORZA, FUGGI, LANCIA); quelle con l’anello vanno tenute premute.
@@ -22,5 +29,5 @@ Ogni partita è diversa: oggetti e chiavi vengono rimescolati, quasi tutto è de
 
 ## Crediti
 Creato da AgonyApp.
-Personaggi e animazioni: Quaternius (CC0). Mobili e oggetti (bauli, ceste, casse, botti, topi, lanterne, candelabri, tronchi, ceppi, rocce): Poly Haven (CC0), alleggeriti con gltfpack. Mani in prima persona: WebXR Input Profiles (MIT).
+Personaggi e animazioni: Quaternius (CC0). Mobili e oggetti (bauli, ceste, casse, botti, armadi, credenze, scaffali, divani, sedie, specchi, vasi, libri, topi, trappole, lanterne, candelabri, tronchi, ceppi, rocce): Poly Haven (CC0), alleggeriti con gltfpack. Mani in prima persona: WebXR Input Profiles (MIT).
 Suoni: OpenGameArt (CC0); “Horror Sound Library” di Little Robot Sound Factory (CC-BY 3.0); passi di congusbongus (CC-BY 3.0).

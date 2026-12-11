@@ -201,6 +201,7 @@ export function loadProps(ids, onProg) {
 }
 const _b = new THREE.Box3();
 // mette un oggetto con l'ingombro centrato in (x,z), a terra. coll: 0 niente, 2 alto, 3 basso
+export function collBox(lv, x0, z0, x1, z1, v = 3) { H.boxes[lv].push([x0, z0, x1, z1]); gridMarkBox(H.grids[lv], x0, z0, x1, z1, v); }
 export function place(id, x, z, lv, rot = 0, o = {}) {
   const src = H.props[id]; if (!src) return null;
   const m = src.clone(); m.rotation.y = rot; if (o.s) m.scale.setScalar(o.s);
@@ -477,11 +478,20 @@ function haloTex() {
 }
 
 // ---------- NASCONDIGLI ----------
-// kind 'armadio' (si entra e si guarda tra le ante) o 'letto' (sotto il letto)
+// tipi: armadio (tra le ante), letto (sotto), botte (dal foro del tappo), baule (dalla fessura del coperchio), tenda (dietro tenda o paravento)
+// eye: altezza occhi; k: quanto indietro rispetto al centro; lim: quanto puoi girare la testa; out: dove esci
+export const HK = {
+  armadio: { eye: 1.25, k: .42, lim: .55, out: .9, label: 'Entra nell’armadio' },
+  letto: { eye: .28, k: .55, lim: .7, out: 1.0, label: 'Infilati sotto' },
+  botte: { eye: .78, k: .05, lim: .5, out: .8, label: 'Entra nella botte' },
+  baule: { eye: .42, k: .05, lim: .45, out: .8, label: 'Chiuditi nel baule' },
+  tenda: { eye: 1.15, k: 0, lim: .6, out: .75, label: 'Nasconditi dietro' },
+};
 export function addHide(kind, obj, lv, x, z, faceYaw, name) {
   const h = { kind, lv, x, z, yaw: faceYaw, name, obj, out: null };
   // punto di uscita: davanti al mobile
-  h.out = { x: x - Math.sin(faceYaw) * (kind === 'letto' ? 1.0 : .9), z: z - Math.cos(faceYaw) * (kind === 'letto' ? 1.0 : .9) };
+  const o = (HK[kind] || HK.armadio).out;
+  h.out = { x: x - Math.sin(faceYaw) * o, z: z - Math.cos(faceYaw) * o };
   H.hides.push(h);
   obj.traverse(c => { if (c.isMesh) { c.userData.it = { kind: 'hide', hide: h }; H.its.push(c); } });
   return h;
